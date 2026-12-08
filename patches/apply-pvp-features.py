@@ -115,3 +115,19 @@ for p in (ROOT / "src/main/java/com/monsterclient").glob("*.java"):
     if "tViewModel" in text or "viewModelScale" in text or "viewModelEnabled" in text:
         raise SystemExit("Item View ainda presente em " + str(p))
 print("Módulos PvP aplicados: Freelook e Hit Delay Fix local.")
+
+# Freelook: respeitar a sensibilidade configurada no Minecraft 1.8.9.
+edit("src/main/java/com/monsterclient/Features.java",
+'''        freelookYaw += event.dx * 0.15f;
+        freelookPitch -= event.dy * 0.15f;''',
+'''        float sensitivity = Minecraft.getMinecraft().gameSettings.mouseSensitivity * 0.6f + 0.2f;
+        sensitivity = sensitivity * sensitivity * sensitivity * 8.0f;
+        freelookYaw += event.dx * sensitivity * 0.15f;
+        freelookPitch -= event.dy * sensitivity * 0.15f;''')
+# Ao sair do mundo, encerrar a câmera livre para não carregar estado antigo.
+edit("src/main/java/com/monsterclient/Features.java",
+'''        if (player == null) {
+            if (zooming) stopZoom(gs);''',
+'''        if (player == null) {
+            freelookActive = false;
+            if (zooming) stopZoom(gs);''')
