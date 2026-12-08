@@ -38,8 +38,11 @@ jobs:
           echo "Arquivos Gradle encontrados:"
           find proj -maxdepth 3 \( -name 'build.gradle' -o -name 'build.gradle.kts' \) -print
 
-      - name: Aplicar atualização 0.1.5
+      - name: Aplicar atualização base 0.1.5
         run: python patches/apply-monster-update.py
+
+      - name: Aplicar funções PvP
+        run: python patches/apply-pvp-features.py
 
       - name: Compilar
         run: |
@@ -60,5 +63,5 @@ jobs:
       - name: Enviar projeto atualizado
         uses: actions/upload-artifact@v4
         with:
-          name: MonsterClient-source-0.1.5
+          name: MonsterClient-source-pvp
           path: MonsterClient-fixed-0.1.5.zip
