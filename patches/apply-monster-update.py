@@ -46,14 +46,13 @@ edit("src/main/java/com/monsterclient/MonsterSettingsScreen.java",
 edit("src/main/java/com/monsterclient/MonsterSettingsScreen.java",
 '''                rows.add(header("Item na mão"));
                 rows.add(tViewModel()); rows.add(cViewScale());''',
-'''                rows.add(header("Animações PvP"));
-                rows.add(toggle("Old Animations (Block Hit + Swing clássico)", "swords", () -> Settings.oldAnimations, () -> Settings.oldAnimations = !Settings.oldAnimations));''')
+'''                // Old Animations temporariamente desativadas para manter ItemRenderer vanilla.''')
 edit("src/main/java/com/monsterclient/MonsterSettingsScreen.java",
 '''rows.add(tSprint()); rows.add(tZoom()); rows.add(tHurt()); rows.add(tViewModel());''',
 '''rows.add(tSprint()); rows.add(tZoom()); rows.add(tHurt());''')
 
-edit("src/main/java/com/monsterclient/MonsterClient.java", 'version = "0.1.3"', 'version = "0.1.4"')
-edit("src/main/java/com/monsterclient/MonsterClient.java", 'VERSION = "0.1.3"', 'VERSION = "0.1.4"')
+edit("src/main/java/com/monsterclient/MonsterClient.java", 'version = "0.1.3"', 'version = "0.1.5"')
+edit("src/main/java/com/monsterclient/MonsterClient.java", 'VERSION = "0.1.3"', 'VERSION = "0.1.5"')
 edit("src/main/java/com/monsterclient/MonsterClient.java",
 '''        MinecraftForge.EVENT_BUS.register(new ViewModel());
 ''', "")
@@ -163,7 +162,7 @@ public class MonsterTransformer implements IClassTransformer {
         if (bytes == null || transformedName == null) return bytes;
         try {
             if ("net.minecraft.client.renderer.EntityRenderer".equals(transformedName)) return patchCamera(bytes);
-            if ("net.minecraft.client.renderer.ItemRenderer".equals(transformedName)) return patchItems(bytes);
+            // ItemRenderer não é transformado: evita VerifyError de stackmap no Java 8.
         } catch (Throwable error) {
             System.err.println("[Monster Client] Transformer skipped: " + error.getClass().getSimpleName());
         }
@@ -239,4 +238,27 @@ public class MonsterTransformer implements IClassTransformer {
 }
 ''', encoding="utf-8")
 
-print("Monster Client 0.1.4 patch aplicado")
+# Perfil A55: foco em estabilidade térmica e FPS consistente em PvP.
+settings_path = ROOT / "src/main/java/com/monsterclient/Settings.java"
+settings_text = settings_path.read_text(encoding="utf-8")
+settings_text = settings_text.replace("public static int cullDist = 48;", "public static int cullDist = 32;")
+settings_text = settings_text.replace("public static int maxFps = 0;", "public static int maxFps = 90;")
+settings_text = settings_text.replace("public static int renderDist = 0;", "public static int renderDist = 6;")
+settings_text = settings_text.replace("public static int menuFps = 30;", "public static int menuFps = 20;")
+settings_text = settings_text.replace("cullDist = 48;", "cullDist = 32;")
+settings_text = settings_text.replace("maxFps = 0;", "maxFps = 90;")
+settings_text = settings_text.replace("renderDist = 0;", "renderDist = 6;")
+settings_text = settings_text.replace("menuFps = 30;", "menuFps = 20;")
+settings_path.write_text(settings_text, encoding="utf-8")
+
+features_path = ROOT / "src/main/java/com/monsterclient/Features.java"
+features_text = features_path.read_text(encoding="utf-8")
+raycast = """            } else if (d > 144.0 && !player.canEntityBeSeen(e)) {
+                HIDDEN.add(e.getEntityId());
+            }"""
+if raycast not in features_text:
+    raise SystemExit("Trecho de raycast do Entity Culling não encontrado")
+features_path.write_text(features_text.replace(raycast, "            }"), encoding="utf-8")
+
+(ROOT / "src/main/java/com/monsterclient/OldAnimations.java").unlink(missing_ok=True)
+print("Monster Client 0.1.5 patch aplicado")
