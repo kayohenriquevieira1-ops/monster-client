@@ -245,10 +245,29 @@ settings_text = settings_text.replace("public static int cullDist = 48;", "publi
 settings_text = settings_text.replace("public static int maxFps = 0;", "public static int maxFps = 90;")
 settings_text = settings_text.replace("public static int renderDist = 0;", "public static int renderDist = 6;")
 settings_text = settings_text.replace("public static int menuFps = 30;", "public static int menuFps = 20;")
-settings_text = settings_text.replace("cullDist = 48;", "cullDist = 32;")
-settings_text = settings_text.replace("maxFps = 0;", "maxFps = 90;")
-settings_text = settings_text.replace("renderDist = 0;", "renderDist = 6;")
-settings_text = settings_text.replace("menuFps = 30;", "menuFps = 20;")
+profile_one_old = """} else if (p == 1) {
+            performanceMode = true;
+            entityCulling = true;
+            cullDist = 48;
+            maxFps = 0;
+            renderDist = 0;
+            particleLevel = 2;
+            menuFps = 30;
+            menuParticles = true;
+            menuAnim = true;"""
+profile_one_new = """} else if (p == 1) {
+            performanceMode = true;
+            entityCulling = true;
+            cullDist = 32;
+            maxFps = 90;
+            renderDist = 6;
+            particleLevel = 2;
+            menuFps = 20;
+            menuParticles = false;
+            menuAnim = false;"""
+if profile_one_old not in settings_text:
+    raise SystemExit("Perfil Desempenho original não encontrado")
+settings_text = settings_text.replace(profile_one_old, profile_one_new)
 settings_path.write_text(settings_text, encoding="utf-8")
 
 features_path = ROOT / "src/main/java/com/monsterclient/Features.java"
