@@ -58,7 +58,7 @@ edit("src/main/java/com/monsterclient/MonsterClient.java",
 ''', "")
 (ROOT / "src/main/java/com/monsterclient/ViewModel.java").unlink(missing_ok=True)
 
-edit("build.gradle.kts", 'version = "0.1.3"', 'version = "0.1.4"')
+edit("build.gradle.kts", 'version = "0.1.3"', 'version = "0.1.5"')
 with (ROOT / "build.gradle.kts").open("a", encoding="utf-8") as f:
     f.write('''
 
