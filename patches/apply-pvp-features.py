@@ -131,3 +131,6 @@ edit("src/main/java/com/monsterclient/Features.java",
 '''        if (player == null) {
             freelookActive = false;
             if (zooming) stopZoom(gs);''')
+
+# Identidade da primeira mega atualização do Monster Client.
+edit("build.gradle.kts", 'version = "0.1.5"', 'version = "0.2.0"')
