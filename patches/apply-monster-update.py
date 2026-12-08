@@ -174,7 +174,7 @@ public class MonsterTransformer implements IClassTransformer {
         ClassNode cn = new ClassNode();
         new ClassReader(bytes).accept(cn, 0);
         for (MethodNode m : cn.methods) {
-            if (matches(m.name, "net/minecraft/client/renderer/EntityRenderer", "hurtCameraEffect", "func_78482_e") && "(F)V".equals(m.desc)) {
+            if (matches(m.name, cn.name, "hurtCameraEffect", "func_78482_e") && "(F)V".equals(m.desc)) {
                 LabelNode vanilla = new LabelNode();
                 InsnList head = new InsnList();
                 head.add(new FieldInsnNode(Opcodes.GETSTATIC, SETTINGS, "hurtCamOff", "Z"));
@@ -196,7 +196,7 @@ public class MonsterTransformer implements IClassTransformer {
         new ClassReader(bytes).accept(cn, 0);
         boolean changed = false;
         for (MethodNode m : cn.methods) {
-            if (!matches(m.name, "net/minecraft/client/renderer/ItemRenderer", "renderItemInFirstPerson", "func_78440_a") || !"(F)V".equals(m.desc)) continue;
+            if (!matches(m.name, cn.name, "renderItemInFirstPerson", "func_78440_a") || !"(F)V".equals(m.desc)) continue;
             for (AbstractInsnNode n = m.instructions.getFirst(); n != null; ) {
                 AbstractInsnNode next = n.getNext();
                 if (n instanceof MethodInsnNode) {
