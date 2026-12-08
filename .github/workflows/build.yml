@@ -1,1 +1,43 @@
-build.yml
+name: Build MONSTER CLIENT
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            8
+            17
+
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: 8.1.1
+
+      - name: Preparar projeto
+        run: |
+          if [ -f project.zip ]; then
+            mkdir -p proj
+            unzip -qo project.zip -d proj
+            echo "DIR=proj" >> "$GITHUB_ENV"
+          else
+            echo "DIR=." >> "$GITHUB_ENV"
+          fi
+
+      - name: Compilar
+        run: |
+          cd "$DIR"
+          gradle build --no-daemon
+
+      - name: Enviar o jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: MonsterClient-jar
+          path: ${{ env.DIR }}/build/libs/*.jar
