@@ -23,13 +23,20 @@ jobs:
 
       - name: Preparar projeto
         run: |
-          if [ -f project.zip ]; then
-            mkdir -p proj
-            unzip -qo project.zip -d proj
-            echo "DIR=proj" >> "$GITHUB_ENV"
+          mkdir -p proj
+          if [ -f MonsterClient-fixed.zip ]; then
+            echo "Usando MonsterClient-fixed.zip"
+            unzip -oq MonsterClient-fixed.zip -d proj
+          elif [ -f project.zip ]; then
+            echo "MonsterClient-fixed.zip não encontrado; usando project.zip"
+            unzip -oq project.zip -d proj
           else
-            echo "DIR=." >> "$GITHUB_ENV"
+            echo "Erro: nenhum ZIP de projeto encontrado."
+            exit 1
           fi
+          echo "DIR=proj" >> "$GITHUB_ENV"
+          echo "Arquivos Gradle encontrados:"
+          find proj -maxdepth 3 \( -name 'build.gradle' -o -name 'build.gradle.kts' \) -print
 
       - name: Compilar
         run: |
