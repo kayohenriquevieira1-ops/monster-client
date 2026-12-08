@@ -10,49 +10,50 @@ jobs:
   announce:
     runs-on: ubuntu-latest
     steps:
-      - name: Announce push in Discord
+      - name: Send update through MONSTER CLIENT BET4 bot
         uses: actions/github-script@v7
         env:
-          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DISCORD_CHANNEL_ID: "1579715491067465929"
         with:
           script: |
-            const webhook = process.env.DISCORD_WEBHOOK_URL;
-            if (!webhook) {
-              core.setFailed("Missing repository secret: DISCORD_WEBHOOK_URL");
+            const token = process.env.DISCORD_BOT_TOKEN;
+            const channelId = process.env.DISCORD_CHANNEL_ID;
+            if (!token) {
+              core.setFailed("Missing repository secret: DISCORD_BOT_TOKEN");
               return;
             }
 
             const commits = context.payload.commits || [];
-            const head = context.payload.head_commit || {};
             const branch = context.ref.replace("refs/heads/", "");
-            const shortSha = (head.id || context.sha).slice(0, 7);
-            const commitLines = commits.slice(0, 8).map(c =>
+            const lines = commits.slice(0, 8).map(c =>
               "• [" + c.id.slice(0, 7) + "](" + c.url + ") " +
               (c.message.split("\n")[0] || "Atualização")
             );
-            if (commits.length > 8) {
-              commitLines.push("• +" + (commits.length - 8) + " commit(s)");
-            }
+            if (commits.length > 8) lines.push("• +" + (commits.length - 8) + " commit(s)");
 
             const embed = {
               title: "🟣 MONSTER CLIENT BET4 — NOVA ATUALIZAÇÃO",
-              description: commitLines.join("\n").slice(0, 4000) || "Uma atualização foi enviada ao repositório.",
+              description: lines.join("\n").slice(0, 4000) || "Uma atualização foi enviada ao repositório.",
               color: 0x8B5CF6,
               fields: [
-                { name: "Repositório", value: "[monster-client](" + context.serverUrl + "/" + context.repo.owner + "/" + context.repo.repo + ")", inline: true },
+                { name: "Repositório", value: "[monster-client](https://github.com/" + context.repo.owner + "/" + context.repo.repo + ")", inline: true },
                 { name: "Branch", value: "`" + branch + "`", inline: true },
                 { name: "Enviado por", value: context.actor, inline: true }
               ],
-              url: context.payload.compare || (context.serverUrl + "/" + context.repo.owner + "/" + context.repo.repo + "/commit/" + context.sha),
-              footer: { text: "Commit " + shortSha + " • Atualização automática do GitHub" },
+              url: context.payload.compare || ("https://github.com/" + context.repo.owner + "/" + context.repo.repo + "/commit/" + context.sha),
+              footer: { text: "Commit " + context.sha.slice(0, 7) + " • Aviso automático" },
               timestamp: new Date().toISOString()
             };
 
-            const response = await fetch(webhook, {
+            const response = await fetch("https://discord.com/api/v10/channels/" + channelId + "/messages", {
               method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ username: "MONSTER CLIENT BET4", embeds: [embed] })
+              headers: {
+                "Authorization": "Bot " + token,
+                "Content-Type": "application/json"
+              },
+              body: JSON.stringify({ embeds: [embed], allowed_mentions: { parse: [] } })
             });
             if (!response.ok) {
-              core.setFailed("Discord webhook returned HTTP " + response.status + ": " + await response.text());
+              core.setFailed("Discord API returned HTTP " + response.status + ": " + await response.text());
             }
