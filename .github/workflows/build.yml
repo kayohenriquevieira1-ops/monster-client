@@ -9,21 +9,18 @@ permissions:
 
 jobs:
   build:
-    name: Compile Monster Client 1.8.9
+    name: Compile Monster Client Forge 1.8.9
     runs-on: ubuntu-latest
 
     steps:
       - name: Baixar repositório
         uses: actions/checkout@v4
 
-      - name: Configurar Java 17 para Gradle e Loom
+      - name: Configurar Java 8 para ForgeGradle 2.1
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
-
-      - name: Configurar Gradle
-        uses: gradle/actions/setup-gradle@v3
+          java-version: '8'
 
       - name: Preparar Gradle Wrapper
         run: |
@@ -32,101 +29,21 @@ jobs:
           ./gradlew --version
 
       - name: Compilar Monster Client
-        run: |
-          ./gradlew clean build --no-daemon
+        run: ./gradlew clean setupDecompWorkspace build --no-daemon
 
-      - name: Localizar JAR final
-        id: jar
-        shell: bash
+      - name: Verificar JAR final
         run: |
           set -euo pipefail
-
           JAR_PATH="build/libs/MonsterClient-0.2.0.jar"
+          test -s "$JAR_PATH"
+          echo "JAR compilado:"
+          ls -lh "$JAR_PATH"
+          jar tf "$JAR_PATH" | grep -E 'com/monsterclient/MonsterClient.class|mcmod.info'
 
-          if [ ! -f "$JAR_PATH" ]; then
-            echo "::error::MonsterClient-0.2.0.jar não encontrado em build/libs."
-            echo "JARs encontrados:"
-            find build/libs -type f -name "*.jar" -print || true
-            exit 1
-          fi
-
-          echo "path=$JAR_PATH" >> "$GITHUB_OUTPUT"
-          echo "JAR final encontrado: $JAR_PATH"
-
-      - name: Inspecionar refmap dentro do JAR
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          JAR_PATH="${{ steps.jar.outputs.path }}"
-          REFMAP="mixins.monsterclient.refmap.json"
-
-          echo "=========================================="
-          echo "VERIFICANDO REFMAP DO MONSTER CLIENT"
-          echo "=========================================="
-
-          if ! unzip -Z1 "$JAR_PATH" | grep -Fxq "$REFMAP"; then
-            echo "::error::Refmap não encontrado dentro do JAR!"
-            exit 1
-          fi
-
-          echo "Conteúdo de $REFMAP:"
-          echo "------------------------------------------"
-
-          unzip -p "$JAR_PATH" "$REFMAP" | tee refmap-output.json
-
-          echo
-          echo "------------------------------------------"
-
-          if [ ! -s refmap-output.json ]; then
-            echo "::error::O refmap está vazio!"
-            exit 1
-          fi
-
-          echo "Refmap encontrado e não vazio."
-
-      - name: Localizar MonsterClient.json
-        id: version
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          mapfile -t FILES < <(
-            find . -type f -name "MonsterClient.json" \
-              -not -path "./.git/*" \
-              -not -path "./build/*"
-          )
-
-          if [ "${#FILES[@]}" -ne 1 ]; then
-            echo "::error::Esperado exatamente um MonsterClient.json; encontrados: ${#FILES[@]}"
-            printf '%s\n' "${FILES[@]}"
-            exit 1
-          fi
-
-          echo "path=${FILES[0]}" >> "$GITHUB_OUTPUT"
-          echo "Manifesto encontrado: ${FILES[0]}"
-
-      - name: Preparar arquivos para publicação
-        run: |
-          set -euo pipefail
-
-          mkdir -p dist
-
-          cp "${{ steps.jar.outputs.path }}" \
-            dist/MonsterClient-0.2.0.jar
-
-          cp "${{ steps.version.outputs.path }}" \
-            dist/MonsterClient.json
-
-          echo "Arquivos preparados:"
-          ls -lh dist/
-
-      - name: Publicar Artifacts
+      - name: Publicar JAR
         uses: actions/upload-artifact@v4
         with:
-          name: MonsterClient-0.2.0
-          path: |
-            dist/MonsterClient-0.2.0.jar
-            dist/MonsterClient.json
+          name: MonsterClient-0.2.0-Forge-1.8.9
+          path: build/libs/MonsterClient-0.2.0.jar
           if-no-files-found: error
           retention-days: 30
