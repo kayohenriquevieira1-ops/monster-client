@@ -199,4 +199,4 @@ public final class FreelookIntegration {
     public static String perspectiveName() { return PERSPECTIVES[getPerspective()]; }
     public static void nextPerspective() { set("setPerspective",Integer.TYPE,Integer.valueOf((getPerspective()+1)%3)); }
 }
-''
+'''
