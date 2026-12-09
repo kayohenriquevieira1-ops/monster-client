@@ -67,8 +67,10 @@ section('    private void buildRows() {', '    // ------------------------------
 section('    @Override\n    public void initGui() {', '    private int listLeft()', '''    @Override
     public void initGui() {
         this.buttonList.clear();
-        uiWidth = Math.max(300, Math.min(900, this.width - 20));
-        uiHeight = Math.max(220, Math.min(590, this.height - 20));
+        // A GUI do Minecraft usa coordenadas escaladas. Limites menores evitam
+        // que o painel vire uma tela maximizada em monitores/resoluções grandes.
+        uiWidth = Math.max(300, Math.min(470, (int)(this.width * 0.62F)));
+        uiHeight = Math.max(220, Math.min(300, (int)(this.height * 0.88F)));
         offsetX = (this.width - uiWidth) / 2;
         offsetY = (this.height - uiHeight) / 2;
         compact = uiHeight < 340;
