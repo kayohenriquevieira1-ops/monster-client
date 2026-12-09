@@ -10,22 +10,12 @@ def edit(path, old, new):
         raise SystemExit("Trecho não encontrado: " + str(path) + " :: " + old[:90])
     p.write_text(s.replace(old, new, 1), encoding="utf-8")
 
-# Zoom: transição gradual, sem alterar smoothCamera (que controla o movimento do mouse).
+# Preserve the already-approved smooth Zoom implementation exactly.
 edit("src/main/java/com/monsterclient/Features.java",
 '''    private static final float ZOOM_FOV = 30f;''',
 '''    private static final float ZOOM_FOV = 30f;
     private static final float ZOOM_EASING = 0.35f;
     private static final float ZOOM_EPSILON = 0.35f;''')
-edit("src/main/java/com/monsterclient/Features.java",
-'''    private boolean savedSmooth;
-    private boolean zooming;''',
-'''    private boolean savedSmooth;
-    private boolean zooming;''')  # manter compatibilidade binária do estado existente
-edit("src/main/java/com/monsterclient/Features.java",
-'''        if (!Settings.freelookEnabled) freelookActive = false;
-        if (Settings.hitDelayFix) clearLocalHitDelay(mc);''',
-'''        if (!Settings.freelookEnabled || mc.currentScreen != null) freelookActive = false;
-        if (Settings.hitDelayFix) clearLocalHitDelay(mc);''')
 edit("src/main/java/com/monsterclient/Features.java",
 '''        if (want && !zooming) {
             savedFov = gs.fovSetting;
@@ -66,53 +56,17 @@ edit("src/main/java/com/monsterclient/Features.java",
         zooming = false;
         savedFov = -1f;
     }''')
+
+# Freelook only: lower touch/trackpad sensitivity. Zoom is not changed by this adjustment.
 edit("src/main/java/com/monsterclient/Features.java",
-'''        float sensitivity = Minecraft.getMinecraft().gameSettings.mouseSensitivity * 0.6f + 0.2f;
-        sensitivity = sensitivity * sensitivity * sensitivity * 8.0f;
-        freelookYaw += event.dx * sensitivity * 0.15f;
+'''        freelookYaw = wrapDegrees(freelookYaw + event.dx * sensitivity * 0.15f);
         freelookPitch -= event.dy * sensitivity * 0.15f;''',
-'''        float sensitivity = Minecraft.getMinecraft().gameSettings.mouseSensitivity * 0.6f + 0.2f;
-        sensitivity = sensitivity * sensitivity * sensitivity * 8.0f;
-        sensitivity *= Settings.freelookSensitivity;
-        freelookYaw = wrapDegrees(freelookYaw + event.dx * sensitivity * 0.15f);
-        freelookPitch -= event.dy * sensitivity * 0.15f;''')
+'''        // Touch/trackpad deltas can be much larger than a physical mouse.
+        // Reduce Freelook response while keeping vanilla sensitivity as its base.
+        freelookYaw = wrapDegrees(freelookYaw + event.dx * sensitivity * 0.045f);
+        freelookPitch -= event.dy * sensitivity * 0.045f;''')
 edit("src/main/java/com/monsterclient/Features.java",
-'''    @SubscribeEvent
-    public void onCameraSetup(EntityViewRenderEvent.CameraSetup event) {''',
-'''    private float wrapDegrees(float angle) {
-        angle %= 360f;
-        if (angle >= 180f) angle -= 360f;
-        if (angle < -180f) angle += 360f;
-        return angle;
-    }
+'''        if (!Settings.freelookEnabled || mc.currentScreen != null) freelookActive = false;''',
+'''        if (!Settings.freelookEnabled || mc.currentScreen != null || player == null) freelookActive = false;''')
 
-    @SubscribeEvent
-    public void onCameraSetup(EntityViewRenderEvent.CameraSetup event) {''')
-
-# Sensibilidade independente do Freelook, persistida na configuração.
-edit("src/main/java/com/monsterclient/Settings.java",
-'''    public static boolean freelookEnabled = false;
-    public static boolean hitDelayFix = false;''',
-'''    public static boolean freelookEnabled = false;
-    public static float freelookSensitivity = 1.0f;
-    public static boolean hitDelayFix = false;''')
-edit("src/main/java/com/monsterclient/Settings.java",
-'''        freelookEnabled = false;
-        hitDelayFix = false;''',
-'''        freelookEnabled = false;
-        freelookSensitivity = 1.0f;
-        hitDelayFix = false;''')
-edit("src/main/java/com/monsterclient/Settings.java",
-'''        freelookEnabled = bool(p, "freelookEnabled", freelookEnabled);
-        hitDelayFix = bool(p, "hitDelayFix", hitDelayFix);''',
-'''        freelookEnabled = bool(p, "freelookEnabled", freelookEnabled);
-        freelookSensitivity = flt(p, "freelookSensitivity", freelookSensitivity, 0.25f, 2.5f);
-        hitDelayFix = bool(p, "hitDelayFix", hitDelayFix);''')
-edit("src/main/java/com/monsterclient/Settings.java",
-'''        p.setProperty("freelookEnabled", String.valueOf(freelookEnabled));
-        p.setProperty("hitDelayFix", String.valueOf(hitDelayFix));''',
-'''        p.setProperty("freelookEnabled", String.valueOf(freelookEnabled));
-        p.setProperty("freelookSensitivity", String.valueOf(freelookSensitivity));
-        p.setProperty("hitDelayFix", String.valueOf(hitDelayFix));''')
-
-print("Melhorias aplicadas: Zoom com easing e restauração do FOV; Freelook com sensibilidade independente e limpeza ao abrir telas.")
+print("Freelook: sensibilidade reduzida para 30% da anterior e encerramento seguro. Zoom: mesma implementação suave já aprovada.")
