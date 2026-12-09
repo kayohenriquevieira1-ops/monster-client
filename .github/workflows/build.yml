@@ -40,14 +40,14 @@ jobs:
 
       - name: Diagnosticar arquitetura do projeto
         run: |
-          echo "=== Gradle files ==="
-          find proj -maxdepth 4 -type f \\( -name 'build.gradle' -o -name 'build.gradle.kts' -o -name 'settings.gradle' -o -name 'settings.gradle.kts' \\) -print
-          echo "=== Build configuration ==="
-          find proj -maxdepth 4 -type f \\( -name 'build.gradle' -o -name 'build.gradle.kts' \\) -exec sh -c 'echo "--- $1"; sed -n "1,240p" "$1"' _ {} \\;
-          echo "=== Java source roots ==="
-          find proj -maxdepth 7 -type d -path '*/src/main/java*' -print
-          echo "=== Loader metadata ==="
-          find proj -maxdepth 7 -type f \\( -name 'mcmod.info' -o -name 'mods.toml' -o -name 'fabric.mod.json' -o -name 'mixins*.json' \\) -print
+          echo "=== build.gradle.kts ==="
+          cat proj/build.gradle.kts
+          echo "=== source roots ==="
+          find proj/src/main/java -type d | head -80
+          echo "=== loader metadata ==="
+          find proj -type f -name "fabric.mod.json" -o -name "mcmod.info" -o -name "mixins*.json" | head -80
+          echo "=== mod annotations and entry points ==="
+          grep -R -n -E "@Mod|@Mixin|IFMLLoadingPlugin|fabric\.api" proj/src/main/java | head -100 || true
 
       - name: Aplicar atualização 0.2.0
         run: python patches/apply-monster-update.py
