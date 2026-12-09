@@ -47,6 +47,9 @@ jobs:
       - name: Aplicar redesign da interface
         run: python patches/apply-interface-redesign.py
 
+      - name: Aplicar Click GUI centralizada e transparente
+        run: python patches/apply-centered-transparent-gui.py
+
       - name: Compilar
         run: |
           cd "$DIR"
