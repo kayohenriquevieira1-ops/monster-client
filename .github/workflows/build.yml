@@ -59,6 +59,9 @@ jobs:
       - name: Melhorar Zoom e Freelook
         run: python patches/apply-zoom-freelook-improvements.py
 
+      - name: Substituir Freelook antigo pelo mod 0.1.6
+        run: python patches/apply-freelook-integration.py
+
       - name: Compilar
         run: |
           cd "$DIR"
@@ -69,11 +72,30 @@ jobs:
           cd "$DIR"
           zip -qr ../MonsterClient-0.1.6-source.zip .
 
+      - name: Montar pacote Forge 1.8.9 com Freelook 0.1.6
+        run: |
+          mkdir -p dist/mods
+          cp "$DIR"/build/libs/*.jar dist/mods/
+          curl --fail --location --retry 3 \
+            "https://api.modrinth.com/maven/maven/modrinth/S1v2ASLQ/3PYYuY2M/S1v2ASLQ-3PYYuY2M.jar" \
+            --output "dist/mods/Freelook-0.1.6+1.8.9-forge.jar"
+          echo "0562c53b8f4149b71a39638005de11608bc1c0c951f368682a1b92ed84b12c83  dist/mods/Freelook-0.1.6+1.8.9-forge.jar" | sha256sum -c -
+          curl --fail --location --retry 3 \
+            "https://repo.polyfrost.org/releases/cc/polyfrost/oneconfig-wrapper-launchwrapper/1.0.0-beta17/oneconfig-wrapper-launchwrapper-1.0.0-beta17.jar" \
+            --output "dist/mods/oneconfig-wrapper-launchwrapper-1.0.0-beta17.jar"
+          (cd dist && zip -qr ../MonsterClient-Mobile-Freelook-Integration.zip mods)
+
       - name: Enviar o jar
         uses: actions/upload-artifact@v4
         with:
-          name: MonsterClient-0.1.6-jar
+          name: MonsterClient-0.1.7-jar
           path: ${{ env.DIR }}/build/libs/*.jar
+
+      - name: Enviar pacote integrado
+        uses: actions/upload-artifact@v4
+        with:
+          name: MonsterClient-Mobile-Freelook-Integration
+          path: MonsterClient-Mobile-Freelook-Integration.zip
 
       - name: Enviar projeto atualizado
         uses: actions/upload-artifact@v4
