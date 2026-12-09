@@ -8,10 +8,10 @@ def edit(name, transform):
     path.write_text(transform(text), encoding='utf-8')
 
 def features(s):
-    s=s.replace('import net.minecraftforge.client.event.MouseEvent;\\n','')
-    s=s.replace('import net.minecraftforge.client.event.EntityViewRenderEvent;\\n','')
-    s=s.replace('    public static final KeyBinding KEY_FREELOOK = new KeyBinding("Freelook", Keyboard.KEY_V, "MONSTER CLIENT");\\n','')
-    s=s.replace('    private boolean freelookActive;\\n    private float freelookYaw, freelookPitch;\\n    private float freelookBodyYaw, freelookBodyPitch, freelookHeadYaw, freelookRenderYaw;\\n','')
+    s=s.replace('import net.minecraftforge.client.event.MouseEvent;\n','')
+    s=s.replace('import net.minecraftforge.client.event.EntityViewRenderEvent;\n','')
+    s=s.replace('    public static final KeyBinding KEY_FREELOOK = new KeyBinding("Freelook", Keyboard.KEY_V, "MONSTER CLIENT");\n','')
+    s=s.replace('    private boolean freelookActive;\n    private float freelookYaw, freelookPitch;\n    private float freelookBodyYaw, freelookBodyPitch, freelookHeadYaw, freelookRenderYaw;\n','')
     block='''        if (KEY_FREELOOK.isPressed() && Settings.freelookEnabled && player != null) {
             freelookActive = !freelookActive;
             if (freelookActive) {
@@ -32,22 +32,22 @@ def features(s):
             player.renderYawOffset = freelookRenderYaw;
         }
 '''
-    s=s.replace(block,'').replace('            freelookActive = false;\\n','')
+    s=s.replace(block,'').replace('            freelookActive = false;\n','')
     start=s.find('    // ---------------------------------------------------------------- Freelook / Hit Delay Fix')
     if start>=0:
         end=s.find('    // Ajusta apenas o contador local;',start)
         if end<0: raise RuntimeError('Fim do Freelook antigo não encontrado')
-        s=s[:start]+'    // ---------------------------------------------------------------- Hit Delay Fix\\n\\n'+s[end:]
+        s=s[:start]+'    // ---------------------------------------------------------------- Hit Delay Fix\n\n'+s[end:]
     if any(x in s for x in ('KEY_FREELOOK','freelookActive','onFreelookMouse')):
         raise RuntimeError('Freelook antigo ainda presente em Features.java')
     return s
 
 def settings(s):
     for line in (
-        '    public static boolean freelookEnabled = false;\\n',
-        '        freelookEnabled = false;\\n',
-        '        freelookEnabled = bool(p, "freelookEnabled", freelookEnabled);\\n',
-        '        p.setProperty("freelookEnabled", String.valueOf(freelookEnabled));\\n'):
+        '    public static boolean freelookEnabled = false;\n',
+        '        freelookEnabled = false;\n',
+        '        freelookEnabled = bool(p, "freelookEnabled", freelookEnabled);\n',
+        '        p.setProperty("freelookEnabled", String.valueOf(freelookEnabled));\n'):
         s=s.replace(line,'')
     return s
 
@@ -56,7 +56,7 @@ def screen(s):
       'private static final String[] CAT_NAMES = {"Interface", "HUD", "Jogabilidade", "Desempenho", "Visual", "Freelook", "Outros"};')
     s=s.replace('private static final String[] CAT_ICONS = {"gear", "monitor", "runner", "chart", "palette", "wrench"};',
       'private static final String[] CAT_ICONS = {"gear", "monitor", "runner", "chart", "palette", "crosshair", "wrench"};')
-    s=s.replace('    private static Row tFreelook() { return toggle("Freelook (tecla V)", "crosshair", () -> Settings.freelookEnabled, () -> Settings.freelookEnabled = !Settings.freelookEnabled); }\\n','')
+    s=s.replace('    private static Row tFreelook() { return toggle("Freelook (tecla V)", "crosshair", () -> Settings.freelookEnabled, () -> Settings.freelookEnabled = !Settings.freelookEnabled); }\n','')
     s=s.replace('rows.add(tSprint()); rows.add(tZoom()); rows.add(tZoomToggle()); rows.add(tFreelook());',
       'rows.add(tSprint()); rows.add(tZoom()); rows.add(tZoomToggle());')
     helpers='''    private static Row tFreelookEnabled() {
@@ -90,7 +90,7 @@ def screen(s):
 
 '''
     if 'private static Row tFreelookEnabled()' not in s:
-        s=s.replace('    private Row editHudRow() {\\n',helpers+'    private Row editHudRow() {\\n')
+        s=s.replace('    private Row editHudRow() {\n',helpers+'    private Row editHudRow() {\n')
     old='''            case 4:
                 rows.add(header("Aparência"));
                 rows.add(tFullbright()); rows.add(tMenu()); rows.add(tServers()); rows.add(tParticles()); rows.add(tMenuAnim());
@@ -124,13 +124,13 @@ def screen(s):
             default:
 '''
     if old in s: s=s.replace(old,new)
-    elif 'case 5:\\n                rows.add(header("Freelook 0.1.6 Forge"))' not in s:
+    elif 'case 5:\n                rows.add(header("Freelook 0.1.6 Forge"))' not in s:
         raise RuntimeError('Não encontrei o ponto de inserção da categoria Freelook')
     return s
 
 edit('Features.java',features)
 edit('Settings.java',settings)
-edit('MonsterClient.java',lambda s:s.replace('        ClientRegistry.registerKeyBinding(Features.KEY_FREELOOK);\\n',''))
+edit('MonsterClient.java',lambda s:s.replace('        ClientRegistry.registerKeyBinding(Features.KEY_FREELOOK);\n',''))
 edit('MonsterSettingsScreen.java',screen)
 
 bridge='''package com.monsterclient;
