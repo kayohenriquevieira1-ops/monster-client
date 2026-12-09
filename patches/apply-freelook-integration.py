@@ -200,3 +200,5 @@ public final class FreelookIntegration {
     public static void nextPerspective() { set("setPerspective",Integer.TYPE,Integer.valueOf((getPerspective()+1)%3)); }
 }
 '''
+
+(ROOT / 'FreelookIntegration.java').write_text(bridge, encoding='utf-8')
