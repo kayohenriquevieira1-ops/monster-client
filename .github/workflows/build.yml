@@ -56,6 +56,9 @@ jobs:
       - name: Aplicar interface final 0.1.7
         run: python patches/apply-017-interface.py
 
+      - name: Melhorar Zoom e Freelook
+        run: python patches/apply-zoom-freelook-improvements.py
+
       - name: Compilar
         run: |
           cd "$DIR"
