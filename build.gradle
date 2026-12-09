@@ -1,0 +1,50 @@
+buildscript {
+    repositories {
+        mavenCentral()
+        maven { url = "https://maven.minecraftforge.net/" }
+        maven { url = "https://repo1.maven.org/maven2/" }
+    }
+    dependencies {
+        classpath 'net.minecraftforge.gradle:ForgeGradle:2.1-SNAPSHOT'
+    }
+}
+
+apply plugin: 'net.minecraftforge.gradle.forge'
+
+group = 'com.monsterclient'
+version = '0.2.0'
+archivesBaseName = 'MonsterClient'
+
+sourceCompatibility = 1.8
+targetCompatibility = 1.8
+
+minecraft {
+    version = '1.8.9-11.15.1.2318-1.8.9'
+    runDir = 'run'
+    mappings = 'stable_22'
+}
+
+repositories {
+    mavenCentral()
+}
+
+// O MixinMinecraft atual depende de um inicializador que não existe no código
+// Forge atual. Mantemos os arquivos no repositório, mas fora deste primeiro build.
+sourceSets {
+    main {
+        java {
+            exclude 'com/monsterclient/mixin/**'
+        }
+        resources {
+            exclude 'mixins.monsterclient.json'
+        }
+    }
+}
+
+jar {
+    manifest {
+        attributes(
+            'FMLCorePluginContainsFMLMod': 'true'
+        )
+    }
+}
