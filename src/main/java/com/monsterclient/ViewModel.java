@@ -12,24 +12,32 @@ import net.minecraftforge.client.event.ModelBakeEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import org.lwjgl.util.vector.Vector3f;
 
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * View Model: encolhe os itens na mão (só em primeira pessoa). O tamanho é lido de
- * Settings.viewModelScale a cada uso, então mudar na tela de configurações vale na hora.
+ * View Model: encolhe os itens na mão (só em primeira pessoa).
  */
 public class ViewModel {
 
-    @SuppressWarnings("unchecked")
     @SubscribeEvent
     public void onBake(ModelBakeEvent event) {
         try {
             IRegistry<ModelResourceLocation, IBakedModel> reg = event.modelRegistry;
+            // O método de enumeração não faz parte da interface IRegistry em todas
+            // as mappings 1.8.9; usamos reflexão para manter compatibilidade.
+            Method getKeys = reg.getClass().getMethod("getKeys");
+            Object result = getKeys.invoke(reg);
+            if (!(result instanceof Iterable)) return;
+
             List<ModelResourceLocation> keys = new ArrayList<ModelResourceLocation>();
-            for (Object k : reg.getKeys()) {
-                keys.add((ModelResourceLocation) k);
+            for (Object key : (Iterable<?>) result) {
+                if (key instanceof ModelResourceLocation) {
+                    keys.add((ModelResourceLocation) key);
+                }
             }
+
             for (ModelResourceLocation key : keys) {
                 if (!"inventory".equals(key.getVariant())) continue;
                 IBakedModel model = reg.getObject(key);
@@ -78,7 +86,7 @@ public class ViewModel {
                 ItemTransformVec3f fp = t.firstPerson;
                 ItemTransformVec3f scaled = new ItemTransformVec3f(fp.rotation, fp.translation,
                         new Vector3f(fp.scale.x * f, fp.scale.y * f, fp.scale.z * f));
-                cached = new ItemCameraTransforms(t.thirdPerson, scaled, t.head, t.gui);
+                cached = new ItemCameraTransforms(t.thirdPerson, scaled, t.head, t.gui, t.ground, t.fixed);
                 cachedScale = f;
                 baseTransforms = t;
             }
