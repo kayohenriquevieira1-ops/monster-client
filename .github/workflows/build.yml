@@ -39,7 +39,7 @@ jobs:
           ls -lh "$JAR_PATH"
           jar tf "$JAR_PATH" | grep -E 'com/monsterclient/MonsterClient.class|mcmod.info'
 
-      - name: Diagnosticar instalador Forge 1.8.9
+      - name: Inspecionar metadados reais do Forge 1.8.9
         run: |
           set -euo pipefail
           FORGE_VERSION="1.8.9-11.15.1.2318-1.8.9"
@@ -47,15 +47,20 @@ jobs:
           URL="https://maven.minecraftforge.net/net/minecraftforge/forge/$FORGE_VERSION/$INSTALLER"
           curl --fail --location --retry 3 "$URL" --output "$RUNNER_TEMP/$INSTALLER"
           echo "ec0293ff0776b8831f2ed90511bab76e635dda0c  $RUNNER_TEMP/$INSTALLER" | sha1sum --check -
-          echo "=== MANIFEST ==="
-          unzip -p "$RUNNER_TEMP/$INSTALLER" META-INF/MANIFEST.MF || true
-          echo "=== ARQUIVOS DE PERFIL/INSTALAÇÃO ==="
-          jar tf "$RUNNER_TEMP/$INSTALLER" | grep -Ei 'install_profile|version\.json|forge\.jar|installer|profile' | head -100 || true
-          echo "=== AJUDA REAL DO INSTALADOR ==="
-          java -jar "$RUNNER_TEMP/$INSTALLER" --help 2>&1 || true
-          echo "=== TESTE DO ARGUMENTO DE CLIENTE SEM CAMINHO ==="
-          java -jar "$RUNNER_TEMP/$INSTALLER" --installClient 2>&1 || true
-          echo "Diagnóstico concluído; a próxima etapa será definida conforme as opções reais acima."
+          echo "=== CONTEUDO COMPLETO DO INSTALADOR ==="
+          jar tf "$RUNNER_TEMP/$INSTALLER" | head -250
+          echo "=== INSTALL_PROFILE.JSON ==="
+          unzip -p "$RUNNER_TEMP/$INSTALLER" install_profile.json
+          echo
+          echo "=== VERSION.JSON ==="
+          unzip -p "$RUNNER_TEMP/$INSTALLER" version.json
+          echo
+          echo "=== TESTE DO EXTRACT ==="
+          mkdir -p "$RUNNER_TEMP/forge-extracted"
+          java -jar "$RUNNER_TEMP/$INSTALLER" --extract "$RUNNER_TEMP/forge-extracted" 2>&1 || true
+          find "$RUNNER_TEMP/forge-extracted" -type f -maxdepth 8 -printf '%P %s bytes\\n' || true
+          echo "=== HASHES DOS ARQUIVOS EXTRAIDOS ==="
+          find "$RUNNER_TEMP/forge-extracted" -type f -exec sha1sum {} \\; || true
           exit 1
 
       - name: Criar perfil Monster Client e incluir o mod
@@ -84,22 +89,13 @@ jobs:
           cd "$ROOT"
           zip -qr "$GITHUB_WORKSPACE/build/distributions/MonsterClient-0.2.0-FCL.zip" .
           cd "$GITHUB_WORKSPACE"
-          echo "Arquivos principais do instalador:"
-          unzip -l build/distributions/MonsterClient-0.2.0-FCL.zip | grep -E 'versions/(1.8.9|1.8.9-forge|MonsterClient)|libraries/net/minecraftforge/forge|mods/MonsterClient'
           unzip -t build/distributions/MonsterClient-0.2.0-FCL.zip
 
       - name: Publicar JAR
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: MonsterClient-0.2.0-Forge-1.8.9
           path: build/libs/MonsterClient-0.2.0.jar
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Publicar pacote completo FCL/Pojav
-        uses: actions/upload-artifact@v4
-        with:
-          name: MonsterClient-0.2.0-FCL-Installer
-          path: build/distributions/MonsterClient-0.2.0-FCL.zip
           if-no-files-found: error
           retention-days: 30
