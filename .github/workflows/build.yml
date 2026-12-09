@@ -96,11 +96,27 @@ jobs:
                   base_url=lib.get("url","https://libraries.minecraft.net/")
                   url=base_url.rstrip("/")+"/"+rel.as_posix()
               dest.parent.mkdir(parents=True, exist_ok=True)
-              try:
-                  urllib.request.urlretrieve(url,dest)
-              except Exception as e:
+              candidates=[url]
+              # Forge Maven may return HTTP 403 for legacy artifacts; try trusted public mirrors.
+              candidates += [
+                  "https://repo.maven.apache.org/maven2/"+rel.as_posix(),
+                  "https://libraries.minecraft.net/"+rel.as_posix(),
+                  "https://maven.minecraftforge.net/"+rel.as_posix()
+              ]
+              last_error=None
+              for candidate in dict.fromkeys(candidates):
+                  try:
+                      req=urllib.request.Request(candidate, headers={"User-Agent":"Mozilla/5.0 MonsterClient-Build/1.0"})
+                      with urllib.request.urlopen(req, timeout=45) as response, open(dest,"wb") as out:
+                          out.write(response.read())
+                      last_error=None
+                      break
+                  except Exception as e:
+                      last_error=e
+              if last_error is not None:
                   if lib.get("clientreq") is True:
-                      raise RuntimeError(f"Falha baixando biblioteca obrigatoria {name} de {url}: {e}")
+                      raise RuntimeError(f"Falha baixando biblioteca obrigatoria {name}; tentativas: {list(dict.fromkeys(candidates))}; ultimo erro: {last_error}")
+                  print("Biblioteca opcional indisponivel:",name,last_error)
           print("Forge profile:", forge_id)
           print("Forge universal:", forge_lib/f"forge-{profile['install']['target']}.jar")
           print("Minecraft base:", client_path)
