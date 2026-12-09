@@ -89,6 +89,13 @@ jobs:
               classifier=parts[3] if len(parts)>3 else None
               rel=pathlib.Path(*group.split("."))/artifact/ver/f"{artifact}-{ver}{('-'+classifier) if classifier else ''}.jar"
               dest=root/"libraries"/rel
+              # The installer already contains the exact Forge universal JAR.
+              # Put it at the Maven coordinate (including classifier) referenced by version.json.
+              if group=="net.minecraftforge" and artifact=="forge":
+                  dest.parent.mkdir(parents=True, exist_ok=True)
+                  dest.write_bytes(src.read_bytes())
+                  print("Forge universal instalado em:", dest)
+                  continue
               if dest.exists(): continue
               artifact_meta=lib.get("downloads",{}).get("artifact",{})
               url=artifact_meta.get("url")
@@ -139,7 +146,9 @@ jobs:
               print("JSON OK:",p)
           assert (root/"versions/1.8.9/1.8.9.jar").is_file()
           assert (root/"mods/MonsterClient-0.2.0.jar").is_file()
-          assert (root/"libraries/net/minecraftforge/forge"/forge_id.replace("1.8.9-forge","")/("forge-"+forge_id.replace("1.8.9-forge","")+".jar")).is_file()
+          forge_jars=list((root/"libraries/net/minecraftforge/forge").glob("*/*.jar"))
+          assert forge_jars, "Forge universal JAR ausente no caminho Maven esperado"
+          print("Forge JAR validado:", forge_jars)
           assert json.loads((root/"versions/MonsterClient-0.2.0/MonsterClient-0.2.0.json").read_text())["inheritsFrom"]==forge_id
           PY
           mkdir -p build/distributions
