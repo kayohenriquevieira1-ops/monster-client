@@ -1,0 +1,10 @@
+[
+  {
+    "modid": "monsterclient",
+    "name": "MONSTER CLIENT",
+    "description": "Client leve para mobile: menu, lobby, HUD e otimizações.",
+    "version": "${version}",
+    "mcversion": "1.8.9",
+    "authorList": ["MONSTER"]
+  }
+]
