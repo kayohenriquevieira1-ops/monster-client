@@ -44,6 +44,9 @@ jobs:
       - name: Aplicar funções PvP
         run: python patches/apply-pvp-features.py
 
+      - name: Aplicar redesign da interface
+        run: python patches/apply-interface-redesign.py
+
       - name: Compilar
         run: |
           cd "$DIR"
