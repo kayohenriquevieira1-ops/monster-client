@@ -75,7 +75,7 @@ jobs:
       - name: Montar pacote Forge 1.8.9 com Freelook 0.1.6
         run: |
           mkdir -p dist/mods
-          cp "$DIR"/build/libs/*.jar dist/mods/
+          cp "$DIR"/build/libs/MonsterClient-0.1.7.jar dist/mods/
           curl --fail --location --retry 3 \
             "https://api.modrinth.com/maven/maven/modrinth/S1v2ASLQ/3PYYuY2M/S1v2ASLQ-3PYYuY2M.jar" \
             --output "dist/mods/Freelook-0.1.6+1.8.9-forge.jar"
