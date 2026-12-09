@@ -280,4 +280,206 @@ if raycast not in features_text:
 features_path.write_text(features_text.replace(raycast, "            }"), encoding="utf-8")
 
 (ROOT / "src/main/java/com/monsterclient/OldAnimations.java").unlink(missing_ok=True)
-print("Monster Client 0.1.5 patch aplicado")
+
+# Módulos HUD adicionais para a versão mobile 0.2.0.
+edit("src/main/java/com/monsterclient/Settings.java",
+'''    public static final float[] DEF_X = {0f, 0f, 0f, 1f, 1f};
+    public static final float[] DEF_Y = {0f, 0.12f, 0.40f, 0.45f, 0f};''',
+'''    public static final float[] DEF_X = {0f, 0f, 0f, 1f, 1f, 0f, 0f, 0f, 0f, 1f};
+    public static final float[] DEF_Y = {0f, 0.12f, 0.40f, 0.45f, 0f, 0.20f, 0.28f, 0.36f, 0.44f, 0.08f};''')
+edit("src/main/java/com/monsterclient/Settings.java",
+'''    public static boolean showMonitor = false;
+    public static float hudScale = 1.0f;''',
+'''    public static boolean showMonitor = false;
+    public static boolean showCoordinates = false;
+    public static boolean showPing = true;
+    public static boolean showSpeed = false;
+    public static boolean showTime = false;
+    public static boolean showServerAddress = false;
+    public static float hudScale = 1.0f;''')
+edit("src/main/java/com/monsterclient/Settings.java",
+'''        showMonitor = false;
+        hudScale = 1.0f;''',
+'''        showMonitor = false;
+        showCoordinates = false;
+        showPing = true;
+        showSpeed = false;
+        showTime = false;
+        showServerAddress = false;
+        hudScale = 1.0f;''')
+edit("src/main/java/com/monsterclient/Settings.java",
+'''        showMonitor = bool(p, "showMonitor", showMonitor);
+        hudScale = flt(p, "hudScale", hudScale, 0.5f, 2.0f);''',
+'''        showMonitor = bool(p, "showMonitor", showMonitor);
+        showCoordinates = bool(p, "showCoordinates", showCoordinates);
+        showPing = bool(p, "showPing", showPing);
+        showSpeed = bool(p, "showSpeed", showSpeed);
+        showTime = bool(p, "showTime", showTime);
+        showServerAddress = bool(p, "showServerAddress", showServerAddress);
+        hudScale = flt(p, "hudScale", hudScale, 0.5f, 2.0f);''')
+edit("src/main/java/com/monsterclient/Settings.java",
+'''        p.setProperty("showMonitor", String.valueOf(showMonitor));
+        p.setProperty("hudScale", String.valueOf(hudScale));''',
+'''        p.setProperty("showMonitor", String.valueOf(showMonitor));
+        p.setProperty("showCoordinates", String.valueOf(showCoordinates));
+        p.setProperty("showPing", String.valueOf(showPing));
+        p.setProperty("showSpeed", String.valueOf(showSpeed));
+        p.setProperty("showTime", String.valueOf(showTime));
+        p.setProperty("showServerAddress", String.valueOf(showServerAddress));
+        p.setProperty("hudScale", String.valueOf(hudScale));''')
+
+edit("src/main/java/com/monsterclient/HudRenderer.java",
+'''import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.FontRenderer;''',
+'''import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.FontRenderer;
+import net.minecraft.client.network.NetworkPlayerInfo;
+import net.minecraft.client.multiplayer.ServerData;''')
+edit("src/main/java/com/monsterclient/HudRenderer.java",
+'''import java.util.List;''',
+'''import java.util.List;
+import java.util.Locale;''')
+edit("src/main/java/com/monsterclient/HudRenderer.java",
+'''    public static final int E_INFO = 0, E_KEYS = 1, E_POTIONS = 2, E_ARMOR = 3, E_MONITOR = 4, COUNT = 5;
+    private static final String[] NAMES = {"FPS e CPS", "Teclas", "Poções", "Armadura", "Monitor"};''',
+'''    public static final int E_INFO = 0, E_KEYS = 1, E_POTIONS = 2, E_ARMOR = 3, E_MONITOR = 4;
+    public static final int E_COORDS = 5, E_PING = 6, E_SPEED = 7, E_TIME = 8, E_SERVER = 9, COUNT = 10;
+    private static final String[] NAMES = {"FPS e CPS", "Teclas", "Poções", "Armadura", "Monitor",
+            "Coordenadas", "Ping", "Velocidade", "Horário", "Servidor"};''')
+edit("src/main/java/com/monsterclient/HudRenderer.java",
+'''            case E_ARMOR: return Settings.showArmor;
+            default: return Settings.showMonitor;''',
+'''            case E_ARMOR: return Settings.showArmor;
+            case E_MONITOR: return Settings.showMonitor;
+            case E_COORDS: return Settings.showCoordinates;
+            case E_PING: return Settings.showPing;
+            case E_SPEED: return Settings.showSpeed;
+            case E_TIME: return Settings.showTime;
+            case E_SERVER: return Settings.showServerAddress;
+            default: return false;''')
+edit("src/main/java/com/monsterclient/HudRenderer.java",
+'''    private static class Line {''',
+'''    private static String coordinatesText(boolean preview) {
+        if (preview) return "XYZ 123, 64, -456";
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.thePlayer == null) return "";
+        return "XYZ " + (int) Math.floor(mc.thePlayer.posX) + ", "
+                + (int) Math.floor(mc.thePlayer.posY) + ", "
+                + (int) Math.floor(mc.thePlayer.posZ);
+    }
+
+    private static String pingText(boolean preview) {
+        if (preview) return "Ping 42 ms";
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.thePlayer == null || mc.isSingleplayer() || mc.getNetHandler() == null) return "Ping --";
+        NetworkPlayerInfo info = mc.getNetHandler().getPlayerInfo(mc.thePlayer.getUniqueID());
+        return info == null ? "Ping --" : "Ping " + info.getResponseTime() + " ms";
+    }
+
+    private static String speedText(boolean preview) {
+        if (preview) return "Speed 5.42 b/s";
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.thePlayer == null) return "";
+        double speed = Math.sqrt(mc.thePlayer.motionX * mc.thePlayer.motionX
+                + mc.thePlayer.motionZ * mc.thePlayer.motionZ) * 20.0D;
+        return String.format(Locale.US, "Speed %.2f b/s", speed);
+    }
+
+    private static String timeText(boolean preview) {
+        if (preview) return "Hora 12:30";
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.theWorld == null) return "";
+        long ticks = mc.theWorld.getWorldTime() % 24000L;
+        int hour = (int) ((ticks / 1000L + 6L) % 24L);
+        int minute = (int) ((ticks % 1000L) * 60L / 1000L);
+        return String.format(Locale.US, "Hora %02d:%02d", hour, minute);
+    }
+
+    private static String serverText(boolean preview) {
+        if (preview) return "Servidor: exemplo.net";
+        Minecraft mc = Minecraft.getMinecraft();
+        ServerData data = mc.getCurrentServerData();
+        if (data == null || data.serverIP == null || data.serverIP.isEmpty()) return "Servidor: Singleplayer";
+        return "Servidor: " + mc.fontRendererObj.trimStringToWidth(data.serverIP, 150);
+    }
+
+    private static int[] textSize(String text) {
+        return new int[]{Minecraft.getMinecraft().fontRendererObj.getStringWidth(text) + 10, 16};
+    }
+
+    private static void drawTextPanel(FontRenderer fr, String text) {
+        if (text == null || text.isEmpty()) return;
+        int width = fr.getStringWidth(text) + 10;
+        UiUtil.roundedRect(0, 0, width, 16, 4, UiUtil.PANEL);
+        fr.drawStringWithShadow(text, 5f, 4f, UiUtil.PURPLE_LIGHT);
+    }
+
+    private static class Line {''')
+edit("src/main/java/com/monsterclient/HudRenderer.java",
+'''            case E_ARMOR:
+                return new int[]{58, 78};
+            default: {''',
+'''            case E_ARMOR:
+                return new int[]{58, 78};
+            case E_COORDS: return textSize(coordinatesText(preview));
+            case E_PING: return textSize(pingText(preview));
+            case E_SPEED: return textSize(speedText(preview));
+            case E_TIME: return textSize(timeText(preview));
+            case E_SERVER: return textSize(serverText(preview));
+            default: {''')
+edit("src/main/java/com/monsterclient/HudRenderer.java",
+'''            case E_ARMOR:
+                drawArmor(mc, fr, preview);
+                break;
+            default: {''',
+'''            case E_ARMOR:
+                drawArmor(mc, fr, preview);
+                break;
+            case E_COORDS:
+                drawTextPanel(fr, coordinatesText(preview));
+                break;
+            case E_PING:
+                drawTextPanel(fr, pingText(preview));
+                break;
+            case E_SPEED:
+                drawTextPanel(fr, speedText(preview));
+                break;
+            case E_TIME:
+                drawTextPanel(fr, timeText(preview));
+                break;
+            case E_SERVER:
+                drawTextPanel(fr, serverText(preview));
+                break;
+            default: {''')
+
+edit("src/main/java/com/monsterclient/MonsterSettingsScreen.java",
+'''    private static Row tPotions() { return toggle("Mostrar poções", "flask", () -> Settings.showPotions, () -> Settings.showPotions = !Settings.showPotions); }
+    private static Row tSprint()''',
+'''    private static Row tPotions() { return toggle("Mostrar poções", "flask", () -> Settings.showPotions, () -> Settings.showPotions = !Settings.showPotions); }
+    private static Row tCoordinates() { return toggle("Mostrar coordenadas", "monitor", () -> Settings.showCoordinates, () -> Settings.showCoordinates = !Settings.showCoordinates); }
+    private static Row tPing() { return toggle("Mostrar ping", "chart", () -> Settings.showPing, () -> Settings.showPing = !Settings.showPing); }
+    private static Row tSpeed() { return toggle("Mostrar velocidade", "runner", () -> Settings.showSpeed, () -> Settings.showSpeed = !Settings.showSpeed); }
+    private static Row tTime() { return toggle("Mostrar horário do mundo", "gear", () -> Settings.showTime, () -> Settings.showTime = !Settings.showTime); }
+    private static Row tServer() { return toggle("Mostrar endereço do servidor", "list", () -> Settings.showServerAddress, () -> Settings.showServerAddress = !Settings.showServerAddress); }
+    private static Row tSprint()''')
+edit("src/main/java/com/monsterclient/MonsterSettingsScreen.java",
+'''                rows.add(header("Elementos na tela"));
+                rows.add(tFps()); rows.add(tCps()); rows.add(tKeys()); rows.add(tArmor()); rows.add(tPotions()); rows.add(tMonitor());
+                rows.add(slider());''',
+'''                rows.add(header("Elementos na tela"));
+                rows.add(tFps()); rows.add(tCps()); rows.add(tKeys()); rows.add(tArmor()); rows.add(tPotions()); rows.add(tMonitor());
+                rows.add(header("HUD adicional"));
+                rows.add(tCoordinates()); rows.add(tPing()); rows.add(tSpeed()); rows.add(tTime()); rows.add(tServer());
+                rows.add(slider());''')
+edit("src/main/java/com/monsterclient/MonsterSettingsScreen.java",
+'''                rows.add(tFps()); rows.add(tCps()); rows.add(tKeys()); rows.add(tArmor()); rows.add(tPotions()); rows.add(tMonitor());
+                rows.add(tSprint()); rows.add(tZoom()); rows.add(tHurt());''',
+'''                rows.add(tFps()); rows.add(tCps()); rows.add(tKeys()); rows.add(tArmor()); rows.add(tPotions()); rows.add(tMonitor());
+                rows.add(tCoordinates()); rows.add(tPing()); rows.add(tSpeed()); rows.add(tTime()); rows.add(tServer());
+                rows.add(tSprint()); rows.add(tZoom()); rows.add(tHurt());''')
+
+edit("src/main/java/com/monsterclient/MonsterClient.java", 'version = "0.1.5"', 'version = "0.2.0"')
+edit("src/main/java/com/monsterclient/MonsterClient.java", 'VERSION = "0.1.5"', 'VERSION = "0.2.0"')
+edit("build.gradle.kts", 'version = "0.1.5"', 'version = "0.2.0"')
+
+print("Monster Client 0.2.0 patch aplicado")
