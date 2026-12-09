@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   build:
-    name: Compile Monster Client Forge 1.8.9
+    name: Compile and package Monster Client for FCL/Pojav
     runs-on: ubuntu-latest
 
     steps:
@@ -36,14 +36,46 @@ jobs:
           set -euo pipefail
           JAR_PATH="build/libs/MonsterClient-0.2.0.jar"
           test -s "$JAR_PATH"
-          echo "JAR compilado:"
           ls -lh "$JAR_PATH"
           jar tf "$JAR_PATH" | grep -E 'com/monsterclient/MonsterClient.class|mcmod.info'
+
+      - name: Montar pacote de instalação FCL/Pojav
+        run: |
+          set -euo pipefail
+          ROOT="build/fcl-package"
+          VERSION_ID="MonsterClient-0.2.0"
+          FORGE_ID="1.8.9-forge1.8.9-11.15.1.2318-1.8.9"
+
+          mkdir -p "$ROOT/versions/$VERSION_ID" "$ROOT/mods"
+          cp build/libs/MonsterClient-0.2.0.jar "$ROOT/mods/MonsterClient-0.2.0.jar"
+
+          cat > "$ROOT/versions/$VERSION_ID/$VERSION_ID.json" <<EOF
+          {
+            "id": "$VERSION_ID",
+            "inheritsFrom": "$FORGE_ID",
+            "type": "release",
+            "time": "2026-12-09T00:00:00+00:00",
+            "releaseTime": "2026-12-09T00:00:00+00:00"
+          }
+          EOF
+
+          mkdir -p build/distributions
+          cd "$ROOT"
+          zip -r ../distributions/MonsterClient-0.2.0-FCL.zip versions mods
+          unzip -l ../distributions/MonsterClient-0.2.0-FCL.zip
 
       - name: Publicar JAR
         uses: actions/upload-artifact@v4
         with:
           name: MonsterClient-0.2.0-Forge-1.8.9
           path: build/libs/MonsterClient-0.2.0.jar
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publicar pacote FCL/Pojav
+        uses: actions/upload-artifact@v4
+        with:
+          name: MonsterClient-0.2.0-FCL-Installer
+          path: build/distributions/MonsterClient-0.2.0-FCL.zip
           if-no-files-found: error
           retention-days: 30
