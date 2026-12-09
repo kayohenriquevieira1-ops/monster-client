@@ -50,6 +50,9 @@ jobs:
       - name: Aplicar Click GUI centralizada e transparente
         run: python patches/apply-centered-transparent-gui.py
 
+      - name: Aplicar interface final 0.1.7
+        run: python patches/apply-017-interface.py
+
       - name: Compilar
         run: |
           cd "$DIR"
