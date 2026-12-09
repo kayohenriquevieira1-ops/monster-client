@@ -61,4 +61,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: MonsterClient-source-0.2.0
-          path: MonsterClient-fixed-0.1.5.zip
+          path: MonsterClient-fixed-0.2.0.zip
