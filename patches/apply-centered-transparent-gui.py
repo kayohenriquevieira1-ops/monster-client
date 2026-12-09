@@ -106,5 +106,32 @@ replace("""    protected void mouseReleased(int mouseX, int mouseY, int state) {
         mouseY -= offsetY;
         super.mouseReleased(mouseX, mouseY, state);""")
 
+
+# Refinamento visual para aproximar a Click GUI da referência aprovada:
+# transparência real nos cartões internos, sem perder contraste do texto.
+for old, new in [
+    ("0xD90A0712", "0xB80A0712"),
+    ("0xE6090610", "0xB8090610"),
+    ("0xCC120B20", "0xA6120B20"),
+    ("0xCC170D2B", "0xB8170D2B"),
+    ("0xEE150C28", "0xB8150C28"),
+    ("0xDD0F0820", "0xA80F0820"),
+    ("0xFF33234F", "0xCC211832"),
+    ("0xFF26183D", "0xCC1C122B"),
+    ("0xFF211431", "0xB81A1028"),
+    ("0xAA170D2C", "0x99170D2C"),
+    ("0xFF2A1850", "0xCC2A1850"),
+]:
+    s = s.replace(old, new)
+
+# Cabeçalho com faixa discreta, mantendo o logo e a identidade violeta.
+old_header = """        int lineY = bodyTop - 3;
+        drawRect(m, lineY, uiWidth - m, lineY + 1, 0xFF38245F);"""
+new_header = """        int lineY = bodyTop - 3;
+        drawRect(m, m + headerH - 2, uiWidth - m, m + headerH - 1, 0x553A2460);
+        drawRect(m, lineY, uiWidth - m, lineY + 1, 0xFF38245F);"""
+if old_header in s and new_header not in s:
+    s = s.replace(old_header, new_header, 1)
+
 p.write_text(s, encoding="utf-8")
 print("Click GUI centralizada e translúcida aplicada.")
