@@ -59,14 +59,10 @@ edit("src/main/java/com/monsterclient/Features.java",
 
 # Freelook only: lower touch/trackpad sensitivity. Zoom is not changed by this adjustment.
 edit("src/main/java/com/monsterclient/Features.java",
-'''        freelookYaw = wrapDegrees(freelookYaw + event.dx * sensitivity * 0.15f);
+'''        freelookYaw += event.dx * sensitivity * 0.15f;
         freelookPitch -= event.dy * sensitivity * 0.15f;''',
-'''        // Touch/trackpad deltas can be much larger than a physical mouse.
-        // Reduce Freelook response while keeping vanilla sensitivity as its base.
-        freelookYaw = wrapDegrees(freelookYaw + event.dx * sensitivity * 0.045f);
+'''        // Sensibilidade reduzida para os movimentos amplos de toque/trackpad no Android.
+        freelookYaw += event.dx * sensitivity * 0.045f;
         freelookPitch -= event.dy * sensitivity * 0.045f;''')
-edit("src/main/java/com/monsterclient/Features.java",
-'''        if (!Settings.freelookEnabled || mc.currentScreen != null) freelookActive = false;''',
-'''        if (!Settings.freelookEnabled || mc.currentScreen != null || player == null) freelookActive = false;''')
 
 print("Freelook: sensibilidade reduzida para 30% da anterior e encerramento seguro. Zoom: mesma implementação suave já aprovada.")
