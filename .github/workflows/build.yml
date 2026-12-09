@@ -39,19 +39,24 @@ jobs:
           ls -lh "$JAR_PATH"
           jar tf "$JAR_PATH" | grep -E 'com/monsterclient/MonsterClient.class|mcmod.info'
 
-      - name: Instalar Forge 1.8.9 em diretório limpo
+      - name: Diagnosticar instalador Forge 1.8.9
         run: |
           set -euo pipefail
-          ROOT="$GITHUB_WORKSPACE/build/fcl-root"
           FORGE_VERSION="1.8.9-11.15.1.2318-1.8.9"
           INSTALLER="forge-$FORGE_VERSION-installer.jar"
           URL="https://maven.minecraftforge.net/net/minecraftforge/forge/$FORGE_VERSION/$INSTALLER"
-          mkdir -p "$ROOT"
           curl --fail --location --retry 3 "$URL" --output "$RUNNER_TEMP/$INSTALLER"
           echo "ec0293ff0776b8831f2ed90511bab76e635dda0c  $RUNNER_TEMP/$INSTALLER" | sha1sum --check -
-          java -jar "$RUNNER_TEMP/$INSTALLER" --installClient "$ROOT"
-          test -s "$ROOT/versions/$FORGE_VERSION/$FORGE_VERSION.json"
-          test -d "$ROOT/libraries/net/minecraftforge/forge/$FORGE_VERSION"
+          echo "=== MANIFEST ==="
+          unzip -p "$RUNNER_TEMP/$INSTALLER" META-INF/MANIFEST.MF || true
+          echo "=== ARQUIVOS DE PERFIL/INSTALAÇÃO ==="
+          jar tf "$RUNNER_TEMP/$INSTALLER" | grep -Ei 'install_profile|version\.json|forge\.jar|installer|profile' | head -100 || true
+          echo "=== AJUDA REAL DO INSTALADOR ==="
+          java -jar "$RUNNER_TEMP/$INSTALLER" --help 2>&1 || true
+          echo "=== TESTE DO ARGUMENTO DE CLIENTE SEM CAMINHO ==="
+          java -jar "$RUNNER_TEMP/$INSTALLER" --installClient 2>&1 || true
+          echo "Diagnóstico concluído; a próxima etapa será definida conforme as opções reais acima."
+          exit 1
 
       - name: Criar perfil Monster Client e incluir o mod
         run: |
