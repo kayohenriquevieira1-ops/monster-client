@@ -38,6 +38,9 @@ jobs:
           echo "Arquivos Gradle encontrados:"
           find proj -maxdepth 3 \( -name 'build.gradle' -o -name 'build.gradle.kts' \) -print
 
+      - name: Inspecionar fontes da base 0.2.0
+        run: python patches/inspect-020-source.py
+
       - name: Aplicar base do projeto
         run: python patches/apply-monster-update.py
 
