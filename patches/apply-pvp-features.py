@@ -132,5 +132,7 @@ edit("src/main/java/com/monsterclient/Features.java",
             freelookActive = false;
             if (zooming) stopZoom(gs);''')
 
-# Identidade da primeira mega atualização do Monster Client.
-edit("build.gradle.kts", 'version = "0.1.5"', 'version = "0.2.0"')
+# Identidade da atualização multiplataforma 0.1.6.
+edit("build.gradle.kts", 'version = "0.1.5"', 'version = "0.1.6"')
+edit("src/main/java/com/monsterclient/MonsterClient.java", 'version = "0.1.5"', 'version = "0.1.6"')
+edit("src/main/java/com/monsterclient/MonsterClient.java", 'VERSION = "0.1.5"', 'VERSION = "0.1.6"')
