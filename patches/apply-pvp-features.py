@@ -114,6 +114,39 @@ for p in (ROOT / "src/main/java/com/monsterclient").glob("*.java"):
     text = p.read_text(encoding="utf-8")
     if "tViewModel" in text or "viewModelScale" in text or "viewModelEnabled" in text:
         raise SystemExit("Item View ainda presente em " + str(p))
+
+# Freelook mobile: separar a orientação da câmera da orientação do corpo.
+edit("src/main/java/com/monsterclient/Features.java",
+'''    private boolean freelookActive;
+    private float freelookYaw, freelookPitch;
+    private java.lang.reflect.Field clickDelayField;''',
+'''    private boolean freelookActive;
+    private float freelookYaw, freelookPitch;
+    private float freelookBodyYaw, freelookBodyPitch, freelookHeadYaw, freelookRenderYaw;
+    private java.lang.reflect.Field clickDelayField;''')
+edit("src/main/java/com/monsterclient/Features.java",
+'''            if (freelookActive) { freelookYaw = player.rotationYaw; freelookPitch = player.rotationPitch; }''',
+'''            if (freelookActive) {
+                freelookYaw = player.rotationYaw;
+                freelookPitch = player.rotationPitch;
+                freelookBodyYaw = player.rotationYaw;
+                freelookBodyPitch = player.rotationPitch;
+                freelookHeadYaw = player.rotationYawHead;
+                freelookRenderYaw = player.renderYawOffset;
+            }''')
+edit("src/main/java/com/monsterclient/Features.java",
+'''        if (!Settings.freelookEnabled) freelookActive = false;
+        if (Settings.hitDelayFix) clearLocalHitDelay(mc);''',
+'''        if (!Settings.freelookEnabled) freelookActive = false;
+        // A câmera livre gira separadamente; o corpo mantém a direção inicial.
+        if (freelookActive && player != null) {
+            player.rotationYaw = freelookBodyYaw;
+            player.rotationPitch = freelookBodyPitch;
+            player.rotationYawHead = freelookHeadYaw;
+            player.renderYawOffset = freelookRenderYaw;
+        }
+        if (Settings.hitDelayFix) clearLocalHitDelay(mc);''')
+
 print("Módulos PvP aplicados: Freelook e Hit Delay Fix local.")
 
 # Freelook: respeitar a sensibilidade configurada no Minecraft 1.8.9.
