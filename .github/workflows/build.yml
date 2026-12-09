@@ -49,19 +49,19 @@ jobs:
           cd "$DIR"
           gradle build --no-daemon
 
-      - name: Empacotar fontes da versão 0.2.0
+      - name: Empacotar fontes da versão 0.1.6
         run: |
           cd "$DIR"
-          zip -qr ../MonsterClient-0.2.0-source.zip .
+          zip -qr ../MonsterClient-0.1.6-source.zip .
 
       - name: Enviar o jar
         uses: actions/upload-artifact@v4
         with:
-          name: MonsterClient-jar
+          name: MonsterClient-0.1.6-jar
           path: ${{ env.DIR }}/build/libs/*.jar
 
       - name: Enviar projeto atualizado
         uses: actions/upload-artifact@v4
         with:
-          name: MonsterClient-0.2.0-source
-          path: MonsterClient-fixed-0.1.5.zip
+          name: MonsterClient-0.1.6-source
+          path: MonsterClient-0.1.6-source.zip
