@@ -39,16 +39,28 @@ jobs:
           ls -lh "$JAR_PATH"
           jar tf "$JAR_PATH" | grep -E 'com/monsterclient/MonsterClient.class|mcmod.info'
 
-      - name: Montar pacote de instalação FCL/Pojav
+      - name: Instalar Forge 1.8.9 em diretório limpo
         run: |
           set -euo pipefail
-          ROOT="build/fcl-package"
+          ROOT="$GITHUB_WORKSPACE/build/fcl-root"
+          FORGE_VERSION="1.8.9-11.15.1.2318-1.8.9"
+          INSTALLER="forge-$FORGE_VERSION-installer.jar"
+          URL="https://maven.minecraftforge.net/net/minecraftforge/forge/$FORGE_VERSION/$INSTALLER"
+          mkdir -p "$ROOT"
+          curl --fail --location --retry 3 "$URL" --output "$RUNNER_TEMP/$INSTALLER"
+          echo "ec0293ff0776b8831f2ed90511bab76e635dda0c  $RUNNER_TEMP/$INSTALLER" | sha1sum --check -
+          java -jar "$RUNNER_TEMP/$INSTALLER" --installClient "$ROOT"
+          test -s "$ROOT/versions/$FORGE_VERSION/$FORGE_VERSION.json"
+          test -d "$ROOT/libraries/net/minecraftforge/forge/$FORGE_VERSION"
+
+      - name: Criar perfil Monster Client e incluir o mod
+        run: |
+          set -euo pipefail
+          ROOT="$GITHUB_WORKSPACE/build/fcl-root"
           VERSION_ID="MonsterClient-0.2.0"
           FORGE_ID="1.8.9-forge1.8.9-11.15.1.2318-1.8.9"
-
           mkdir -p "$ROOT/versions/$VERSION_ID" "$ROOT/mods"
           cp build/libs/MonsterClient-0.2.0.jar "$ROOT/mods/MonsterClient-0.2.0.jar"
-
           cat > "$ROOT/versions/$VERSION_ID/$VERSION_ID.json" <<EOF
           {
             "id": "$VERSION_ID",
@@ -58,11 +70,18 @@ jobs:
             "releaseTime": "2026-12-09T00:00:00+00:00"
           }
           EOF
-
+          test -s "$ROOT/versions/1.8.9/1.8.9.json"
+          test -s "$ROOT/versions/$FORGE_ID/$FORGE_ID.json"
+          test -s "$ROOT/versions/$VERSION_ID/$VERSION_ID.json"
+          test -s "$ROOT/mods/MonsterClient-0.2.0.jar"
+          test -d "$ROOT/libraries"
           mkdir -p build/distributions
           cd "$ROOT"
-          zip -r ../distributions/MonsterClient-0.2.0-FCL.zip versions mods
-          unzip -l ../distributions/MonsterClient-0.2.0-FCL.zip
+          zip -qr "$GITHUB_WORKSPACE/build/distributions/MonsterClient-0.2.0-FCL.zip" .
+          cd "$GITHUB_WORKSPACE"
+          echo "Arquivos principais do instalador:"
+          unzip -l build/distributions/MonsterClient-0.2.0-FCL.zip | grep -E 'versions/(1.8.9|1.8.9-forge|MonsterClient)|libraries/net/minecraftforge/forge|mods/MonsterClient'
+          unzip -t build/distributions/MonsterClient-0.2.0-FCL.zip
 
       - name: Publicar JAR
         uses: actions/upload-artifact@v4
@@ -72,7 +91,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publicar pacote FCL/Pojav
+      - name: Publicar pacote completo FCL/Pojav
         uses: actions/upload-artifact@v4
         with:
           name: MonsterClient-0.2.0-FCL-Installer
