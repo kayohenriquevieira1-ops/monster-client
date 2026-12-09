@@ -1,7 +1,110 @@
-import base64, gzip
 from pathlib import Path
-payload = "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"
-target = Path("proj/src/main/java/com/monsterclient/MonsterSettingsScreen.java")
-target.parent.mkdir(parents=True, exist_ok=True)
-target.write_bytes(gzip.decompress(base64.b64decode(payload)))
+
+p = Path("proj/src/main/java/com/monsterclient/MonsterSettingsScreen.java")
+s = p.read_text(encoding="utf-8")
+
+def replace(old, new):
+    global s
+    if new in s:
+        return
+    if old not in s:
+        raise SystemExit("Trecho da Click GUI não encontrado: " + old[:90])
+    s = s.replace(old, new, 1)
+
+replace("    private int statusW;\n",
+"""    private int statusW;
+    // Área da janela flutuante, centralizada sobre o jogo.
+    private int uiWidth, uiHeight, offsetX, offsetY;
+""")
+replace("""    public void initGui() {
+        this.buttonList.clear();
+        compact = this.height < 260;
+        headerH = compact ? 26 : 58;
+        bodyTop = m + headerH + 4;
+        bodyBottom = this.height - m - footerH - 4;
+        showPreview = this.width >= 560;
+
+        if (this.width >= 340) {""",
+"""    public void initGui() {
+        this.buttonList.clear();
+        uiWidth = Math.max(180, Math.min(920, this.width - 24));
+        uiHeight = Math.max(150, Math.min(560, this.height - 24));
+        offsetX = (this.width - uiWidth) / 2;
+        offsetY = (this.height - uiHeight) / 2;
+        compact = uiHeight < 260;
+        headerH = compact ? 26 : 58;
+        bodyTop = m + headerH + 4;
+        bodyBottom = uiHeight - m - footerH - 4;
+        showPreview = uiWidth >= 560;
+
+        if (uiWidth >= 340) {""")
+replace("previewW = Math.min(290, (int) ((this.width - 2 * m - sideW - 2 * gap) * 0.38f));\n            previewX = this.width - m - previewW;",
+        "previewW = Math.min(290, (int) ((uiWidth - 2 * m - sideW - 2 * gap) * 0.38f));\n            previewX = uiWidth - m - previewW;")
+replace("contentW = this.width - m - contentX;", "contentW = uiWidth - m - contentX;")
+replace("int total = this.width - 2 * m;", "int total = uiWidth - 2 * m;")
+replace("""int by = this.height - m - 22;
+        this.buttonList.add(new MonsterButton(1, this.width - m - saveW, by, saveW, 22, "Salvar e fechar"));
+        this.buttonList.add(new MonsterButton(2, this.width - m - saveW - 6 - restoreW, by, restoreW, 22, "Restaurar padrão"));""",
+"""int by = uiHeight - m - 22;
+        this.buttonList.add(new MonsterButton(1, uiWidth - m - saveW, by, saveW, 22, "Salvar e fechar"));
+        this.buttonList.add(new MonsterButton(2, uiWidth - m - saveW - 6 - restoreW, by, restoreW, 22, "Restaurar padrão"));""")
+replace("GL11.glScissor((int) (x * sx), (int) ((this.height - (y + h)) * sy), (int) (w * sx), (int) (h * sy));",
+        "GL11.glScissor((int) ((x + offsetX) * sx), (int) ((this.height - (y + offsetY + h)) * sy), (int) (w * sx), (int) (h * sy));")
+replace("""    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+        if (this.mc.theWorld == null) {
+            MenuBackground.draw(this.mc, this.width, this.height, false, 215);
+        } else {
+            drawGradientRect(0, 0, this.width, this.height, 0xFF07040F, 0xFF1A0B36);
+        }
+        clampScroll();
+        drawHeader();
+        drawSidebar(mouseX, mouseY);
+        drawList(mouseX, mouseY);
+        if (showPreview) drawPreview();
+        drawFooter();
+        super.drawScreen(mouseX, mouseY, partialTicks);
+    }""",
+"""    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+        // Mantém o mundo/menu visível e aplica apenas um véu escuro muito leve.
+        drawRect(0, 0, this.width, this.height, 0x5505000D);
+        int localMouseX = mouseX - offsetX;
+        int localMouseY = mouseY - offsetY;
+        GlStateManager.pushMatrix();
+        GlStateManager.translate(offsetX, offsetY, 0.0F);
+        // Janela flutuante translúcida com contorno violeta.
+        UiUtil.panel(0, 0, uiWidth, uiHeight, 10, 0xFF986BFF, 0xD90A0712);
+        UiUtil.roundedRect(2, 2, uiWidth - 4, 2, 1, 0xFFBDA1FF);
+        clampScroll();
+        drawHeader();
+        drawSidebar(localMouseX, localMouseY);
+        drawList(localMouseX, localMouseY);
+        if (showPreview) drawPreview();
+        drawFooter();
+        super.drawScreen(localMouseX, localMouseY, partialTicks);
+        GlStateManager.popMatrix();
+    }""")
+replace("drawRect(m, lineY, this.width - m, lineY + 1, 0xFF38245F);\n        drawRect(m, lineY, Math.min(this.width - m, m + 54), lineY + 2, UiUtil.PURPLE);\n        if (this.width > 420) {",
+        "drawRect(m, lineY, uiWidth - m, lineY + 1, 0xFF38245F);\n        drawRect(m, lineY, Math.min(uiWidth - m, m + 54), lineY + 2, UiUtil.PURPLE);\n        if (uiWidth > 420) {")
+replace("int bx = this.width - m - badgeW;", "int bx = uiWidth - m - badgeW;")
+replace("int y = this.height - m - 22;", "int y = uiHeight - m - 22;")
+replace("""    protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
+        super.mouseClicked(mouseX, mouseY, mouseButton);""",
+"""    protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
+        mouseX -= offsetX;
+        mouseY -= offsetY;
+        super.mouseClicked(mouseX, mouseY, mouseButton);""")
+replace("""    protected void mouseClickMove(int mouseX, int mouseY, int clickedMouseButton, long timeSinceLastClick) {
+        super.mouseClickMove(mouseX, mouseY, clickedMouseButton, timeSinceLastClick);""",
+"""    protected void mouseClickMove(int mouseX, int mouseY, int clickedMouseButton, long timeSinceLastClick) {
+        mouseX -= offsetX;
+        mouseY -= offsetY;
+        super.mouseClickMove(mouseX, mouseY, clickedMouseButton, timeSinceLastClick);""")
+replace("""    protected void mouseReleased(int mouseX, int mouseY, int state) {
+        super.mouseReleased(mouseX, mouseY, state);""",
+"""    protected void mouseReleased(int mouseX, int mouseY, int state) {
+        mouseX -= offsetX;
+        mouseY -= offsetY;
+        super.mouseReleased(mouseX, mouseY, state);""")
+
+p.write_text(s, encoding="utf-8")
 print("Click GUI centralizada e translúcida aplicada.")
