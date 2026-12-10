@@ -1,6 +1,7 @@
 package com.pvpclient.gui;
 
 import com.monsterclient.ui.RenderUtils;
+import com.monsterclient.ui.ClickGuiScreen;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import java.io.IOException;
