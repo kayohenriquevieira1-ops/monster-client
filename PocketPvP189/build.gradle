@@ -17,13 +17,21 @@ group = "com.monsterclient"
 archivesBaseName = "PocketPvP189"
 sourceCompatibility = targetCompatibility = '1.8'
 
+configurations { shade }
+
 dependencies {
     compile "org.spongepowered:mixin:0.7.11-SNAPSHOT"
+    shade("org.spongepowered:mixin:0.7.11-SNAPSHOT") {
+        exclude module: 'launchwrapper'
+        exclude module: 'guava'
+        exclude module: 'gson'
+        exclude module: 'commons-io'
+        exclude module: 'log4j-core'
+    }
 }
 
 mixin {
     add sourceSets.main, "mixins.monsterclient.refmap.json"
-    config "mixins.monsterclient.json"
 }
 
 minecraft {
@@ -46,7 +54,13 @@ processResources {
 
 jar {
     manifest {
-        attributes 'FMLCorePluginContainsFMLMod': 'true',
-                   'FMLCorePlugin': 'com.monsterclient.core.MonsterClientCorePlugin'
+        from(configurations.shade.collect { it.isDirectory() ? it : zipTree(it) }) {
+            exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
+        }
+        manifest {
+            attributes 'FMLCorePluginContainsFMLMod': 'true',
+                       'FMLCorePlugin': 'com.monsterclient.core.MonsterClientCorePlugin',
+                       'MixinConfigs': 'mixins.monsterclient.json'
+        }
     }
 }
