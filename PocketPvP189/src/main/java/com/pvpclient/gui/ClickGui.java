@@ -8,18 +8,22 @@ import java.util.Arrays;
 import java.util.List;
 
 public class ClickGui extends GuiScreen {
-    private final List<String> modules = Arrays.asList("FPS", "Ping", "CPS", "Keys", "Coords");
+    private final List<String> modules = Arrays.asList("FPS", "Ping", "CPS", "Keys", "Coords",
+            "Biome", "Direction", "Armor", "Potions", "Scoreboard", "ToggleSprint", "ToggleSneak", "Fullbright");
 
     @Override public void initGui() {
         buttonList.clear();
-        int y = 35;
+        int colWidth = 150;
+        int startX = width / 2 - 155;
+        int startY = 35;
         for (int i = 0; i < modules.size(); i++) {
-            String n = modules.get(i);
-            buttonList.add(new GuiButton(i, width / 2 - 85, y, 170, 20, label(n)));
-            y += 23;
+            final String n = modules.get(i);
+            int col = i / 7;
+            int row = i % 7;
+            buttonList.add(new GuiButton(i, startX + col * 160, startY + row * 23, colWidth, 20, label(n)));
         }
-        buttonList.add(new GuiButton(100, width / 2 - 85, y + 5, 170, 20, "HUD Editor"));
-        buttonList.add(new GuiButton(101, width / 2 - 85, y + 28, 170, 20, "Fechar"));
+        buttonList.add(new GuiButton(100, width / 2 - 75, height - 48, 150, 20, "HUD Editor"));
+        buttonList.add(new GuiButton(101, width / 2 - 75, height - 25, 150, 20, "Fechar"));
     }
     private String label(String n) { return n + ": " + (ClientConfig.isEnabled(n) ? "ON" : "OFF"); }
     @Override protected void actionPerformed(GuiButton b) {
@@ -30,7 +34,7 @@ public class ClickGui extends GuiScreen {
     }
     @Override public void drawScreen(int x, int y, float partial) {
         drawDefaultBackground();
-        drawCenteredString(fontRendererObj, "POCKET PvP 1.8.9", width / 2, 12, 0xAA55FF);
+        drawCenteredString(fontRendererObj, "POCKET PvP 1.8.9  |  Right Shift", width / 2, 12, 0xAA55FF);
         super.drawScreen(x, y, partial);
     }
     @Override protected void keyTyped(char c, int key) throws IOException {
