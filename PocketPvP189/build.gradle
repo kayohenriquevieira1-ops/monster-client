@@ -64,7 +64,7 @@ jar {
     manifest {
         attributes(
             'Manifest-Version': '1.0',
-            'FMLCorePlugin': 'com.pvpclient.mixin.MixinLoader',
+            'FMLCorePlugin': 'com.monsterclient.core.MonsterCoreMod',
             'FMLCorePluginContainsFMLMod': 'true',
             'ForceLoadAsMod': 'true',
             'ModSide': 'CLIENT',
