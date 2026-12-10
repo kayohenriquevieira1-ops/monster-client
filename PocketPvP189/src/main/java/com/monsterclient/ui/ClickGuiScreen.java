@@ -44,7 +44,7 @@ public class ClickGuiScreen extends GuiScreen {
 
     private String moduleCategory(String n) {
         String s = n.toLowerCase(Locale.ROOT);
-        if (s.contains("fps") || s.contains("part") || s.contains("nuvem") || s.contains("sombra") || s.contains("otim")) return "OTIMIZAÇÃO";
+        if (s.contains("boost") || s.contains("part") || s.contains("nuvem") || s.contains("sombra") || s.contains("otim")) return "OTIMIZAÇÃO";
         if (s.equals("fps") || s.equals("ping") || s.equals("cps") || s.equals("keys") || s.equals("coords") ||
                 s.equals("biome") || s.equals("direction") || s.equals("armor") || s.equals("potions") || s.equals("scoreboard")) return "HUD";
         return "PVP";
@@ -125,7 +125,8 @@ public class ClickGuiScreen extends GuiScreen {
     }
 
     @Override protected void mouseClicked(int mx, int my, int button) throws IOException {
-        if (search.mouseClicked(mx, my, button)) { super.mouseClicked(mx, my, button); return; }
+        search.mouseClicked(mx, my, button);
+        if (mx >= px + pw - 145 && mx <= px + pw - 13 && my >= py + 12 && my <= py + 30) return;
         if (my >= py + 54 && my <= py + 74) {
             int tx = px + 12;
             for (String tab : TABS) {
