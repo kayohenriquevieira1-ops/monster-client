@@ -34,7 +34,7 @@ public final class ClientConfig {
                 "Armor", "Potions", "Scoreboard", "ToggleSprint", "ToggleSneak", "Fullbright", "FPS Boost", "Reduzir Partículas", "Otimizar Nuvens", "Otimizar Sombras", "1.7 Animations", "Custom Crosshair", "Combo Counter", "Reach Display", "Hit Color", "Zoom", "Time Changer", "Clean Chat"};
         int index = 0;
         for (String n : names) {
-            if (!enabled.containsKey(n)) enabled.put(n, true);
+            if (!enabled.containsKey(n)) enabled.put(n, !isExperimentalModule(n));
             if (!hudX.containsKey(n)) hudX.put(n, 5);
             if (!hudY.containsKey(n)) hudY.put(n, 5 + index * 12);
             index++;
@@ -42,7 +42,7 @@ public final class ClientConfig {
         save();
     }
 
-    public static boolean isEnabled(String n) { return Boolean.TRUE.equals(enabled.get(n)); }
+    private static boolean isExperimentalModule(String n) {\n        return "1.7 Animations".equals(n) || "Custom Crosshair".equals(n) || "Combo Counter".equals(n)\n                || "Reach Display".equals(n) || "Hit Color".equals(n) || "Zoom".equals(n)\n                || "Time Changer".equals(n) || "Clean Chat".equals(n);\n    }\n\n    public static boolean isEnabled(String n) { return Boolean.TRUE.equals(enabled.get(n)); }
     public static void toggle(String n) { enabled.put(n, !isEnabled(n)); save(); }
     public static void setEnabled(String n, boolean value) { enabled.put(n, value); save(); }
 
