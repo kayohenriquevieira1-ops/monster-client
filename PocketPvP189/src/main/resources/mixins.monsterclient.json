@@ -1,0 +1,9 @@
+{
+ "required": true,
+ "minVersion": "0.7.11",
+ "compatibilityLevel": "JAVA_8",
+ "package": "com.monsterclient.mixin",
+ "refmap": "mixins.monsterclient.refmap.json",
+ "client": ["MinecraftMenuMixin"],
+ "injectors": {"defaultRequire": 1}
+}

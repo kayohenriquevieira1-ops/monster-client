@@ -1,7 +1,7 @@
 package com.pvpclient;
 
 import com.pvpclient.core.ClientConfig;
-import com.pvpclient.gui.ClickGui;
+import com.monsterclient.ui.ClickGuiScreen;
 import com.pvpclient.gui.HudEditor;
 import com.pvpclient.hud.HudRenderer;
 import net.minecraft.client.Minecraft;
@@ -46,7 +46,7 @@ public class PocketPvP {
         @SubscribeEvent
         public void onKey(InputEvent.KeyInputEvent event) {
             Minecraft mc = Minecraft.getMinecraft();
-            if (clickGuiKey.isPressed()) mc.displayGuiScreen(new ClickGui());
+            if (clickGuiKey.isPressed()) mc.displayGuiScreen(new ClickGuiScreen());
             if (hudEditorKey.isPressed()) mc.displayGuiScreen(new HudEditor());
             if (sneakToggleKey.isPressed()) sneakToggled = !sneakToggled;
         }
