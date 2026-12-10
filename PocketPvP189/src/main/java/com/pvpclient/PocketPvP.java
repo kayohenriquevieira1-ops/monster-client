@@ -13,12 +13,16 @@ import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.InputEvent;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
 import org.lwjgl.input.Keyboard;
 
-@Mod(modid = PocketPvP.MODID, name = "PocketPvP 1.8.9", version = "0.1.0", acceptedMinecraftVersions = "[1.8.9]")
+@Mod(modid = PocketPvP.MODID, name = "PocketPvP 1.8.9", version = "0.2.0", acceptedMinecraftVersions = "[1.8.9]")
 public class PocketPvP {
     public static final String MODID = "pocketpvp";
     private static KeyBinding clickGuiKey, hudEditorKey;
+    private static boolean sprintToggled, sneakToggled;
+    private static float oldGamma = 1.0F;
+    private static boolean gammaCaptured;
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
@@ -33,6 +37,7 @@ public class PocketPvP {
         ClientRegistry.registerKeyBinding(hudEditorKey);
         MinecraftForge.EVENT_BUS.register(new HudRenderer());
         MinecraftForge.EVENT_BUS.register(new KeyHandler());
+        MinecraftForge.EVENT_BUS.register(new GameplayHandler());
     }
 
     public static class KeyHandler {
@@ -41,6 +46,36 @@ public class PocketPvP {
             Minecraft mc = Minecraft.getMinecraft();
             if (clickGuiKey.isPressed()) mc.displayGuiScreen(new ClickGui());
             if (hudEditorKey.isPressed()) mc.displayGuiScreen(new HudEditor());
+        }
+    }
+
+    public static class GameplayHandler {
+        @SubscribeEvent
+        public void onClientTick(TickEvent.ClientTickEvent event) {
+            if (event.phase != TickEvent.Phase.END) return;
+            Minecraft mc = Minecraft.getMinecraft();
+            if (mc.thePlayer == null || mc.gameSettings == null) return;
+
+            if (ClientConfig.isEnabled("ToggleSprint")) {
+                if (mc.gameSettings.keyBindForward.isKeyDown() && !mc.thePlayer.isSneaking()
+                        && mc.thePlayer.getFoodStats().getFoodLevel() > 6) {
+                    mc.thePlayer.setSprinting(true);
+                }
+            }
+            if (ClientConfig.isEnabled("ToggleSneak") && sneakToggled) {
+                mc.thePlayer.setSneaking(true);
+            }
+
+            if (ClientConfig.isEnabled("Fullbright")) {
+                if (!gammaCaptured) {
+                    oldGamma = mc.gameSettings.gammaSetting;
+                    gammaCaptured = true;
+                }
+                mc.gameSettings.gammaSetting = 100.0F;
+            } else if (gammaCaptured) {
+                mc.gameSettings.gammaSetting = oldGamma;
+                gammaCaptured = false;
+            }
         }
     }
 }
