@@ -3,6 +3,7 @@ package com.pvpclient.hud;
 import com.pvpclient.core.ClientConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
+import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.scoreboard.Score;
 import net.minecraft.scoreboard.ScoreObjective;
 import net.minecraft.scoreboard.ScorePlayerTeam;
@@ -91,6 +92,8 @@ public class HudRenderer {
         ScoreObjective objective = board.getObjectiveInDisplaySlot(1);
         if (objective == null) return;
         Collection collection = board.getSortedScores(objective);
+        ScaledResolution resolution = new ScaledResolution(mc);
+        int screenWidth = resolution.getScaledWidth();
         int y = 5;
         int shown = 0;
         for (Object value : collection) {
@@ -98,7 +101,7 @@ public class HudRenderer {
             if (score.getPlayerName().startsWith("#") || shown >= 8) continue;
             String name = ScorePlayerTeam.formatPlayerName(board.getPlayersTeam(score.getPlayerName()), score.getPlayerName());
             String line = name + ": " + score.getScorePoints();
-            f.drawStringWithShadow(line, mc.displayWidth / mc.gameSettings.guiScale - f.getStringWidth(line) - 5, y, 0xFFFFFF);
+            f.drawStringWithShadow(line, Math.max(5, screenWidth - f.getStringWidth(line) - 5), y, 0xFFFFFF);
             y += 10;
             shown++;
         }
