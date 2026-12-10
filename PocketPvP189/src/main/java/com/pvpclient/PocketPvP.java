@@ -1,6 +1,7 @@
 package com.pvpclient;
 
 import com.pvpclient.core.ClientConfig;
+import com.pvpclient.core.OptimizationManager;
 import com.monsterclient.ui.ClickGuiScreen;
 import com.monsterclient.ui.MonsterMainMenu;
 import com.pvpclient.gui.HudEditor;
@@ -70,7 +71,9 @@ public class PocketPvP {
         public void onClientTick(TickEvent.ClientTickEvent event) {
             if (event.phase != TickEvent.Phase.END) return;
             Minecraft mc = Minecraft.getMinecraft();
-            if (mc.thePlayer == null || mc.gameSettings == null) return;
+            if (mc.gameSettings == null) return;
+            OptimizationManager.tick(mc);
+            if (mc.thePlayer == null) return;
 
             if (ClientConfig.isEnabled("ToggleSprint") && mc.gameSettings.keyBindForward.isKeyDown()
                     && !mc.thePlayer.isSneaking() && mc.thePlayer.getFoodStats().getFoodLevel() > 6) {
