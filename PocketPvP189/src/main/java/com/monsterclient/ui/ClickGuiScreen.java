@@ -77,9 +77,11 @@ public class ClickGuiScreen extends GuiScreen {
         fontRendererObj.drawString(n, x + 9, y + 8, active ? 0xFFF1D9FF : 0xFFB9B5C2);
         // Status pill: always visible, with a strong ON/OFF contrast.
         int sx = x + cardWidth - 43, sy = y + 6;
-        int status = active ? 0xFF9D00FF : 0xFF2A2A35;
-        RenderUtils.roundedRect(sx, sy, 25, 11, 6, status);
-        RenderUtils.border(sx, sy, 25, 11, 1, active ? 0xFFCB72FF : 0xFF454553);
+        RenderUtils.roundedRect(sx, sy, 25, 11, 6, 0xFF171720);
+        RenderUtils.border(sx, sy, 25, 11, 1, active ? 0xFF9D00FF : 0xFF454553);
+        // Inner neon indicator is filled only while the module is enabled.
+        if (active) RenderUtils.roundedRect(sx + 3, sy + 3, 19, 5, 2, 0xFF9D00FF);
+        else RenderUtils.roundedRect(sx + 3, sy + 3, 19, 5, 2, 0xFF2A2A35);
         fontRendererObj.drawString("⚙", x + cardWidth - 14, y + 7, 0xFFB99ACB);
     }
 
