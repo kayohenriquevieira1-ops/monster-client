@@ -1,0 +1,60 @@
+package com.pvpclient.core;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+public final class ClientConfig {
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    public static final Map<String, Boolean> enabled = new LinkedHashMap<String, Boolean>();
+    public static final Map<String, Integer> hudX = new LinkedHashMap<String, Integer>();
+    public static final Map<String, Integer> hudY = new LinkedHashMap<String, Integer>();
+    private static File file;
+
+    private ClientConfig() {}
+
+    public static void load(File configDir) {
+        if (!configDir.exists()) configDir.mkdirs();
+        file = new File(configDir, "pocketpvp.json");
+        if (file.isFile()) {
+            try {
+                Data d = GSON.fromJson(new FileReader(file), Data.class);
+                if (d != null) {
+                    if (d.enabled != null) enabled.putAll(d.enabled);
+                    if (d.hudX != null) hudX.putAll(d.hudX);
+                    if (d.hudY != null) hudY.putAll(d.hudY);
+                }
+            } catch (Exception ignored) {}
+        }
+        String[] names = {"FPS", "Ping", "CPS", "Keys", "Coords"};
+        for (String n : names) {
+            if (!enabled.containsKey(n)) enabled.put(n, true);
+            if (!hudX.containsKey(n)) hudX.put(n, 5);
+            if (!hudY.containsKey(n)) hudY.put(n, 5 + hudY.size() * 12);
+        }
+        save();
+    }
+
+    public static boolean isEnabled(String n) { return Boolean.TRUE.equals(enabled.get(n)); }
+    public static void toggle(String n) { enabled.put(n, !isEnabled(n)); save(); }
+
+    public static void save() {
+        if (file == null) return;
+        try {
+            Data d = new Data();
+            d.enabled = enabled; d.hudX = hudX; d.hudY = hudY;
+            FileWriter w = new FileWriter(file);
+            GSON.toJson(d, w);
+            w.close();
+        } catch (Exception e) { e.printStackTrace(); }
+    }
+
+    private static class Data {
+        Map<String, Boolean> enabled;
+        Map<String, Integer> hudX, hudY;
+    }
+}
