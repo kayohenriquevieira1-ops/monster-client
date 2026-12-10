@@ -45,6 +45,7 @@ public class PocketPvP {
         MinecraftForge.EVENT_BUS.register(new HudRenderer());
         MinecraftForge.EVENT_BUS.register(new KeyHandler());
         MinecraftForge.EVENT_BUS.register(new GameplayHandler());
+        MinecraftForge.EVENT_BUS.register(new EntityCullingHandler());
     }
 
     public static class MainMenuHandler {
