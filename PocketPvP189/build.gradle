@@ -19,6 +19,11 @@ sourceCompatibility = targetCompatibility = '1.8'
 
 configurations { shade }
 
+repositories {
+    maven { url = "https://repo.spongepowered.org/repository/maven-public/" }
+    mavenCentral()
+}
+
 dependencies {
     compile "org.spongepowered:mixin:0.7.11-SNAPSHOT"
     shade("org.spongepowered:mixin:0.7.11-SNAPSHOT") {
