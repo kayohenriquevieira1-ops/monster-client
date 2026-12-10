@@ -2,10 +2,13 @@ package com.pvpclient;
 
 import com.pvpclient.core.ClientConfig;
 import com.monsterclient.ui.ClickGuiScreen;
+import com.monsterclient.ui.MonsterMainMenu;
 import com.pvpclient.gui.HudEditor;
 import com.pvpclient.hud.HudRenderer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiMainMenu;
 import net.minecraft.client.settings.KeyBinding;
+import net.minecraftforge.client.event.GuiOpenEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
 import net.minecraftforge.fml.common.Mod;
@@ -37,9 +40,19 @@ public class PocketPvP {
         ClientRegistry.registerKeyBinding(clickGuiKey);
         ClientRegistry.registerKeyBinding(hudEditorKey);
         ClientRegistry.registerKeyBinding(sneakToggleKey);
+        MinecraftForge.EVENT_BUS.register(new MainMenuHandler());
         MinecraftForge.EVENT_BUS.register(new HudRenderer());
         MinecraftForge.EVENT_BUS.register(new KeyHandler());
         MinecraftForge.EVENT_BUS.register(new GameplayHandler());
+    }
+
+    public static class MainMenuHandler {
+        @SubscribeEvent
+        public void onGuiOpen(GuiOpenEvent event) {
+            if (event.gui instanceof GuiMainMenu) {
+                event.gui = new MonsterMainMenu();
+            }
+        }
     }
 
     public static class KeyHandler {
