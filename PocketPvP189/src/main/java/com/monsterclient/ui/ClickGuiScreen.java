@@ -1,54 +1,183 @@
 package com.monsterclient.ui;
+
 import com.pvpclient.core.ClientConfig;
 import com.pvpclient.gui.HudEditor;
-import net.minecraft.client.gui.*;
+import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.gui.GuiTextField;
+import net.minecraft.client.gui.GuiButton;
+import org.lwjgl.input.Mouse;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+
 public class ClickGuiScreen extends GuiScreen {
- private final List<String> modules=new ArrayList<String>(); private String selected;
- private int px,py,pw,ph,sx,sy,cw,ch;
- @Override public void initGui(){
-  modules.clear();modules.addAll(ClientConfig.enabled.keySet());
-  pw=Math.min(420,Math.max(260,width-12));ph=Math.min(260,Math.max(210,height-12));px=(width-pw)/2;py=(height-ph)/2;
-  cw=(pw-34)/3;ch=25;sx=px+12;sy=py+48;buttonList.clear();
-  for(int i=0;i<modules.size();i++){int col=i%3,row=i/3;String n=modules.get(i);buttonList.add(new NeonButton(i,sx+col*(cw+4),sy+row*ch,cw,21,label(n)));}
-  buttonList.add(new NeonButton(900,px+12,py+ph-32,112,22,"Editar HUD"));
-  buttonList.add(new NeonButton(901,px+pw-92,py+ph-32,80,22,"Fechar"));
- }
- private String label(String n){return n+"  "+(ClientConfig.isEnabled(n)?"ON":"OFF");}
- @Override protected void actionPerformed(GuiButton b){
-  if(b.id>=0&&b.id<modules.size()){String n=modules.get(b.id);ClientConfig.toggle(n);b.displayString=label(n);}
-  else if(b.id==900)mc.displayGuiScreen(new HudEditor());else if(b.id==901)mc.displayGuiScreen(null);
- }
- @Override protected void mouseClicked(int mx,int my,int button)throws IOException{
-  if(selected!=null&&button==0){
-   int bx=px+pw-142,by=py+42;
-   if(mx>=bx+36&&mx<=bx+64&&my>=by+21&&my<=by+39){ClientConfig.hudX.put(selected,Math.max(0,value(ClientConfig.hudX.get(selected))-1));ClientConfig.save();return;}
-   if(mx>=bx+66&&mx<=bx+94&&my>=by+21&&my<=by+39){ClientConfig.hudX.put(selected,Math.min(width-20,value(ClientConfig.hudX.get(selected))+1));ClientConfig.save();return;}
-   if(mx>=bx+36&&mx<=bx+64&&my>=by+40&&my<=by+58){ClientConfig.hudY.put(selected,Math.max(0,value(ClientConfig.hudY.get(selected))-1));ClientConfig.save();return;}
-   if(mx>=bx+66&&mx<=bx+94&&my>=by+40&&my<=by+58){ClientConfig.hudY.put(selected,Math.min(height-12,value(ClientConfig.hudY.get(selected))+1));ClientConfig.save();return;}
-  }
-  if(button==1)for(int i=0;i<modules.size();i++){int x=sx+(i%3)*(cw+4),y=sy+(i/3)*ch;if(mx>=x&&mx<=x+cw&&my>=y&&my<=y+21){selected=modules.get(i);return;}}
-  super.mouseClicked(mx,my,button);
- }
- @Override public void drawScreen(int mx,int my,float pt){
-  drawDefaultBackground();RenderUtils.panel(px,py,pw,ph);
-  drawString(fontRendererObj,"MONSTER CLIENT",px+13,py+12,0xFFB85CFF);
-  drawString(fontRendererObj,"MODULOS | Clique: ON/OFF | Botao direito: ajustes",px+13,py+27,0xFFB8A9C6);
-  if(selected!=null){
-   int x=px+pw-142,y=py+42;RenderUtils.roundedRect(x,y,130,74,4,0xEE17131F);RenderUtils.border(x,y,130,74,1,RenderUtils.PURPLE);
-   drawString(fontRendererObj,selected,x+8,y+8,0xFFCB83FF);
-   drawString(fontRendererObj,"X "+value(ClientConfig.hudX.get(selected)),x+8,y+27,0xFFFFFFFF);
-   drawString(fontRendererObj,"-",x+47,y+27,0xFFFFFFFF);drawString(fontRendererObj,"+",x+76,y+27,0xFFFFFFFF);
-   drawString(fontRendererObj,"Y "+value(ClientConfig.hudY.get(selected)),x+8,y+46,0xFFFFFFFF);
-   drawString(fontRendererObj,"-",x+47,y+46,0xFFFFFFFF);drawString(fontRendererObj,"+",x+76,y+46,0xFFFFFFFF);
-   RenderUtils.border(x+36,y+21,28,18,1,0xAA9D00FF);RenderUtils.border(x+66,y+21,28,18,1,0xAA9D00FF);
-   RenderUtils.border(x+36,y+40,28,18,1,0xAA9D00FF);RenderUtils.border(x+66,y+40,28,18,1,0xAA9D00FF);
-  }
-  super.drawScreen(mx,my,pt);
- }
- private int value(Integer v){return v==null?5:v;}
- @Override protected void keyTyped(char c,int k)throws IOException{if(k==1||k==54)mc.displayGuiScreen(null);else super.keyTyped(c,k);}
- @Override public boolean doesGuiPauseGame(){return false;}
+    private static final String[] TABS = {"TODOS", "HUD", "PVP", "OTIMIZAÇÃO"};
+    private final List<String> modules = new ArrayList<String>();
+    private String selected;
+    private String category = "TODOS";
+    private GuiTextField search;
+    private int px, py, pw, ph, scroll;
+    private int contentTop, contentBottom, cardWidth, cardHeight = 27;
+    private boolean draggingScroll;
+    private int dragStartY, dragStartScroll;
+
+    @Override public void initGui() {
+        modules.clear();
+        modules.addAll(ClientConfig.enabled.keySet());
+        pw = Math.min(470, Math.max(270, width - 12));
+        ph = Math.min(330, Math.max(220, height - 12));
+        px = (width - pw) / 2;
+        py = (height - ph) / 2;
+        contentTop = py + 82;
+        contentBottom = py + ph - 43;
+        cardWidth = (pw - 38) / 2;
+        search = new GuiTextField(990, fontRendererObj, px + pw - 145, py + 12, 132, 18);
+        search.setMaxStringLength(32);
+        search.setEnableBackgroundDrawing(true);
+        search.setFocused(false);
+        buttonList.clear();
+        buttonList.add(new NeonButton(900, px + 12, py + ph - 31, 112, 21, "Editar HUD"));
+        buttonList.add(new NeonButton(901, px + pw - 92, py + ph - 31, 80, 21, "Fechar"));
+        clampScroll();
+    }
+
+    private String moduleCategory(String n) {
+        String s = n.toLowerCase(Locale.ROOT);
+        if (s.contains("fps") || s.contains("part") || s.contains("nuvem") || s.contains("sombra") || s.contains("otim")) return "OTIMIZAÇÃO";
+        if (s.equals("fps") || s.equals("ping") || s.equals("cps") || s.equals("keys") || s.equals("coords") ||
+                s.equals("biome") || s.equals("direction") || s.equals("armor") || s.equals("potions") || s.equals("scoreboard")) return "HUD";
+        return "PVP";
+    }
+
+    private List<String> visibleModules() {
+        List<String> result = new ArrayList<String>();
+        String q = search == null ? "" : search.getText().trim().toLowerCase(Locale.ROOT);
+        for (String n : modules) {
+            if (!"TODOS".equals(category) && !moduleCategory(n).equals(category)) continue;
+            if (!n.toLowerCase(Locale.ROOT).contains(q)) continue;
+            result.add(n);
+        }
+        return result;
+    }
+
+    private void clampScroll() {
+        int rows = (visibleModules().size() + 1) / 2;
+        int max = Math.max(0, rows * (cardHeight + 5) - Math.max(0, contentBottom - contentTop));
+        scroll = Math.max(0, Math.min(scroll, max));
+    }
+
+    private void drawCard(String n, int x, int y, int mx, int my) {
+        boolean active = ClientConfig.isEnabled(n);
+        boolean hover = mx >= x && mx <= x + cardWidth && my >= y && my <= y + 23;
+        int fill = active ? 0x339D00FF : (hover ? 0xCC1B1B25 : 0xCC111118);
+        int edge = active ? 0xFF9D00FF : 0xFF2D2D3A;
+        RenderUtils.roundedRect(x, y, cardWidth, 23, 4, fill);
+        RenderUtils.border(x, y, cardWidth, 23, 1, edge);
+        fontRendererObj.drawString(n, x + 9, y + 8, active ? 0xFFF1D9FF : 0xFFB9B5C2);
+        int sx = x + cardWidth - 31, sy = y + 6;
+        RenderUtils.roundedRect(sx, sy, 22, 11, 6, active ? 0xFF6D19A8 : 0xFF343440);
+        RenderUtils.roundedRect(active ? sx + 12 : sx + 2, sy + 2, 7, 7, 4, 0xFFFFFFFF);
+        fontRendererObj.drawString("⚙", x + cardWidth - 48, y + 7, 0xFFB99ACB);
+    }
+
+    @Override public void drawScreen(int mx, int my, float pt) {
+        drawDefaultBackground();
+        RenderUtils.panel(px, py, pw, ph);
+        drawString(fontRendererObj, "MONSTER CLIENT", px + 13, py + 12, 0xFFB85CFF);
+        drawString(fontRendererObj, "MODULOS", px + 13, py + 34, 0xFFB8A9C6);
+        search.drawTextBox();
+
+        int tabX = px + 12;
+        for (String tab : TABS) {
+            int w = tab.equals("OTIMIZAÇÃO") ? 88 : 58;
+            boolean active = tab.equals(category);
+            RenderUtils.roundedRect(tabX, py + 54, w, 20, 4, active ? 0x553F155C : 0x99161620);
+            RenderUtils.border(tabX, py + 54, w, 20, 1, active ? RenderUtils.PURPLE : 0xFF2D2D3A);
+            drawCenteredString(fontRendererObj, tab, tabX + w / 2, py + 60, active ? 0xFFFFFFFF : 0xFFAAA4B5);
+            tabX += w + 5;
+        }
+
+        List<String> shown = visibleModules();
+        int firstY = contentTop - scroll;
+        for (int i = 0; i < shown.size(); i++) {
+            int col = i % 2, row = i / 2;
+            int x = px + 12 + col * (cardWidth + 8);
+            int y = firstY + row * (cardHeight + 5);
+            if (y + 23 >= contentTop && y <= contentBottom) drawCard(shown.get(i), x, y, mx, my);
+        }
+
+        if (selected != null) {
+            int x = px + pw - 142, y = py + ph - 125;
+            RenderUtils.roundedRect(x, y, 130, 74, 4, 0xEE17131F);
+            RenderUtils.border(x, y, 130, 74, 1, RenderUtils.PURPLE);
+            drawString(fontRendererObj, selected, x + 8, y + 8, 0xFFCB83FF);
+            drawString(fontRendererObj, "X " + value(ClientConfig.hudX.get(selected)), x + 8, y + 27, 0xFFFFFFFF);
+            drawString(fontRendererObj, "Y " + value(ClientConfig.hudY.get(selected)), x + 8, y + 46, 0xFFFFFFFF);
+            drawString(fontRendererObj, "Use +/- no painel HUD", x + 8, y + 59, 0xFFB8A9C6);
+        }
+        super.drawScreen(mx, my, pt);
+    }
+
+    @Override protected void actionPerformed(GuiButton b) {
+        if (b.id == 900) mc.displayGuiScreen(new HudEditor());
+        else if (b.id == 901) mc.displayGuiScreen(null);
+    }
+
+    @Override protected void mouseClicked(int mx, int my, int button) throws IOException {
+        if (search.mouseClicked(mx, my, button)) { super.mouseClicked(mx, my, button); return; }
+        if (my >= py + 54 && my <= py + 74) {
+            int tx = px + 12;
+            for (String tab : TABS) {
+                int w = tab.equals("OTIMIZAÇÃO") ? 88 : 58;
+                if (mx >= tx && mx <= tx + w) { category = tab; scroll = 0; selected = null; return; }
+                tx += w + 5;
+            }
+        }
+        if (button == 0 && my >= contentTop && my <= contentBottom) {
+            List<String> shown = visibleModules();
+            for (int i = 0; i < shown.size(); i++) {
+                int x = px + 12 + (i % 2) * (cardWidth + 8);
+                int y = contentTop - scroll + (i / 2) * (cardHeight + 5);
+                if (mx >= x && mx <= x + cardWidth && my >= y && my <= y + 23) {
+                    if (mx >= x + cardWidth - 54) selected = shown.get(i);
+                    else ClientConfig.toggle(shown.get(i));
+                    return;
+                }
+            }
+            draggingScroll = true; dragStartY = my; dragStartScroll = scroll; return;
+        }
+        if (button == 1 && my >= contentTop && my <= contentBottom) {
+            List<String> shown = visibleModules();
+            for (int i = 0; i < shown.size(); i++) {
+                int x = px + 12 + (i % 2) * (cardWidth + 8);
+                int y = contentTop - scroll + (i / 2) * (cardHeight + 5);
+                if (mx >= x && mx <= x + cardWidth && my >= y && my <= y + 23) { selected = shown.get(i); return; }
+            }
+        }
+        super.mouseClicked(mx, my, button);
+    }
+
+    @Override protected void mouseClickMove(int mx, int my, int button, long elapsed) {
+        if (draggingScroll) { scroll = Math.max(0, dragStartScroll + dragStartY - my); clampScroll(); }
+        else super.mouseClickMove(mx, my, button, elapsed);
+    }
+
+    @Override protected void mouseReleased(int mx, int my, int state) {
+        draggingScroll = false;
+        super.mouseReleased(mx, my, state);
+    }
+
+    @Override public void handleMouseInput() throws IOException {
+        super.handleMouseInput();
+        int wheel = Mouse.getEventDWheel();
+        if (wheel != 0) { scroll += wheel > 0 ? -36 : 36; clampScroll(); }
+    }
+
+    @Override protected void keyTyped(char c, int k) throws IOException {
+        if (k == 1 || k == 54) mc.displayGuiScreen(null);
+        else { search.textboxKeyTyped(c, k); clampScroll(); }
+    }
+    private int value(Integer v) { return v == null ? 5 : v; }
+    @Override public boolean doesGuiPauseGame() { return false; }
 }
