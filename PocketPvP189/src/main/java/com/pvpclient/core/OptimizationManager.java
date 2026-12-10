@@ -4,8 +4,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.GameSettings;
 
 /**
- * Conservative client-side performance controls for Forge 1.8.9.
- * All changed settings are restored when a module is disabled.
+ * Conservative Forge 1.8.9 performance controls. Original values are restored
+ * when the related modules are disabled.
  */
 public final class OptimizationManager {
     private static boolean captured;
@@ -14,6 +14,8 @@ public final class OptimizationManager {
     private static boolean oldEntityShadows;
     private static boolean oldFancyGraphics;
     private static int oldAmbientOcclusion;
+    private static boolean oldUseVbo;
+    private static int ramCleanerTicks;
 
     private OptimizationManager() {}
 
@@ -26,11 +28,13 @@ public final class OptimizationManager {
             oldEntityShadows = s.entityShadows;
             oldFancyGraphics = s.fancyGraphics;
             oldAmbientOcclusion = s.ambientOcclusion;
+            oldUseVbo = s.useVbo;
             captured = true;
         }
 
         boolean boost = ClientConfig.isEnabled("FPS Boost");
-        boolean particles = ClientConfig.isEnabled("Reduzir Partículas") || boost;
+        boolean particles = ClientConfig.isEnabled("Reduzir Partículas")
+                || ClientConfig.isEnabled("No Lag Particles") || boost;
         boolean clouds = ClientConfig.isEnabled("Otimizar Nuvens") || boost;
         boolean shadows = ClientConfig.isEnabled("Otimizar Sombras") || boost;
 
@@ -38,11 +42,23 @@ public final class OptimizationManager {
         s.clouds = clouds ? 0 : oldClouds;
         s.entityShadows = shadows ? false : oldEntityShadows;
         if (boost) {
+            s.useVbo = true;
             s.fancyGraphics = false;
             s.ambientOcclusion = 0;
         } else {
+            s.useVbo = oldUseVbo;
             s.fancyGraphics = oldFancyGraphics;
             s.ambientOcclusion = oldAmbientOcclusion;
+        }
+
+        if (ClientConfig.isEnabled("RAM Cleaner")) {
+            ramCleanerTicks++;
+            if (ramCleanerTicks >= 1200) {
+                ramCleanerTicks = 0;
+                System.gc();
+            }
+        } else {
+            ramCleanerTicks = 0;
         }
     }
 
@@ -54,6 +70,8 @@ public final class OptimizationManager {
         s.entityShadows = oldEntityShadows;
         s.fancyGraphics = oldFancyGraphics;
         s.ambientOcclusion = oldAmbientOcclusion;
+        s.useVbo = oldUseVbo;
         captured = false;
+        ramCleanerTicks = 0;
     }
 }
