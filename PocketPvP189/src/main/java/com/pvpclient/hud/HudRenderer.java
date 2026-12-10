@@ -2,6 +2,7 @@ package com.pvpclient.hud;
 
 import com.pvpclient.core.ClientConfig;
 import net.minecraft.client.Minecraft;
+import com.monsterclient.ui.RenderUtils;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.scoreboard.Score;
@@ -84,6 +85,9 @@ public class HudRenderer {
         if (!ClientConfig.isEnabled(key)) return;
         int x = ClientConfig.hudX.containsKey(key) ? ClientConfig.hudX.get(key) : 5;
         int y = ClientConfig.hudY.containsKey(key) ? ClientConfig.hudY.get(key) : defaultY;
+        if ("FPS".equals(key) || "Ping".equals(key) || "CPS".equals(key)) {
+            RenderUtils.roundedRect(x - 3, y - 2, f.getStringWidth(value) + 7, 12, 2, 0x66000000);
+        }
         f.drawStringWithShadow(value, x, y, 0xFFFFFF);
     }
 
