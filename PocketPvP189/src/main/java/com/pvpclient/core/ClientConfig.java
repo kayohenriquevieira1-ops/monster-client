@@ -22,13 +22,17 @@ public final class ClientConfig {
         file = new File(configDir, "pocketpvp.json");
         if (file.isFile()) {
             try {
-                Data d = GSON.fromJson(new FileReader(file), Data.class);
+                FileReader reader = new FileReader(file);
+                Data d = GSON.fromJson(reader, Data.class);
+                reader.close();
                 if (d != null) {
                     if (d.enabled != null) enabled.putAll(d.enabled);
                     if (d.hudX != null) hudX.putAll(d.hudX);
                     if (d.hudY != null) hudY.putAll(d.hudY);
                 }
-            } catch (Exception ignored) {}
+            } catch (Exception e) {
+                System.err.println("[POCKETPVP] Falha ao carregar config: " + e.getMessage());
+            }
         }
         String[] names = {"FPS", "Ping", "CPS", "Keys", "Coords", "Biome", "Direction",
                 "Armor", "Potions", "Scoreboard", "ToggleSprint", "ToggleSneak", "Fullbright",
@@ -54,19 +58,38 @@ public final class ClientConfig {
                 || "No Lag Particles".equals(n);
     }
 
-    public static boolean isEnabled(String n) { return Boolean.TRUE.equals(enabled.get(n)); }
-    public static void toggle(String n) { enabled.put(n, !isEnabled(n)); save(); }
-    public static void setEnabled(String n, boolean value) { enabled.put(n, value); save(); }
+    public static boolean isEnabled(String n) {
+        return Boolean.TRUE.equals(enabled.get(n));
+    }
+
+    public static void toggle(String n) {
+        boolean value = !isEnabled(n);
+        enabled.put(n, value);
+        save();
+        if (value) System.out.println("[POCKETPVP] Modulo ativado: " + n);
+        else System.out.println("[POCKETPVP] Modulo desativado: " + n);
+    }
+
+    public static void setEnabled(String n, boolean value) {
+        boolean changed = isEnabled(n) != value;
+        enabled.put(n, value);
+        save();
+        if (changed) System.out.println("[POCKETPVP] Modulo " + (value ? "ativado: " : "desativado: ") + n);
+    }
 
     public static void save() {
         if (file == null) return;
         try {
-            Data d = new Data();
-            d.enabled = enabled; d.hudX = hudX; d.hudY = hudY;
             FileWriter w = new FileWriter(file);
+            Data d = new Data();
+            d.enabled = enabled;
+            d.hudX = hudX;
+            d.hudY = hudY;
             GSON.toJson(d, w);
             w.close();
-        } catch (Exception e) { e.printStackTrace(); }
+        } catch (Exception e) {
+            System.err.println("[POCKETPVP] Falha ao salvar config: " + e.getMessage());
+        }
     }
 
     private static class Data {
