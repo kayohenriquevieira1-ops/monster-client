@@ -42,7 +42,13 @@ public final class ClientConfig {
         save();
     }
 
-    private static boolean isExperimentalModule(String n) {\n        return "1.7 Animations".equals(n) || "Custom Crosshair".equals(n) || "Combo Counter".equals(n)\n                || "Reach Display".equals(n) || "Hit Color".equals(n) || "Zoom".equals(n)\n                || "Time Changer".equals(n) || "Clean Chat".equals(n);\n    }\n\n    public static boolean isEnabled(String n) { return Boolean.TRUE.equals(enabled.get(n)); }
+    private static boolean isExperimentalModule(String n) {
+        return "1.7 Animations".equals(n) || "Custom Crosshair".equals(n) || "Combo Counter".equals(n)
+                || "Reach Display".equals(n) || "Hit Color".equals(n) || "Zoom".equals(n)
+                || "Time Changer".equals(n) || "Clean Chat".equals(n);
+    }
+
+    public static boolean isEnabled(String n) { return Boolean.TRUE.equals(enabled.get(n)); }
     public static void toggle(String n) { enabled.put(n, !isEnabled(n)); save(); }
     public static void setEnabled(String n, boolean value) { enabled.put(n, value); save(); }
 
