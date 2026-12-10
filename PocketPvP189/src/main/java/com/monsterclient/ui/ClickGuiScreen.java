@@ -44,7 +44,7 @@ public class ClickGuiScreen extends GuiScreen {
 
     private String moduleCategory(String n) {
         String s = n.toLowerCase(Locale.ROOT);
-        if (s.contains("boost") || s.contains("part") || s.contains("nuvem") || s.contains("sombra") || s.contains("otim")) return "OTIMIZAÇÃO";
+        if (s.contains("boost") || s.contains("part") || s.contains("nuvem") || s.contains("sombra") || s.contains("otim") || s.contains("culling") || s.contains("ram")) return "OTIMIZAÇÃO";
         if (s.equals("fps") || s.equals("ping") || s.equals("cps") || s.equals("keys") || s.equals("coords") ||
                 s.equals("biome") || s.equals("direction") || s.equals("armor") || s.equals("potions") || s.equals("scoreboard")) return "HUD";
         return "PVP";
