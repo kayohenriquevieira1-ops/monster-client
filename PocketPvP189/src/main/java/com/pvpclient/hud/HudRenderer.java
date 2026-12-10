@@ -3,11 +3,17 @@ package com.pvpclient.hud;
 import com.pvpclient.core.ClientConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
-import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.scoreboard.Score;
+import net.minecraft.scoreboard.ScoreObjective;
+import net.minecraft.scoreboard.ScorePlayerTeam;
+import net.minecraft.scoreboard.Scoreboard;
+import net.minecraft.potion.Potion;
+import net.minecraft.potion.PotionEffect;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import org.lwjgl.input.Mouse;
 import java.util.ArrayDeque;
+import java.util.Collection;
 import java.util.Deque;
 import java.util.Locale;
 
@@ -20,42 +26,86 @@ public class HudRenderer {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == null || mc.theWorld == null) return;
         long now = System.currentTimeMillis();
-        if (now - lastSample >= 45) {
+        if (now - lastSample >= 35) {
             if (Mouse.isButtonDown(0)) clicks.addLast(now);
             lastSample = now;
         }
         while (!clicks.isEmpty() && now - clicks.peekFirst() > 1000) clicks.removeFirst();
 
         FontRenderer f = mc.fontRendererObj;
-        int y = 5;
-        GlStateManager.pushMatrix();
-        GlStateManager.disableLighting();
-        if (ClientConfig.isEnabled("FPS")) y = draw(f, "FPS", "FPS: " + Minecraft.getDebugFPS(), y);
-        if (ClientConfig.isEnabled("Ping")) {
-            int ping = -1;
-            if (mc.getNetHandler() != null && mc.getNetHandler().getPlayerInfo(mc.thePlayer.getUniqueID()) != null)
-                ping = mc.getNetHandler().getPlayerInfo(mc.thePlayer.getUniqueID()).getResponseTime();
-            y = draw(f, "Ping", "Ping: " + (ping < 0 ? "--" : ping + "ms"), y);
-        }
-        if (ClientConfig.isEnabled("CPS")) y = draw(f, "CPS", "CPS: " + clicks.size(), y);
+        GlState.begin();
+        drawModule(f, "FPS", "FPS: " + Minecraft.getDebugFPS(), 5);
+        int ping = -1;
+        if (mc.getNetHandler() != null && mc.getNetHandler().getPlayerInfo(mc.thePlayer.getUniqueID()) != null)
+            ping = mc.getNetHandler().getPlayerInfo(mc.thePlayer.getUniqueID()).getResponseTime();
+        drawModule(f, "Ping", "Ping: " + (ping < 0 ? "--" : ping + "ms"), 17);
+        drawModule(f, "CPS", "CPS: " + clicks.size(), 29);
+
         if (ClientConfig.isEnabled("Coords"))
-            y = draw(f, "Coords", String.format(Locale.US, "XYZ: %.1f %.1f %.1f", mc.thePlayer.posX, mc.thePlayer.posY, mc.thePlayer.posZ), y);
+            drawModule(f, "Coords", String.format(Locale.US, "XYZ: %.1f %.1f %.1f", mc.thePlayer.posX, mc.thePlayer.posY, mc.thePlayer.posZ), 41);
         if (ClientConfig.isEnabled("Keys")) {
             String keys = (mc.gameSettings.keyBindForward.isKeyDown() ? "[W]" : " W ") +
                 (mc.gameSettings.keyBindLeft.isKeyDown() ? "[A]" : " A ") +
                 (mc.gameSettings.keyBindBack.isKeyDown() ? "[S]" : " S ") +
                 (mc.gameSettings.keyBindRight.isKeyDown() ? "[D]" : " D ");
-            draw(f, "Keys", keys, y);
+            drawModule(f, "Keys", keys, 53);
         }
-        GlStateManager.popMatrix();
+        if (ClientConfig.isEnabled("Biome"))
+            drawModule(f, "Biome", "Biome: " + mc.theWorld.getBiomeGenForCoords(mc.thePlayer.getPosition()).biomeName, 65);
+        if (ClientConfig.isEnabled("Direction"))
+            drawModule(f, "Direction", "Facing: " + mc.thePlayer.getHorizontalFacing().getName().toUpperCase(Locale.US), 77);
+        if (ClientConfig.isEnabled("Armor")) {
+            String armor = "Armor: ";
+            for (int i = 3; i >= 0; i--) {
+                net.minecraft.item.ItemStack stack = mc.thePlayer.getCurrentArmor(i);
+                armor += stack == null ? "[ ] " : "[" + stack.getDisplayName() + "] ";
+            }
+            drawModule(f, "Armor", armor, 89);
+        }
+        if (ClientConfig.isEnabled("Potions")) {
+            int y = 101;
+            for (Object obj : mc.thePlayer.getActivePotionEffects()) {
+                PotionEffect effect = (PotionEffect) obj;
+                Potion potion = Potion.potionTypes[effect.getPotionID()];
+                if (potion != null) {
+                    String name = potion.getName().replace("potion.", "");
+                    int seconds = effect.getDuration() / 20;
+                    drawModule(f, "Potions", name + " " + (effect.getAmplifier() + 1) + " (" + seconds + "s)", y);
+                    y += 12;
+                }
+            }
+        }
+        if (ClientConfig.isEnabled("Scoreboard")) drawScoreboard(mc, f);
+        GlState.end();
     }
 
-    private int draw(FontRenderer f, String key, String value, int fallbackY) {
-        int x = hudX(key, 5);
-        int y = hudY(key, fallbackY);
+    private void drawModule(FontRenderer f, String key, String value, int defaultY) {
+        if (!ClientConfig.isEnabled(key)) return;
+        int x = ClientConfig.hudX.containsKey(key) ? ClientConfig.hudX.get(key) : 5;
+        int y = ClientConfig.hudY.containsKey(key) ? ClientConfig.hudY.get(key) : defaultY;
         f.drawStringWithShadow(value, x, y, 0xFFFFFF);
-        return fallbackY + 12;
     }
-    private int hudX(String k, int d) { return ClientConfig.hudX.containsKey(k) ? ClientConfig.hudX.get(k) : d; }
-    private int hudY(String k, int d) { return ClientConfig.hudY.containsKey(k) ? ClientConfig.hudY.get(k) : d; }
+
+    private void drawScoreboard(Minecraft mc, FontRenderer f) {
+        Scoreboard board = mc.theWorld.getScoreboard();
+        ScoreObjective objective = board.getObjectiveInDisplaySlot(1);
+        if (objective == null) return;
+        Collection collection = board.getSortedScores(objective);
+        int y = 5;
+        int shown = 0;
+        for (Object value : collection) {
+            Score score = (Score) value;
+            if (score.getPlayerName().startsWith("#") || shown >= 8) continue;
+            String name = ScorePlayerTeam.formatPlayerName(board.getPlayersTeam(score.getPlayerName()), score.getPlayerName());
+            String line = name + ": " + score.getScorePoints();
+            f.drawStringWithShadow(line, mc.displayWidth / mc.gameSettings.guiScale - f.getStringWidth(line) - 5, y, 0xFFFFFF);
+            y += 10;
+            shown++;
+        }
+    }
+
+    private static class GlState {
+        static void begin() { net.minecraft.client.renderer.GlStateManager.pushMatrix(); net.minecraft.client.renderer.GlStateManager.disableLighting(); }
+        static void end() { net.minecraft.client.renderer.GlStateManager.popMatrix(); }
+    }
 }
