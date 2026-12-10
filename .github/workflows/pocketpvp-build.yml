@@ -8,7 +8,7 @@ on:
       - '.github/workflows/pocketpvp-build.yml'
   workflow_dispatch:
 
-# Cancela builds antigos e aguarda uma sequência de commits terminar antes do checkout.
+# Keep only the newest build while files are being committed.
 concurrency:
   group: pocketpvp189-build-${{ github.ref }}
   cancel-in-progress: true
@@ -16,24 +16,28 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: PocketPvP189
     steps:
+      - uses: actions/checkout@v4
+
+      # Run from the repository root; PocketPvP189 does not exist before checkout.
       - name: Wait for grouped file updates
         run: sleep 30
-      - uses: actions/checkout@v4
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '8'
+
       - name: Install Gradle 2.14.1
         run: |
-          curl -L https://services.gradle.org/distributions/gradle-2.14.1-bin.zip -o /tmp/gradle.zip
+          curl -fL --retry 3 https://services.gradle.org/distributions/gradle-2.14.1-bin.zip -o /tmp/gradle.zip
           unzip -q /tmp/gradle.zip -d /tmp
           echo "/tmp/gradle-2.14.1/bin" >> "$GITHUB_PATH"
+
       - name: Build Forge 1.8.9 mod
+        working-directory: PocketPvP189
         run: gradle setupDecompWorkspace build --no-daemon
+
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
