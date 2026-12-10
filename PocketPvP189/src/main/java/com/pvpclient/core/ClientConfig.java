@@ -31,7 +31,7 @@ public final class ClientConfig {
             } catch (Exception ignored) {}
         }
         String[] names = {"FPS", "Ping", "CPS", "Keys", "Coords", "Biome", "Direction",
-                "Armor", "Potions", "Scoreboard", "ToggleSprint", "ToggleSneak", "Fullbright", "FPS Boost", "Reduzir Partículas", "Otimizar Nuvens", "Otimizar Sombras"};
+                "Armor", "Potions", "Scoreboard", "ToggleSprint", "ToggleSneak", "Fullbright", "FPS Boost", "Reduzir Partículas", "Otimizar Nuvens", "Otimizar Sombras", "1.7 Animations", "Custom Crosshair", "Combo Counter", "Reach Display", "Hit Color", "Zoom", "Time Changer", "Clean Chat"};
         int index = 0;
         for (String n : names) {
             if (!enabled.containsKey(n)) enabled.put(n, true);
