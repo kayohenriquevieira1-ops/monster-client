@@ -8,6 +8,11 @@ on:
       - '.github/workflows/pocketpvp-build.yml'
   workflow_dispatch:
 
+# Cancela builds antigos e aguarda uma sequência de commits terminar antes do checkout.
+concurrency:
+  group: pocketpvp189-build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -15,6 +20,8 @@ jobs:
       run:
         working-directory: PocketPvP189
     steps:
+      - name: Wait for grouped file updates
+        run: sleep 30
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
