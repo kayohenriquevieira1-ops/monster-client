@@ -2,6 +2,7 @@ name: Discord - Monster Client updates
 
 on:
   push:
+    branches: [main]
 
 permissions:
   contents: read
@@ -20,7 +21,7 @@ jobs:
             const token = process.env.DISCORD_BOT_TOKEN;
             const channelId = process.env.DISCORD_CHANNEL_ID;
             if (!token) {
-              core.setFailed("Missing repository secret: DISCORD_BOT_TOKEN");
+              core.warning("DISCORD_BOT_TOKEN não configurado. Aviso ao Discord ignorado; configure o secret para ativar as notificações.");
               return;
             }
 
