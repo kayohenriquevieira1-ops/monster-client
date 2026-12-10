@@ -1,6 +1,7 @@
 package com.pvpclient;
 
 import com.pvpclient.core.ClientConfig;
+import com.pvpclient.core.EntityCullingHandler;
 import com.pvpclient.core.OptimizationManager;
 import com.monsterclient.ui.ClickGuiScreen;
 import com.monsterclient.ui.MonsterMainMenu;
