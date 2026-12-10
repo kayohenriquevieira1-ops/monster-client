@@ -1,0 +1,35 @@
+name: PocketPvP 1.8.9 Build
+
+on:
+  push:
+    branches: [pocketpvp-first-jar]
+    paths:
+      - 'PocketPvP189/**'
+      - '.github/workflows/pocketpvp-build.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: PocketPvP189
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+      - name: Install Gradle 2.14.1
+        run: |
+          curl -L https://services.gradle.org/distributions/gradle-2.14.1-bin.zip -o /tmp/gradle.zip
+          unzip -q /tmp/gradle.zip -d /tmp
+          echo "/tmp/gradle-2.14.1/bin" >> "$GITHUB_PATH"
+      - name: Build Forge 1.8.9 mod
+        run: gradle setupDecompWorkspace build --no-daemon
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: PocketPvP189-JAR
+          path: PocketPvP189/build/libs/*.jar
+          if-no-files-found: error
