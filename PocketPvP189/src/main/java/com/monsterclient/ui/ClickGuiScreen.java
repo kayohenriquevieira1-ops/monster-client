@@ -75,10 +75,12 @@ public class ClickGuiScreen extends GuiScreen {
         RenderUtils.roundedRect(x, y, cardWidth, 23, 4, fill);
         RenderUtils.border(x, y, cardWidth, 23, 1, edge);
         fontRendererObj.drawString(n, x + 9, y + 8, active ? 0xFFF1D9FF : 0xFFB9B5C2);
-        int sx = x + cardWidth - 31, sy = y + 6;
-        RenderUtils.roundedRect(sx, sy, 22, 11, 6, active ? 0xFF6D19A8 : 0xFF343440);
-        RenderUtils.roundedRect(active ? sx + 12 : sx + 2, sy + 2, 7, 7, 4, 0xFFFFFFFF);
-        fontRendererObj.drawString("⚙", x + cardWidth - 48, y + 7, 0xFFB99ACB);
+        // Status pill: always visible, with a strong ON/OFF contrast.
+        int sx = x + cardWidth - 43, sy = y + 6;
+        int status = active ? 0xFF9D00FF : 0xFF2A2A35;
+        RenderUtils.roundedRect(sx, sy, 25, 11, 6, status);
+        RenderUtils.border(sx, sy, 25, 11, 1, active ? 0xFFCB72FF : 0xFF454553);
+        fontRendererObj.drawString("⚙", x + cardWidth - 14, y + 7, 0xFFB99ACB);
     }
 
     @Override public void drawScreen(int mx, int my, float pt) {
@@ -87,6 +89,9 @@ public class ClickGuiScreen extends GuiScreen {
         drawString(fontRendererObj, "MONSTER CLIENT", px + 13, py + 12, 0xFFB85CFF);
         drawString(fontRendererObj, "MODULOS", px + 13, py + 34, 0xFFB8A9C6);
         search.drawTextBox();
+        if (search.getText().isEmpty() && !search.isFocused()) {
+            fontRendererObj.drawString("Pesquisar...", px + pw - 139, py + 18, 0xFF777788);
+        }
 
         int tabX = px + 12;
         for (String tab : TABS) {
@@ -141,8 +146,11 @@ public class ClickGuiScreen extends GuiScreen {
                 int x = px + 12 + (i % 2) * (cardWidth + 8);
                 int y = contentTop - scroll + (i / 2) * (cardHeight + 5);
                 if (mx >= x && mx <= x + cardWidth && my >= y && my <= y + 23) {
-                    if (mx >= x + cardWidth - 54) selected = shown.get(i);
-                    else ClientConfig.toggle(shown.get(i));
+                    if (mx >= x + cardWidth - 20) {
+                        mc.displayGuiScreen(new com.pvpclient.gui.ModuleSettingsScreen(shown.get(i)));
+                    } else {
+                        ClientConfig.toggle(shown.get(i));
+                    }
                     return;
                 }
             }
@@ -153,7 +161,7 @@ public class ClickGuiScreen extends GuiScreen {
             for (int i = 0; i < shown.size(); i++) {
                 int x = px + 12 + (i % 2) * (cardWidth + 8);
                 int y = contentTop - scroll + (i / 2) * (cardHeight + 5);
-                if (mx >= x && mx <= x + cardWidth && my >= y && my <= y + 23) { selected = shown.get(i); return; }
+                if (mx >= x && mx <= x + cardWidth && my >= y && my <= y + 23) { mc.displayGuiScreen(new com.pvpclient.gui.ModuleSettingsScreen(shown.get(i))); return; }
             }
         }
         super.mouseClicked(mx, my, button);
