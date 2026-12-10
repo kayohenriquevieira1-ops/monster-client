@@ -31,7 +31,7 @@ public final class ClientConfig {
             } catch (Exception ignored) {}
         }
         String[] names = {"FPS", "Ping", "CPS", "Keys", "Coords", "Biome", "Direction",
-                "Armor", "Potions", "Scoreboard", "ToggleSprint", "ToggleSneak", "Fullbright"};
+                "Armor", "Potions", "Scoreboard", "ToggleSprint", "ToggleSneak", "Fullbright", "FPS Boost", "Reduzir Partículas", "Otimizar Nuvens", "Otimizar Sombras"};
         int index = 0;
         for (String n : names) {
             if (!enabled.containsKey(n)) enabled.put(n, true);
