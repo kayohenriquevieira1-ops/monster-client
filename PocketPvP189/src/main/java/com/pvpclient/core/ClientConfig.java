@@ -30,17 +30,21 @@ public final class ClientConfig {
                 }
             } catch (Exception ignored) {}
         }
-        String[] names = {"FPS", "Ping", "CPS", "Keys", "Coords"};
+        String[] names = {"FPS", "Ping", "CPS", "Keys", "Coords", "Biome", "Direction",
+                "Armor", "Potions", "Scoreboard", "ToggleSprint", "ToggleSneak", "Fullbright"};
+        int index = 0;
         for (String n : names) {
             if (!enabled.containsKey(n)) enabled.put(n, true);
             if (!hudX.containsKey(n)) hudX.put(n, 5);
-            if (!hudY.containsKey(n)) hudY.put(n, 5 + hudY.size() * 12);
+            if (!hudY.containsKey(n)) hudY.put(n, 5 + index * 12);
+            index++;
         }
         save();
     }
 
     public static boolean isEnabled(String n) { return Boolean.TRUE.equals(enabled.get(n)); }
     public static void toggle(String n) { enabled.put(n, !isEnabled(n)); save(); }
+    public static void setEnabled(String n, boolean value) { enabled.put(n, value); save(); }
 
     public static void save() {
         if (file == null) return;
