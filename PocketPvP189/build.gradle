@@ -53,14 +53,12 @@ processResources {
 }
 
 jar {
+    from(configurations.shade.collect { it.isDirectory() ? it : zipTree(it) }) {
+        exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
+    }
     manifest {
-        from(configurations.shade.collect { it.isDirectory() ? it : zipTree(it) }) {
-            exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
-        }
-        manifest {
-            attributes 'FMLCorePluginContainsFMLMod': 'true',
-                       'FMLCorePlugin': 'com.monsterclient.core.MonsterClientCorePlugin',
-                       'MixinConfigs': 'mixins.monsterclient.json'
-        }
+        attributes 'FMLCorePluginContainsFMLMod': 'true',
+                   'FMLCorePlugin': 'com.monsterclient.core.MonsterClientCorePlugin',
+                   'MixinConfigs': 'mixins.monsterclient.json'
     }
 }
