@@ -22,6 +22,13 @@ public class ClickGuiScreen extends GuiScreen {
   else if(b.id==900)mc.displayGuiScreen(new HudEditor());else if(b.id==901)mc.displayGuiScreen(null);
  }
  @Override protected void mouseClicked(int mx,int my,int button)throws IOException{
+  if(selected!=null&&button==0){
+   int bx=px+pw-142,by=py+42;
+   if(mx>=bx+36&&mx<=bx+64&&my>=by+21&&my<=by+39){ClientConfig.hudX.put(selected,Math.max(0,value(ClientConfig.hudX.get(selected))-1));ClientConfig.save();return;}
+   if(mx>=bx+66&&mx<=bx+94&&my>=by+21&&my<=by+39){ClientConfig.hudX.put(selected,Math.min(width-20,value(ClientConfig.hudX.get(selected))+1));ClientConfig.save();return;}
+   if(mx>=bx+36&&mx<=bx+64&&my>=by+40&&my<=by+58){ClientConfig.hudY.put(selected,Math.max(0,value(ClientConfig.hudY.get(selected))-1));ClientConfig.save();return;}
+   if(mx>=bx+66&&mx<=bx+94&&my>=by+40&&my<=by+58){ClientConfig.hudY.put(selected,Math.min(height-12,value(ClientConfig.hudY.get(selected))+1));ClientConfig.save();return;}
+  }
   if(button==1)for(int i=0;i<modules.size();i++){int x=sx+(i%3)*(cw+4),y=sy+(i/3)*ch;if(mx>=x&&mx<=x+cw&&my>=y&&my<=y+21){selected=modules.get(i);return;}}
   super.mouseClicked(mx,my,button);
  }
@@ -29,7 +36,16 @@ public class ClickGuiScreen extends GuiScreen {
   drawDefaultBackground();RenderUtils.panel(px,py,pw,ph);
   drawString(fontRendererObj,"MONSTER CLIENT",px+13,py+12,0xFFB85CFF);
   drawString(fontRendererObj,"MODULOS | Clique: ON/OFF | Botao direito: ajustes",px+13,py+27,0xFFB8A9C6);
-  if(selected!=null){int x=px+pw-142,y=py+42;RenderUtils.roundedRect(x,y,130,74,4,0xEE17131F);RenderUtils.border(x,y,130,74,1,RenderUtils.PURPLE);drawString(fontRendererObj,selected,x+8,y+8,0xFFCB83FF);drawString(fontRendererObj,"X: "+value(ClientConfig.hudX.get(selected)),x+8,y+25,0xFFFFFFFF);drawString(fontRendererObj,"Y: "+value(ClientConfig.hudY.get(selected)),x+8,y+38,0xFFFFFFFF);drawString(fontRendererObj,"Use o HUD Editor",x+8,y+54,0xFFB8A9C6);}
+  if(selected!=null){
+   int x=px+pw-142,y=py+42;RenderUtils.roundedRect(x,y,130,74,4,0xEE17131F);RenderUtils.border(x,y,130,74,1,RenderUtils.PURPLE);
+   drawString(fontRendererObj,selected,x+8,y+8,0xFFCB83FF);
+   drawString(fontRendererObj,"X "+value(ClientConfig.hudX.get(selected)),x+8,y+27,0xFFFFFFFF);
+   drawString(fontRendererObj,"-",x+47,y+27,0xFFFFFFFF);drawString(fontRendererObj,"+",x+76,y+27,0xFFFFFFFF);
+   drawString(fontRendererObj,"Y "+value(ClientConfig.hudY.get(selected)),x+8,y+46,0xFFFFFFFF);
+   drawString(fontRendererObj,"-",x+47,y+46,0xFFFFFFFF);drawString(fontRendererObj,"+",x+76,y+46,0xFFFFFFFF);
+   RenderUtils.border(x+36,y+21,28,18,1,0xAA9D00FF);RenderUtils.border(x+66,y+21,28,18,1,0xAA9D00FF);
+   RenderUtils.border(x+36,y+40,28,18,1,0xAA9D00FF);RenderUtils.border(x+66,y+40,28,18,1,0xAA9D00FF);
+  }
   super.drawScreen(mx,my,pt);
  }
  private int value(Integer v){return v==null?5:v;}

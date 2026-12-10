@@ -15,13 +15,17 @@ public class HudEditor extends GuiScreen {
 
     @Override public void drawScreen(int mx, int my, float partial) {
         drawDefaultBackground();
-        drawCenteredString(fontRendererObj, "HUD EDITOR - arraste os itens; ESC para sair", width / 2, 8, 0xAA55FF);
+        com.monsterclient.ui.RenderUtils.rect(0, 0, width, height, 0x88090710);
+        com.monsterclient.ui.RenderUtils.panel(Math.max(4, width / 2 - 170), 4, Math.min(340, width - 8), 24);
+        drawCenteredString(fontRendererObj, "MONSTER CLIENT  |  HUD EDITOR - arraste os itens; ESC para sair", width / 2, 12, 0xFFB85CFF);
         for (String n : names) {
             int x = ClientConfig.hudX.containsKey(n) ? ClientConfig.hudX.get(n) : 5;
             int y = ClientConfig.hudY.containsKey(n) ? ClientConfig.hudY.get(n) : 20;
             String s = n + (ClientConfig.isEnabled(n) ? " [ON]" : " [OFF]");
-            drawRect(x - 3, y - 2, x + fontRendererObj.getStringWidth(s) + 4, y + 10,
-                n.equals(selected) ? 0xAA663399 : 0x88303030);
+            com.monsterclient.ui.RenderUtils.roundedRect(x - 3, y - 2, fontRendererObj.getStringWidth(s) + 7, 13, 3,
+                n.equals(selected) ? 0xDD29143A : 0xAA101016);
+            com.monsterclient.ui.RenderUtils.border(x - 3, y - 2, fontRendererObj.getStringWidth(s) + 7, 13, 1,
+                n.equals(selected) ? com.monsterclient.ui.RenderUtils.PURPLE : 0x885D376F);
             fontRendererObj.drawStringWithShadow(s, x, y, ClientConfig.isEnabled(n) ? 0xFFFFFF : 0x777777);
         }
         super.drawScreen(mx, my, partial);
