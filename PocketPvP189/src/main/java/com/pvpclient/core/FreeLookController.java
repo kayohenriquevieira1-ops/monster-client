@@ -47,7 +47,7 @@ public final class FreeLookController {
 
     public static void applyCamera(EntityViewRenderEvent.CameraSetup event) {
         if (!active) return;
-        event.yaw = cameraYaw;
+        event.yaw = cameraYaw + 180.0F;
         event.pitch = cameraPitch;
     }
 
