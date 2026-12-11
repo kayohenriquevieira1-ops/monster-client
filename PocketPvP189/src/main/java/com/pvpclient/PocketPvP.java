@@ -30,6 +30,7 @@ import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraft.client.settings.KeyBinding;
 import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
 
 @Mod(modid = PocketPvP.MODID, name = "PocketPvP 1.8.9", version = "0.2.9", acceptedMinecraftVersions = "[1.8.9]")
 public class PocketPvP {
@@ -93,6 +94,10 @@ public class PocketPvP {
 
     @SubscribeEvent
     public void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase == TickEvent.Phase.START) {
+            updateAutoSprint();
+            return;
+        }
         if (event.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getMinecraft();
         if (mc == null || mc.gameSettings == null) return;
@@ -123,14 +128,6 @@ public class PocketPvP {
             gammaCaptured = false;
         }
 
-        if (ClientConfig.isEnabled("ToggleSprint")) {
-            boolean movingForward = mc.thePlayer.moveForward > 0.0F;
-            boolean canSprint = movingForward && !mc.thePlayer.isCollidedHorizontally
-                    && !mc.thePlayer.isSneaking()
-                    && mc.thePlayer.getFoodStats().getFoodLevel() > 6;
-            mc.thePlayer.setSprinting(canSprint);
-        }
-
         if (ClientConfig.isEnabled("ToggleSneak")) {
             mc.thePlayer.setSneaking(sneakToggled || mc.gameSettings.keyBindSneak.isKeyDown());
         } else if (sneakToggled) {
@@ -153,6 +150,29 @@ public class PocketPvP {
         }
 
         if (mc.thePlayer.hurtTime > 0) comboCount = 0;
+    }
+
+    /**
+     * Lets vanilla handle sprint eligibility instead of forcing setSprinting every tick.
+     * This avoids the sprint state fighting EntityPlayerSP's own movement checks.
+     */
+    private void updateAutoSprint() {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc == null || mc.gameSettings == null) return;
+        int sprintKey = mc.gameSettings.keyBindSprint.getKeyCode();
+        boolean physicalSprint = sprintKey < 0
+                ? Mouse.isButtonDown(sprintKey + 100)
+                : Keyboard.isKeyDown(sprintKey);
+        boolean autoSprint = false;
+        if (ClientConfig.isEnabled("ToggleSprint") && mc.thePlayer != null && mc.currentScreen == null) {
+            autoSprint = mc.thePlayer.moveForward > 0.8F
+                    && !mc.thePlayer.isSneaking()
+                    && !mc.gameSettings.keyBindSneak.isKeyDown()
+                    && !mc.thePlayer.isCollidedHorizontally
+                    && mc.thePlayer.getFoodStats().getFoodLevel() > 6;
+        }
+        // Preserve a real sprint-key press while adding automatic forward sprint.
+        mc.gameSettings.keyBindSprint.pressed = physicalSprint || autoSprint;
     }
 
     @SubscribeEvent
