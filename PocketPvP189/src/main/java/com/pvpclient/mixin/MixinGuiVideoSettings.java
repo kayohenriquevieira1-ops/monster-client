@@ -9,13 +9,10 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.io.IOException;
-import java.util.List;
 
 @Mixin(GuiVideoSettings.class)
 public abstract class MixinGuiVideoSettings extends GuiScreen {
-
     @Inject(method = "initGui", at = @At("RETURN"))
     private void monsterclient$addVideoButtons(CallbackInfo ci) {
         MonsterVideoConfig.load(mc.mcDataDir);
@@ -36,6 +33,6 @@ public abstract class MixinGuiVideoSettings extends GuiScreen {
                     : button.id == 9101 ? GuiMonsterVideoSubMenu.Category.ANIMATIONS : GuiMonsterVideoSubMenu.Category.PERFORMANCE;
             mc.displayGuiScreen(new GuiMonsterVideoSubMenu((GuiScreen) (Object) this, category));
             ci.cancel();
-
+        }
     }
 }
