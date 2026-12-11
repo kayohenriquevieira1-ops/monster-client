@@ -22,14 +22,17 @@ import java.util.Deque;
 import java.util.Locale;
 
 public class HudRenderer {
-    private final Deque<Long> clicks = new ArrayDeque<Long>();
+    private final Deque<Long> leftClicks = new ArrayDeque<Long>();
+    private final Deque<Long> rightClicks = new ArrayDeque<Long>();
 
     @SubscribeEvent
     public void onMouseInput(InputEvent.MouseInputEvent event) {
-        // Mouse button 0 is the left click. Count press edges, not held frames.
-        if (Mouse.getEventButton() == 0 && Mouse.getEventButtonState()) {
-            clicks.addLast(System.currentTimeMillis());
-        }
+        // 0 = botão esquerdo (quebrar/atacar); 1 = botão direito (usar/colocar).
+        // Conta somente a borda de pressionamento, nunca enquanto fica segurado.
+        if (!Mouse.getEventButtonState()) return;
+        long now = System.currentTimeMillis();
+        if (Mouse.getEventButton() == 0) leftClicks.addLast(now);
+        else if (Mouse.getEventButton() == 1) rightClicks.addLast(now);
     }
 
     @SubscribeEvent
@@ -42,7 +45,8 @@ public class HudRenderer {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == null || mc.theWorld == null) return;
         long now = System.currentTimeMillis();
-        while (!clicks.isEmpty() && now - clicks.peekFirst() > 1000L) clicks.removeFirst();
+        while (!leftClicks.isEmpty() && now - leftClicks.peekFirst() > 1000L) leftClicks.removeFirst();
+        while (!rightClicks.isEmpty() && now - rightClicks.peekFirst() > 1000L) rightClicks.removeFirst();
 
         FontRenderer f = mc.fontRendererObj;
         net.minecraft.client.renderer.GlStateManager.pushMatrix();
@@ -54,16 +58,14 @@ public class HudRenderer {
                 ping = mc.getNetHandler().getPlayerInfo(mc.thePlayer.getUniqueID()).getResponseTime();
             }
             drawModule(f, "Ping", "Ping: " + (ping < 0 ? "--" : ping + "ms"), 17);
-            drawModule(f, "CPS", "CPS: " + clicks.size(), 29);
+            drawModule(f, "CPS", "CPS  L: " + leftClicks.size() + "  R: " + rightClicks.size(), 29);
 
             if (ClientConfig.isEnabled("Coords"))
                 drawModule(f, "Coords", String.format(Locale.US, "XYZ: %.1f %.1f %.1f", mc.thePlayer.posX, mc.thePlayer.posY, mc.thePlayer.posZ), 41);
             if (ClientConfig.isEnabled("Keys")) {
-                String keys = (mc.gameSettings.keyBindForward.isKeyDown() ? "[W]" : " W ")
-                        + (mc.gameSettings.keyBindLeft.isKeyDown() ? "[A]" : " A ")
-                        + (mc.gameSettings.keyBindBack.isKeyDown() ? "[S]" : " S ")
-                        + (mc.gameSettings.keyBindRight.isKeyDown() ? "[D]" : " D ");
-                drawModule(f, "Keys", keys, 53);
+                int kx = ClientConfig.hudX.containsKey("Keys") ? ClientConfig.hudX.get("Keys") : 5;
+                int ky = ClientConfig.hudY.containsKey("Keys") ? ClientConfig.hudY.get("Keys") : 53;
+                drawKeyCluster(f, mc, kx, ky);
             }
             if (ClientConfig.isEnabled("Biome"))
                 drawModule(f, "Biome", "Biome: " + mc.theWorld.getBiomeGenForCoords(mc.thePlayer.getPosition()).biomeName, 65);
@@ -98,6 +100,23 @@ public class HudRenderer {
         } finally {
             net.minecraft.client.renderer.GlStateManager.popMatrix();
         }
+    }
+
+    private void drawKeyCluster(FontRenderer f, Minecraft mc, int x, int y) {
+        // Layout clássico em cruz:       W
+        //                              A S D
+        drawKey(f, "W", x + 18, y, mc.gameSettings.keyBindForward.isKeyDown());
+        drawKey(f, "A", x, y + 15, mc.gameSettings.keyBindLeft.isKeyDown());
+        drawKey(f, "S", x + 18, y + 15, mc.gameSettings.keyBindBack.isKeyDown());
+        drawKey(f, "D", x + 36, y + 15, mc.gameSettings.keyBindRight.isKeyDown());
+    }
+
+    private void drawKey(FontRenderer f, String key, int x, int y, boolean pressed) {
+        int fill = pressed ? 0xFF7020A0 : 0xCC15131B;
+        int border = pressed ? 0xFFCA72FF : 0xFF51465B;
+        RenderUtils.roundedRect(x, y, 16, 13, 2, fill);
+        RenderUtils.border(x, y, 16, 13, 1, border);
+        f.drawString(key, x + 5, y + 3, 0xFFFFFFFF);
     }
 
     private void drawModule(FontRenderer f, String key, String value, int defaultY) {
