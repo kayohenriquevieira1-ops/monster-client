@@ -7,6 +7,7 @@ import com.pvpclient.gui.HudEditor;
 import com.pvpclient.hud.HudRenderer;
 import com.monsterclient.ui.ClickGuiScreen;
 import com.monsterclient.ui.MonsterMainMenu;
+import com.monsterclient.ui.MonsterMultiplayer;
 import com.monsterclient.ui.RenderUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiMainMenu;
@@ -27,7 +28,7 @@ import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraft.client.settings.KeyBinding;
 import org.lwjgl.input.Keyboard;
 
-@Mod(modid = PocketPvP.MODID, name = "PocketPvP 1.8.9", version = "0.2.6", acceptedMinecraftVersions = "[1.8.9]")
+@Mod(modid = PocketPvP.MODID, name = "PocketPvP 1.8.9", version = "0.2.7", acceptedMinecraftVersions = "[1.8.9]")
 public class PocketPvP {
     public static final String MODID = "pocketpvp";
     private static KeyBinding clickGuiKey, hudEditorKey, sneakToggleKey;
