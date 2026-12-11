@@ -23,6 +23,8 @@ public abstract class MixinRendererLivingEntityHitColor {
     @Inject(method = "renderModel", at = @At("RETURN"), require = 0)
     private void pocketpvp$resetTint(EntityLivingBase entity, float limbSwing, float limbSwingAmount,
             float ageInTicks, float netHeadYaw, float headPitch, float scaleFactor, CallbackInfo ci) {
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        if (ClientConfig.isEnabled("Hit Color") && entity != null && entity.hurtTime > 0) {
+            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        }
     }
 }
