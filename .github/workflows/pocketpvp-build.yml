@@ -48,7 +48,7 @@ jobs:
       - name: Upload beta package for testers
         uses: actions/upload-artifact@v4
         with:
-          name: PocketPvP189-0.3.1-BETA
+          name: PocketPvP189-0.3.2-BETA
           path: release/*
           if-no-files-found: error
 
