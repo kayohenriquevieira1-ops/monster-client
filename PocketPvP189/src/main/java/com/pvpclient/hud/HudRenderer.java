@@ -104,8 +104,8 @@ public class HudRenderer {
 
     private void drawKeyCluster(FontRenderer f, Minecraft mc, int x, int y) {
         // Compact premium keystrokes panel with consistent spacing and live key feedback.
-        RenderUtils.roundedRect(x - 4, y - 12, 66, 61, 5, 0xD9090B12);
-        RenderUtils.border(x - 4, y - 12, 66, 61, 1, 0xFF57336D);
+        RenderUtils.roundedRect(x - 4, y - 12, 68, 65, 5, 0xD9090B12);
+        RenderUtils.border(x - 4, y - 12, 68, 65, 1, 0xFF57336D);
         f.drawStringWithShadow("MOVEMENT", x + 2, y - 9, 0xFFCF9BFF);
 
         drawKey(f, "W", x + 23, y + 2, 19, 16, mc.gameSettings.keyBindForward.isKeyDown());
