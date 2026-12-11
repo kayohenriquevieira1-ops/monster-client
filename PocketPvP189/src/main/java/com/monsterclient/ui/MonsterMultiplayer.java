@@ -29,12 +29,19 @@ public class MonsterMultiplayer extends GuiMultiplayer {
     }
 
     @Override public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+        // Frame the vanilla server list without changing its buttons, rows, or hitboxes.
+        RenderUtils.roundedRect(5, 5, width - 10, height - 10, 9, 0x55100A18);
+        RenderUtils.border(5, 5, width - 10, height - 10, 1, 0x557E5A8F);
         super.drawScreen(mouseX, mouseY, partialTicks);
-        // Keep the vanilla server list and hitboxes untouched; add a branded frame above it.
-        RenderUtils.roundedRect(7, 7, width - 14, 34, 6, 0xA90B0812);
-        RenderUtils.border(7, 7, width - 14, 34, 1, 0xAA9D00FF);
-        drawCenteredString(fontRendererObj, "MONSTER CLIENT  /  CHRISTMAS", width / 2, 13, 0xFFF0D7FF);
-        drawCenteredString(fontRendererObj, "MULTIPLAYER  •  SELECT YOUR SERVER", width / 2, 26, 0xFFB98BE0);
-        ChristmasSnow.draw(this, snowTicks);
+
+        // Compact Christmas header; keep the original server-list controls fully clickable.
+        RenderUtils.roundedRect(7, 7, width - 14, 34, 6, 0xE50B0812);
+        RenderUtils.border(7, 7, width - 14, 34, 1, 0xAA9D7650);
+        RenderUtils.rect(14, 14, 2, 18, 0xFFB84B55);
+        drawCenteredString(fontRendererObj, "MONSTER CLIENT  /  CHRISTMAS", width / 2, 12, 0xFFF2E5D0);
+        drawCenteredString(fontRendererObj, "ESCOLHA SEU SERVIDOR", width / 2, 25, 0xFFB9A9C5);
+
+        // Snow stays inside the list viewport, never over the outer margins or side edges.
+        ChristmasSnow.drawClipped(this, snowTicks, 12, 45, width - 24, height - 82);
     }
 }
