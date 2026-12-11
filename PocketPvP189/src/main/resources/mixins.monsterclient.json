@@ -10,7 +10,10 @@
     "MixinGuiVideoSettings",
     "MixinEntityRendererVideo",
     "MixinRenderGlobalVideo",
-    "MixinEffectRendererVideo"
+    "MixinEffectRendererVideo",
+    "MixinEntityFreelook",
+    "MixinItemRendererAnimations",
+    "MixinRendererLivingEntityHitColor"
   ],
   "injectors": {
     "defaultRequire": 1
