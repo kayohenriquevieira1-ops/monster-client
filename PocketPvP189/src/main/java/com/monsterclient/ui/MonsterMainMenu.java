@@ -91,14 +91,15 @@ public class MonsterMainMenu extends GuiScreen {
         fontRendererObj.drawString(footer, centerX - fontRendererObj.getStringWidth(footer) / 2,
                 centerY + 55, 0xFF766783);
 
-        fontRendererObj.drawString("MONSTER CLIENT  |  0.2", 18, height - 18, 0xFF766783);
+        fontRendererObj.drawString("MONSTER CLIENT  |  CHRISTMAS EDITION", 18, height - 18, 0xFFB98BE0);
         super.drawScreen(mouseX, mouseY, partialTicks);
+        ChristmasSnow.draw(this, ticks);
     }
 
     @Override
     protected void actionPerformed(GuiButton button) throws IOException {
         if (button.id == 0) mc.displayGuiScreen(new GuiSelectWorld(this));
-        if (button.id == 1) mc.displayGuiScreen(new GuiMultiplayer(this));
+        if (button.id == 1) mc.displayGuiScreen(new MonsterMultiplayer(this));
         if (button.id == 2) mc.displayGuiScreen(new GuiOptions(this, mc.gameSettings));
         if (button.id == 3) mc.shutdown();
     }
