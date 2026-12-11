@@ -15,6 +15,11 @@ public abstract class MixinEntityRendererVideo {
         if (!MonsterVideoConfig.weather) ci.cancel();
     }
 
+    @Inject(method = "renderSky", at = @At("HEAD"), cancellable = true, require = 0)
+    private void monsterclient$disableSky(float partialTicks, int pass, CallbackInfo ci) {
+        if (!MonsterVideoConfig.sky) ci.cancel();
+    }
+
     /** Vanilla setupFog has the same descriptor in 1.8.9 MCP and SRG mappings. */
     @Inject(method = "setupFog", at = @At("HEAD"), cancellable = true, require = 0)
     private void monsterclient$disableFog(int mode, float partialTicks, CallbackInfo ci) {
