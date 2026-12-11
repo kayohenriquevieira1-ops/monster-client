@@ -3,12 +3,12 @@ package com.pvpclient.mixin;
 import com.pvpclient.core.FreeLookController;
 import net.minecraft.client.renderer.EntityRenderer;
 import net.minecraft.entity.Entity;
+import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
-import org.objectweb.asm.Opcodes;
 
-/** Uses the independent freelook angles for both third-person camera orbit and rotation. */
+/** Uses independent freelook angles for third-person camera orbit and rotation. */
 @Mixin(EntityRenderer.class)
 public abstract class MixinEntityRendererFreelook {
     @Redirect(method = "orientCamera(F)V",
@@ -19,7 +19,7 @@ public abstract class MixinEntityRendererFreelook {
     }
 
     @Redirect(method = "orientCamera(F)V",
-            at = @At(value = "FIELD", target = "Lnet/minecraft/entity/Entity;rotationPitch:F", opcode = org.spongepowered.asm.mixin.injection.Redirect.Opcode.GETFIELD),
+            at = @At(value = "FIELD", target = "Lnet/minecraft/entity/Entity;rotationPitch:F", opcode = Opcodes.GETFIELD),
             require = 0)
     private float pocketpvp$cameraPitch(Entity entity) {
         return FreeLookController.cameraPitch(entity, entity.rotationPitch);
