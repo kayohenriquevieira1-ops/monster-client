@@ -3,6 +3,8 @@ package com.pvpclient;
 import com.pvpclient.core.ClientConfig;
 import com.pvpclient.core.EntityCullingHandler;
 import com.pvpclient.core.OptimizationManager;
+import com.pvpclient.core.FreeLookController;
+import com.pvpclient.core.CleanChatHandler;
 import com.pvpclient.gui.HudEditor;
 import com.pvpclient.hud.HudRenderer;
 import com.monsterclient.ui.ClickGuiScreen;
@@ -13,7 +15,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiMainMenu;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraftforge.client.event.FOVUpdateEvent;
+import net.minecraftforge.client.event.EntityViewRenderEvent;
 import net.minecraftforge.client.event.GuiOpenEvent;
+import net.minecraftforge.client.event.ClientChatReceivedEvent;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
@@ -31,7 +35,7 @@ import org.lwjgl.input.Keyboard;
 @Mod(modid = PocketPvP.MODID, name = "PocketPvP 1.8.9", version = "0.2.8", acceptedMinecraftVersions = "[1.8.9]")
 public class PocketPvP {
     public static final String MODID = "pocketpvp";
-    private static KeyBinding clickGuiKey, hudEditorKey, sneakToggleKey;
+    private static KeyBinding clickGuiKey, hudEditorKey, sneakToggleKey, freelookKey;
     private static boolean sneakToggled;
     private static float oldGamma = 1.0F;
     private static boolean gammaCaptured;
@@ -43,6 +47,7 @@ public class PocketPvP {
     public static double lastReach = 0.0D;
     private final HudRenderer hudRenderer = new HudRenderer();
     private final EntityCullingHandler entityCullingHandler = new EntityCullingHandler();
+    private final CleanChatHandler cleanChatHandler = new CleanChatHandler();
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
@@ -54,14 +59,17 @@ public class PocketPvP {
         clickGuiKey = new KeyBinding("PocketPvP: ClickGUI", Keyboard.KEY_RSHIFT, "PocketPvP");
         hudEditorKey = new KeyBinding("PocketPvP: HUD Editor", Keyboard.KEY_RCONTROL, "PocketPvP");
         sneakToggleKey = new KeyBinding("PocketPvP: Toggle Sneak", Keyboard.KEY_G, "PocketPvP");
+        freelookKey = new KeyBinding("PocketPvP: Freelook", Keyboard.KEY_V, "PocketPvP");
         ClientRegistry.registerKeyBinding(clickGuiKey);
         ClientRegistry.registerKeyBinding(hudEditorKey);
         ClientRegistry.registerKeyBinding(sneakToggleKey);
+        ClientRegistry.registerKeyBinding(freelookKey);
 
         // Forge bus: GUI, FOV, attack and overlay events.
         MinecraftForge.EVENT_BUS.register(this);
         MinecraftForge.EVENT_BUS.register(hudRenderer);
         MinecraftForge.EVENT_BUS.register(entityCullingHandler);
+        MinecraftForge.EVENT_BUS.register(cleanChatHandler);
 
         // FML bus: client ticks and keyboard/mouse input in Forge 1.8.9.
         FMLCommonHandler.instance().bus().register(this);
@@ -81,6 +89,7 @@ public class PocketPvP {
         if (clickGuiKey.isPressed()) mc.displayGuiScreen(new ClickGuiScreen());
         if (hudEditorKey.isPressed()) mc.displayGuiScreen(new HudEditor());
         if (sneakToggleKey.isPressed()) sneakToggled = !sneakToggled;
+        if (freelookKey.isPressed() && ClientConfig.isEnabled("Freelook")) FreeLookController.toggle(mc);
     }
 
     @SubscribeEvent
@@ -90,6 +99,7 @@ public class PocketPvP {
         if (mc == null || mc.gameSettings == null) return;
 
         OptimizationManager.tick(mc);
+        if (!ClientConfig.isEnabled("Freelook") || mc.thePlayer == null) FreeLookController.disable(mc);
 
         if (mc.thePlayer == null) {
             if (gammaCaptured) {
@@ -144,6 +154,16 @@ public class PocketPvP {
         }
 
         if (mc.thePlayer.hurtTime > 0) comboCount = 0;
+    }
+
+    @SubscribeEvent
+    public void onCameraSetup(EntityViewRenderEvent.CameraSetup event) {
+        FreeLookController.applyCamera(event);
+    }
+
+    @SubscribeEvent
+    public void onChatReceived(ClientChatReceivedEvent event) {
+        cleanChatHandler.onChat(event);
     }
 
     @SubscribeEvent
