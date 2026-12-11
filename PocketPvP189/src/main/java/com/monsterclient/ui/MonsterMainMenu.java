@@ -29,31 +29,14 @@ public class MonsterMainMenu extends GuiScreen {
     }
 
     private void drawBackgroundArt() {
-        // Deliberately avoid drawDefaultBackground(): that is the vanilla dirt panorama.
-        RenderUtils.rect(0, 0, width, height, 0xFF08070D);
-        RenderUtils.rect(0, 0, width, height / 2.0F, 0x441B0B2B);
-        RenderUtils.rect(0, height * 0.70F, width, height * 0.30F, 0x33100620);
-
-        // Subtle technical grid and diagonal-looking segmented bands.
-        for (int x = 0; x < width; x += 32) {
-            RenderUtils.rect(x, 0, 1, height, 0x147F45A0);
-        }
-        for (int y = 0; y < height; y += 32) {
-            RenderUtils.rect(0, y, width, 1, 0x127F45A0);
-        }
-        for (int i = 0; i < 9; i++) {
-            int x = (i * 113 + width / 3) % Math.max(1, width);
-            int y = (i * 71 + ticks / (2 + i % 4)) % Math.max(1, height);
-            RenderUtils.roundedRect(x, y, 2 + (i % 3), 2 + (i % 3), 1,
-                    i % 2 == 0 ? 0x779D00FF : 0x557D45A0);
-        }
-
-        // Large, restrained violet light columns on the right.
-        int rightStart = width / 2;
-        RenderUtils.rect(rightStart, 0, 2, height, 0x559D00FF);
-        RenderUtils.rect(rightStart + 3, 0, 1, height, 0x227D45A0);
-        RenderUtils.rect(width - 7, 0, 7, height, 0x221B0B2B);
-        RenderUtils.rect(0, height - 3, width, 3, 0xFF9D00FF);
+        // Clean, cinematic black-to-violet backdrop: no vanilla panorama or stripe pattern.
+        RenderUtils.rect(0, 0, width, height, 0xFF07050D);
+        RenderUtils.rect(0, 0, width, height * 0.58F, 0xFF10091B);
+        RenderUtils.roundedRect(width * 0.47F, height * 0.12F, width * 0.48F, height * 0.76F, 24, 0x251D0730);
+        RenderUtils.roundedRect(width * 0.51F, height * 0.18F, width * 0.40F, height * 0.64F, 18, 0x171D0730);
+        // Soft violet horizon glow, built from low-cost translucent rectangles.
+        RenderUtils.rect(width / 2, height - 5, width / 2, 2, 0x669D00FF);
+        RenderUtils.rect(0, height - 2, width, 2, 0xFF9D00FF);
     }
 
     private void drawMonsterMark(int centerX, int centerY) {
