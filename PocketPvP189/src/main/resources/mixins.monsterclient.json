@@ -12,6 +12,7 @@
     "MixinRenderGlobalVideo",
     "MixinEffectRendererVideo",
     "MixinEntityFreelook",
+    "MixinEntityRendererFreelook",
     "MixinItemRendererAnimations",
     "MixinRendererLivingEntityHitColor"
   ],
