@@ -6,6 +6,7 @@ import java.io.FileOutputStream;
 import java.util.Properties;
 
 /** Persistent client-side video options. Stored beside options.txt. */
+// Settings are loaded from the active Minecraft game directory by the video GUI.
 public final class MonsterVideoConfig {
     public enum ParticleMode { ALL, DECREASED, MINIMAL, OFF }
     private static final Properties VALUES = new Properties();
