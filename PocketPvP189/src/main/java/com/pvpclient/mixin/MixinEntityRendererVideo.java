@@ -11,13 +11,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MixinEntityRendererVideo {
     /** Prevents the rain/snow pass entirely when Weather is disabled. */
     @Inject(method = "renderRainSnow", at = @At("HEAD"), cancellable = true, require = 0)
-    private void monsterclient$disableWeather(float partialTicks, int pass, double partialTicks2, CallbackInfo ci) {
+    private void monsterclient$disableWeather(float partialTicks, int pass, CallbackInfo ci) {
         if (!MonsterVideoConfig.weather) ci.cancel();
     }
 
     /** Vanilla setupFog has the same descriptor in 1.8.9 MCP and SRG mappings. */
     @Inject(method = "setupFog", at = @At("HEAD"), cancellable = true, require = 0)
-    private void monsterclient$disableFog(net.minecraft.entity.EntityLivingBase entity, int mode, float partialTicks, CallbackInfo ci) {
+    private void monsterclient$disableFog(int mode, float partialTicks, CallbackInfo ci) {
         if (!MonsterVideoConfig.fog) {
             org.lwjgl.opengl.GL11.glDisable(org.lwjgl.opengl.GL11.GL_FOG);
             ci.cancel();
