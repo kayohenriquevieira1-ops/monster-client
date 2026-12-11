@@ -3,7 +3,7 @@
 Projeto Forge 1.8.9 / Java 8 isolado do Monster Client.
 
 ## Build automático
-O workflow `.github/workflows/pocketpvp-build.yml` compila com ForgeGradle 2.1 e publica o JAR como artefato **PocketPvP189-JAR**.
+O workflow `.github/workflows/pocketpvp-build.yml` compila com ForgeGradle 2.1 e publica o JAR e um pacote de testes com o nome **PocketPvP189-0.2.8-BETA**. O pacote inclui o JAR, este README e o guia `TESTERS.md`.
 
 ## Controles
 - Right Shift: abrir ClickGUI
@@ -27,3 +27,7 @@ Esta base usa Mixin embarcado no JAR e configuração de refmap para os Mixins r
 - Settings persist in `options_monster.txt` in the Minecraft directory.
 - Weather, fog, sky and particle limiting are connected to client rendering hooks.
 - Fast Math, Smart Animations, Smooth FPS and Chunk Updates are exposed and persisted; renderer-specific behavior still needs device/runtime validation before being described as fully optimized.
+
+
+## Teste BETA 0.2.8
+Consulte [TESTERS.md](TESTERS.md) para requisitos, instalação no FCL/Pojav/Forge e checklist de testes. Esta versão é destinada a testes, não é uma versão estável final.
