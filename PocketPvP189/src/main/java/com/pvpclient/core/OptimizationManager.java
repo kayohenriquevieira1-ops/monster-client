@@ -3,104 +3,49 @@ package com.pvpclient.core;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.GameSettings;
 
-/**
- * Conservative Forge 1.8.9 performance controls.
- * Each setting group captures its value immediately before activation and
- * restores it when the last option in that group is disabled.
- */
+/** Configurable and reversible graphics profile for Forge 1.8.9 and mobile launchers. */
 public final class OptimizationManager {
-    private static boolean particlesCaptured;
-    private static int oldParticles;
-    private static boolean cloudsCaptured;
-    private static int oldClouds;
-    private static boolean shadowsCaptured;
-    private static boolean oldEntityShadows;
-    private static boolean boostCaptured;
-    private static boolean oldFancyGraphics;
-    private static int oldAmbientOcclusion;
-    private static boolean oldUseVbo;
-
-    private OptimizationManager() {}
-
-    public static void tick(Minecraft mc) {
-        if (mc == null || mc.gameSettings == null) return;
-        GameSettings s = mc.gameSettings;
-
-        boolean boost = ClientConfig.isEnabled("FPS Boost");
-        boolean particles = boost || ClientConfig.isEnabled("Reduzir Partículas")
-                || ClientConfig.isEnabled("No Lag Particles");
-        boolean clouds = boost || ClientConfig.isEnabled("Otimizar Nuvens");
-        boolean shadows = boost || ClientConfig.isEnabled("Otimizar Sombras");
-
-        if (particles) {
-            if (!particlesCaptured) {
-                oldParticles = s.particleSetting;
-                particlesCaptured = true;
-            }
-            s.particleSetting = 2;
-        } else if (particlesCaptured) {
-            s.particleSetting = oldParticles;
-            particlesCaptured = false;
+    private static boolean captured;
+    private static int oldParticles,oldClouds,oldRenderDistance,oldAmbientOcclusion,oldMipmaps;
+    private static boolean oldEntityShadows,oldUseVbo;
+    private OptimizationManager(){}
+    public static void tick(Minecraft mc){
+        if(mc==null||mc.gameSettings==null)return;
+        GameSettings s=mc.gameSettings;
+        boolean boost=ClientConfig.isEnabled("FPS Boost");
+        boolean particlesModule=ClientConfig.isEnabled("Reduzir Partículas")||ClientConfig.isEnabled("No Lag Particles");
+        boolean cloudsModule=ClientConfig.isEnabled("Otimizar Nuvens");
+        boolean shadowsModule=ClientConfig.isEnabled("Otimizar Sombras");
+        if(boost&&!captured){
+            oldParticles=s.particleSetting;oldClouds=s.clouds;oldRenderDistance=s.renderDistanceChunks;
+            oldAmbientOcclusion=s.ambientOcclusion;oldMipmaps=s.mipmapLevels;
+            oldEntityShadows=s.entityShadows;oldUseVbo=s.useVbo;captured=true;
         }
-
-        if (clouds) {
-            if (!cloudsCaptured) {
-                oldClouds = s.clouds;
-                cloudsCaptured = true;
-            }
-            s.clouds = 0;
-        } else if (cloudsCaptured) {
-            s.clouds = oldClouds;
-            cloudsCaptured = false;
+        if(boost){
+            s.renderDistanceChunks=clamp(ClientConfig.getSetting("FPS Boost","Distância de Renderização",8),2,16);
+            s.particleSetting=clamp(ClientConfig.getSetting("FPS Boost","Partículas",2),0,2);
+            s.clouds=clamp(ClientConfig.getSetting("FPS Boost","Nuvens",0),0,2);
+            s.ambientOcclusion=clamp(ClientConfig.getSetting("FPS Boost","Iluminação Suave",0),0,2);
+            s.entityShadows=ClientConfig.getSetting("FPS Boost","Sombras de Entidades",1)==0;
+            s.useVbo=ClientConfig.getSetting("FPS Boost","VBO",1)==0;
+            s.mipmapLevels=clamp(ClientConfig.getSetting("FPS Boost","Mipmaps",0),0,4);
+        }else if(captured){
+            s.particleSetting=oldParticles;s.clouds=oldClouds;s.renderDistanceChunks=oldRenderDistance;
+            s.ambientOcclusion=oldAmbientOcclusion;s.mipmapLevels=oldMipmaps;
+            s.entityShadows=oldEntityShadows;s.useVbo=oldUseVbo;captured=false;
         }
-
-        if (shadows) {
-            if (!shadowsCaptured) {
-                oldEntityShadows = s.entityShadows;
-                shadowsCaptured = true;
-            }
-            s.entityShadows = false;
-        } else if (shadowsCaptured) {
-            s.entityShadows = oldEntityShadows;
-            shadowsCaptured = false;
+        if(!boost&&(particlesModule||cloudsModule||shadowsModule)){
+            if(particlesModule)s.particleSetting=2;
+            if(cloudsModule)s.clouds=0;
+            if(shadowsModule)s.entityShadows=false;
         }
-
-        if (boost) {
-            if (!boostCaptured) {
-                oldUseVbo = s.useVbo;
-                oldFancyGraphics = s.fancyGraphics;
-                oldAmbientOcclusion = s.ambientOcclusion;
-                boostCaptured = true;
-            }
-            s.useVbo = true;
-            s.fancyGraphics = false;
-            s.ambientOcclusion = 0;
-        } else if (boostCaptured) {
-            s.useVbo = oldUseVbo;
-            s.fancyGraphics = oldFancyGraphics;
-            s.ambientOcclusion = oldAmbientOcclusion;
-            boostCaptured = false;
-        }
-
-        // Deliberately do not call System.gc(): forced garbage collection can
-        // cause frame-time spikes on Android/ART and does not free live objects.
-        // RAM Cleaner remains an experimental placeholder until a safe strategy exists.
+        // Avoid forced System.gc(): it creates frame-time spikes on Android.
     }
-
-    public static void restore(Minecraft mc) {
-        if (mc == null || mc.gameSettings == null) return;
-        GameSettings s = mc.gameSettings;
-        if (particlesCaptured) s.particleSetting = oldParticles;
-        if (cloudsCaptured) s.clouds = oldClouds;
-        if (shadowsCaptured) s.entityShadows = oldEntityShadows;
-        if (boostCaptured) {
-            s.useVbo = oldUseVbo;
-            s.fancyGraphics = oldFancyGraphics;
-            s.ambientOcclusion = oldAmbientOcclusion;
-        }
-        particlesCaptured = false;
-        cloudsCaptured = false;
-        shadowsCaptured = false;
-        boostCaptured = false;
+    private static int clamp(int v,int min,int max){return Math.max(min,Math.min(max,v));}
+    public static void restore(Minecraft mc){
+        if(mc==null||mc.gameSettings==null||!captured)return;
+        GameSettings s=mc.gameSettings;s.particleSetting=oldParticles;s.clouds=oldClouds;
+        s.renderDistanceChunks=oldRenderDistance;s.ambientOcclusion=oldAmbientOcclusion;
+        s.mipmapLevels=oldMipmaps;s.entityShadows=oldEntityShadows;s.useVbo=oldUseVbo;captured=false;
     }
 }
