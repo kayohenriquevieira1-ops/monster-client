@@ -9,7 +9,7 @@ Obrigado por testar o PocketPvP! Esta é uma versão BETA para Forge 1.8.9. Ela 
 - FCL/Pojav ou launcher compatível com Forge 1.8.9
 
 ## Instalação
-1. Baixe o arquivo JAR do artefato `PocketPvP189-0.2.9-BETA` (extraia o ZIP do artefato do GitHub Actions).
+1. Baixe o arquivo JAR do artefato `PocketPvP189-0.3.0-BETA` (extraia o ZIP do artefato do GitHub Actions).
 2. Coloque o JAR na pasta `.minecraft/mods` da instância Forge 1.8.9.
 3. Inicie o perfil Forge 1.8.9.
 4. Se houver outro JAR antigo do PocketPvP, remova-o antes para evitar duplicidade.
@@ -36,8 +36,9 @@ Se estiver usando celular sem teclado físico, conecte um teclado ou configure a
 - [ ] Quando há várias poções ativas, cada efeito aparece em uma linha diferente, sem sobreposição.
 - [ ] FPS, Ping, CPS, Keys e Coords mostram valores coerentes.
 - [ ] FPS Boost e opções de vídeo não causam travamentos ou tela preta.
+- [ ] ToggleSprint mantém corrida ao andar para frente, para ao recuar/colidir/agachar ou ficar sem fome suficiente, e não interfere no Ctrl manual.
 - [ ] Freelook gira a câmera sem mudar a direção real da mira; V desativa e restaura a perspectiva anterior.
-- [ ] 1.7 Animations altera apenas a animação visual ao bloquear com espada.
+- [ ] 1.7 Animations altera a posição e o swing visual ao bloquear com espada; compare ON/OFF.
 - [ ] Hit Color colore o modelo durante o dano e não deixa a tela/entidades tingidas depois.
 - [ ] Clean Chat remove duplicatas consecutivas, mas mantém mensagens diferentes e action bar.
 - [ ] Entrar em mundo solo e servidor funciona.
@@ -59,3 +60,7 @@ Envie:
 - Recursos de otimização dependem do renderer e do dispositivo; compare FPS e estabilidade antes/depois.
 - A compilação bem-sucedida não garante compatibilidade com todos os launchers, drivers ou servidores.
 - Teste primeiro em mundo solo ou servidor de teste. Não use a BETA como única instalação.
+
+## Reteste específico da versão 0.3.0
+- Teste ToggleSprint em mundo solo e servidor, andando em linha reta, mudando de direção, pulando, encostando em paredes e usando sneak.
+- Com 1.7 Animations desligado/ligado, segure o botão direito com espada e observe a posição da mão; ataque enquanto bloqueia para comparar o swing. Teste também arco, comida e ferramentas para garantir que não mudaram indevidamente.
