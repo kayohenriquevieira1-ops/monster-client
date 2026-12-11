@@ -3,7 +3,7 @@
     "modid": "pocketpvp",
     "name": "PocketPvP 1.8.9",
     "description": "Forge 1.8.9 PvP client with HUD, optimization, Freelook, legacy animations and visual modules.",
-    "version": "0.3.1",
+    "version": "0.3.2",
     "mcversion": "1.8.9",
     "authorList": ["PocketPvP"],
     "dependencies": []
