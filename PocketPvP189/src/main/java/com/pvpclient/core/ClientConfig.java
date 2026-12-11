@@ -47,10 +47,12 @@ public final class ClientConfig {
         int index = 0;
         for (String n : names) {
             if (!enabled.containsKey(n)) enabled.put(n, !isExperimentalModule(n));
-            if (!hudX.containsKey(n)) hudX.put(n, 5);
+            if (!hudX.containsKey(n)) hudX.put(n, "Scoreboard".equals(n) ? -1 : 5);
             if (!hudY.containsKey(n)) hudY.put(n, 5 + index * 12);
             index++;
         }
+        // Keep the scoreboard right-aligned until the user moves it in the HUD editor.
+        if (hudX.get("Scoreboard") != null && hudX.get("Scoreboard") == 5) hudX.put("Scoreboard", -1);
         // Move the old default keystrokes position away from the vertical info HUD.
         if (hudX.get("Keys") != null && hudX.get("Keys") == 5
                 && hudY.get("Keys") != null && hudY.get("Keys") <= 53) {
