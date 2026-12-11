@@ -26,7 +26,7 @@ Esta base usa Mixin embarcado no JAR e configuração de refmap para os Mixins r
 - Native Video Settings screen extended with Details, Animations and Performance submenus.
 - Settings persist in `options_monster.txt` in the Minecraft directory.
 - Weather, fog, sky and particle limiting are connected to client rendering hooks.
-- Fast Math, Smart Animations, Smooth FPS and Chunk Updates are exposed and persisted; renderer-specific behavior still needs device/runtime validation before being described as fully optimized.
+- The Performance submenu toggles the real FPS Boost, Entity Culling, cloud, shadow and particle modules. Options without an implemented rendering hook are not exposed as working switches.
 
 
 ## Teste BETA 0.2.9
