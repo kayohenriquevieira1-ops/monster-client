@@ -105,18 +105,18 @@ public class HudRenderer {
     private void drawKeyCluster(FontRenderer f, Minecraft mc, int x, int y) {
         // Layout clássico em cruz:       W
         //                              A S D
-        drawKey(f, "W", x + 18, y, mc.gameSettings.keyBindForward.isKeyDown());
-        drawKey(f, "A", x, y + 15, mc.gameSettings.keyBindLeft.isKeyDown());
-        drawKey(f, "S", x + 18, y + 15, mc.gameSettings.keyBindBack.isKeyDown());
-        drawKey(f, "D", x + 36, y + 15, mc.gameSettings.keyBindRight.isKeyDown());
+        drawKey(f, "W", x + 15, y, mc.gameSettings.keyBindForward.isKeyDown());
+        drawKey(f, "A", x, y + 13, mc.gameSettings.keyBindLeft.isKeyDown());
+        drawKey(f, "S", x + 15, y + 13, mc.gameSettings.keyBindBack.isKeyDown());
+        drawKey(f, "D", x + 30, y + 13, mc.gameSettings.keyBindRight.isKeyDown());
     }
 
     private void drawKey(FontRenderer f, String key, int x, int y, boolean pressed) {
         int fill = pressed ? 0xFF7020A0 : 0xCC15131B;
         int border = pressed ? 0xFFCA72FF : 0xFF51465B;
-        RenderUtils.roundedRect(x, y, 16, 13, 2, fill);
-        RenderUtils.border(x, y, 16, 13, 1, border);
-        f.drawString(key, x + 5, y + 3, 0xFFFFFFFF);
+        RenderUtils.roundedRect(x, y, 14, 12, 2, fill);
+        RenderUtils.border(x, y, 14, 12, 1, border);
+        f.drawString(key, x + (14 - f.getStringWidth(key)) / 2, y + 2, 0xFFFFFFFF);
     }
 
     private void drawModule(FontRenderer f, String key, String value, int defaultY) {
