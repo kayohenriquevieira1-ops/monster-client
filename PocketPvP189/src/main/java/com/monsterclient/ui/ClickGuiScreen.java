@@ -145,7 +145,7 @@ public class ClickGuiScreen extends GuiScreen {
             if (y + cardHeight >= contentTop && y <= contentBottom) drawCard(shown.get(i), x, y, mx, my);
         }
         super.drawScreen(mx, my, pt);
-        ChristmasSnow.draw(this, ++snowTicks);
+        ChristmasSnow.drawClipped(this, ++snowTicks, px + 1, py + 1, pw - 2, ph - 2);
     }
 
     @Override protected void actionPerformed(GuiButton b) {
