@@ -64,7 +64,7 @@ public final class ClientConfig {
         return "1.7 Animations".equals(n) || "Custom Crosshair".equals(n) || "Combo Counter".equals(n)
                 || "Reach Display".equals(n) || "Zoom".equals(n) || "Time Changer".equals(n)
                 || "Entity Culling".equals(n) || "RAM Cleaner".equals(n)
-                || "No Lag Particles".equals(n) || "Freelook".equals(n) || "1.7 Animations".equals(n)
+                || "No Lag Particles".equals(n) || "Freelook".equals(n)
                 || "Hit Color".equals(n) || "Clean Chat".equals(n);
     }
 
