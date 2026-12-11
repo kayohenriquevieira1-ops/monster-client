@@ -6,7 +6,10 @@
   "refmap": "mixins.monsterclient.refmap.json",
   "client": [
     "MixinMinecraft",
-    "MixinNetHandlerPlayClient"
+    "MixinNetHandlerPlayClient",
+    "MixinGuiVideoSettings",
+    "MixinEntityRendererVideo",
+    "MixinEffectRendererVideo"
   ],
   "injectors": {
     "defaultRequire": 1
