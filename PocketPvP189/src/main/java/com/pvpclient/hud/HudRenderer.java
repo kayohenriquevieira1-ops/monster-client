@@ -58,7 +58,7 @@ public class HudRenderer {
                 ping = mc.getNetHandler().getPlayerInfo(mc.thePlayer.getUniqueID()).getResponseTime();
             }
             drawModule(f, "Ping", "Ping: " + (ping < 0 ? "--" : ping + "ms"), 17);
-            drawModule(f, "CPS", "CPS  L: " + leftClicks.size() + "  R: " + rightClicks.size(), 29);
+            renderCps(f, leftClicks.size(), rightClicks.size());
 
             if (ClientConfig.isEnabled("Coords"))
                 drawModule(f, "Coords", String.format(Locale.US, "XYZ: %.1f %.1f %.1f", mc.thePlayer.posX, mc.thePlayer.posY, mc.thePlayer.posZ), 41);
@@ -104,25 +104,56 @@ public class HudRenderer {
 
     private void drawKeyCluster(FontRenderer f, Minecraft mc, int x, int y) {
         // Compact premium keystrokes panel with consistent spacing and live key feedback.
-        RenderUtils.roundedRect(x - 4, y - 12, 68, 65, 5, 0xD9090B12);
-        RenderUtils.border(x - 4, y - 12, 68, 65, 1, 0xFF57336D);
-        f.drawStringWithShadow("MOVEMENT", x + 2, y - 9, 0xFFCF9BFF);
-
-        drawKey(f, "W", x + 23, y + 2, 19, 16, mc.gameSettings.keyBindForward.isKeyDown());
-        drawKey(f, "A", x + 2, y + 21, 19, 16, mc.gameSettings.keyBindLeft.isKeyDown());
-        drawKey(f, "S", x + 23, y + 21, 19, 16, mc.gameSettings.keyBindBack.isKeyDown());
-        drawKey(f, "D", x + 44, y + 21, 19, 16, mc.gameSettings.keyBindRight.isKeyDown());
-        drawKey(f, "SPACE", x + 2, y + 40, 61, 12, mc.gameSettings.keyBindJump.isKeyDown());
+        int scaleMode = ClientConfig.getSetting("Keys", "Escala", 1);
+        float scale = scaleMode == 0 ? 0.85F : (scaleMode == 2 ? 1.2F : 1.0F);
+        net.minecraft.client.renderer.GlStateManager.pushMatrix();
+        net.minecraft.client.renderer.GlStateManager.translate(x, y, 0.0F);
+        net.minecraft.client.renderer.GlStateManager.scale(scale, scale, 1.0F);
+        boolean neon = ClientConfig.getSetting("Keys", "Estilo", 0) == 0;
+        boolean title = ClientConfig.getSetting("Keys", "Mostrar Título", 0) == 0;
+        boolean space = ClientConfig.getSetting("Keys", "Mostrar SPACE", 0) == 0;
+        int top = title ? -12 : -3;
+        int bottom = space ? 53 : 34;
+        RenderUtils.roundedRect(-4, top, 68, bottom-top, 5, 0xD9090B12);
+        RenderUtils.border(-4, top, 68, bottom-top, 1, neon ? 0xFF8B45C7 : 0xFF51445F);
+        if (title) f.drawStringWithShadow("MOVEMENT", 2, -9, 0xFFCF9BFF);
+        drawKey(f, "W", 23, title ? 2 : -2, 19, 16, mc.gameSettings.keyBindForward.isKeyDown(), neon);
+        drawKey(f, "A", 2, title ? 21 : 17, 19, 16, mc.gameSettings.keyBindLeft.isKeyDown(), neon);
+        drawKey(f, "S", 23, title ? 21 : 17, 19, 16, mc.gameSettings.keyBindBack.isKeyDown(), neon);
+        drawKey(f, "D", 44, title ? 21 : 17, 19, 16, mc.gameSettings.keyBindRight.isKeyDown(), neon);
+        if (space) drawKey(f, "SPACE", 2, title ? 40 : 36, 61, 12, mc.gameSettings.keyBindJump.isKeyDown(), neon);
+        net.minecraft.client.renderer.GlStateManager.popMatrix();
     }
 
-    private void drawKey(FontRenderer f, String key, int x, int y, int width, int height, boolean pressed) {
-        int fill = pressed ? 0xFF8B35C7 : 0xFF17141F;
-        int edge = pressed ? 0xFFE2A5FF : 0xFF51445F;
+    private void drawKey(FontRenderer f, String key, int x, int y, int width, int height, boolean pressed, boolean neon) {
+        int fill = pressed ? (neon ? 0xFF8B35C7 : 0xFF55515A) : 0xFF17141F;
+        int edge = pressed ? 0xFFE2A5FF : (neon ? 0xFF51445F : 0xFF383838);
         int text = pressed ? 0xFFFFFFFF : 0xFFD7C9E2;
         RenderUtils.roundedRect(x, y, width, height, 3, fill);
         RenderUtils.border(x, y, width, height, 1, edge);
         f.drawStringWithShadow(key, x + (width - f.getStringWidth(key)) / 2,
                 y + (height - 8) / 2, text);
+    }
+
+    private void renderCps(FontRenderer f, int left, int right) {
+        boolean showLeft = ClientConfig.getSetting("CPS", "Exibir Esquerdo", 0) == 0;
+        boolean showRight = ClientConfig.getSetting("CPS", "Exibir Direito", 0) == 0;
+        if (!showLeft && !showRight) return;
+        boolean compact = ClientConfig.getSetting("CPS", "Formato", 0) == 1;
+        String value = (compact ? "" : "CPS ") + (showLeft ? (compact ? "L " : "L: ") + left : "")
+                + (showLeft && showRight ? "  " : "")
+                + (showRight ? (compact ? "R " : "R: ") + right : "");
+        int x = ClientConfig.hudX.containsKey("CPS") ? ClientConfig.hudX.get("CPS") : 5;
+        int y = ClientConfig.hudY.containsKey("CPS") ? ClientConfig.hudY.get("CPS") : 29;
+        int scaleMode = ClientConfig.getSetting("CPS", "Escala", 1);
+        float scale = scaleMode == 0 ? 0.85F : (scaleMode == 2 ? 1.2F : 1.0F);
+        net.minecraft.client.renderer.GlStateManager.pushMatrix();
+        net.minecraft.client.renderer.GlStateManager.translate(x, y, 0.0F);
+        net.minecraft.client.renderer.GlStateManager.scale(scale, scale, 1.0F);
+        if (ClientConfig.getSetting("CPS", "Mostrar Fundo", 0) == 0)
+            RenderUtils.roundedRect(-3, -2, f.getStringWidth(value) + 7, 12, 2, 0x99000000);
+        f.drawStringWithShadow(value, 0, 0, 0xFFFFFF);
+        net.minecraft.client.renderer.GlStateManager.popMatrix();
     }
 
     private void drawModule(FontRenderer f, String key, String value, int defaultY) {
