@@ -36,7 +36,6 @@ public final class ClientConfig {
                 System.err.println("[POCKETPVP] Falha ao carregar config: " + e.getMessage());
             }
         }
-        // Hide unfinished placeholders instead of advertising buttons that do nothing.
         enabled.remove("RAM Cleaner");
         String[] names = {"FPS", "Ping", "CPS", "Keys", "Coords", "Biome", "Direction",
                 "Armor", "Potions", "Scoreboard", "ToggleSprint", "ToggleSneak", "Fullbright",
@@ -51,10 +50,8 @@ public final class ClientConfig {
             if (!hudY.containsKey(n)) hudY.put(n, 5 + index * 12);
             index++;
         }
-        // Keep the scoreboard right-aligned until the user moves it in the HUD editor.
         if (hudX.get("Scoreboard") != null && hudX.get("Scoreboard") == 5) hudX.put("Scoreboard", -1);
         if (hudY.get("Scoreboard") != null && hudY.get("Scoreboard") == 113) hudY.put("Scoreboard", 5);
-        // Move the old default keystrokes position away from the vertical info HUD.
         if (hudX.get("Keys") != null && hudX.get("Keys") == 5
                 && hudY.get("Keys") != null && hudY.get("Keys") <= 53) {
             hudX.put("Keys", 100);
@@ -71,16 +68,13 @@ public final class ClientConfig {
                 || "Hit Color".equals(n) || "Clean Chat".equals(n) || "No Camera Shake".equals(n);
     }
 
-    public static boolean isEnabled(String n) {
-        return Boolean.TRUE.equals(enabled.get(n));
-    }
+    public static boolean isEnabled(String n) { return Boolean.TRUE.equals(enabled.get(n)); }
 
     public static void toggle(String n) {
         boolean value = !isEnabled(n);
         enabled.put(n, value);
         save();
-        if (value) System.out.println("[POCKETPVP] Modulo ativado: " + n);
-        else System.out.println("[POCKETPVP] Modulo desativado: " + n);
+        System.out.println("[POCKETPVP] Modulo " + (value ? "ativado: " : "desativado: ") + n);
     }
 
     public static void setEnabled(String n, boolean value) {
@@ -105,6 +99,9 @@ public final class ClientConfig {
         values.put(setting, value);
         save();
     }
+
+    public static int getModuleKey(String module) { return getSetting(module, "Atalho", 0); }
+    public static void setModuleKey(String module, int keyCode) { setSetting(module, "Atalho", Math.max(0, keyCode)); }
 
     public static void save() {
         if (file == null) return;
