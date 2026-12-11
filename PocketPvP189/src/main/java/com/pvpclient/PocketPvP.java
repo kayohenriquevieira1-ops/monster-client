@@ -27,7 +27,7 @@ import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraft.client.settings.KeyBinding;
 import org.lwjgl.input.Keyboard;
 
-@Mod(modid = PocketPvP.MODID, name = "PocketPvP 1.8.9", version = "0.2.3", acceptedMinecraftVersions = "[1.8.9]")
+@Mod(modid = PocketPvP.MODID, name = "PocketPvP 1.8.9", version = "0.2.4", acceptedMinecraftVersions = "[1.8.9]")
 public class PocketPvP {
     public static final String MODID = "pocketpvp";
     private static KeyBinding clickGuiKey, hudEditorKey, sneakToggleKey;
@@ -37,6 +37,7 @@ public class PocketPvP {
     private static boolean zoomWasDown;
     private static boolean oldSmoothCamera;
     private static net.minecraft.world.World timeChangerWorld;
+    private static long timeChangerApplied = Long.MIN_VALUE;
     public static int comboCount = 0;
     public static double lastReach = 0.0D;
     private final HudRenderer hudRenderer = new HudRenderer();
@@ -128,14 +129,17 @@ public class PocketPvP {
         }
 
         if (ClientConfig.isEnabled("Time Changer") && mc.theWorld != null) {
-            // Apply the selected local night time only once per world. Incoming server time packets
-            // are filtered by MixinNetHandlerPlayClient while this module is enabled.
-            if (timeChangerWorld != mc.theWorld) {
-                mc.theWorld.setWorldTime(18000L);
+            // A changed setting is applied immediately on the next client tick.
+            int mode = ClientConfig.getSetting("Time Changer", "Horário", 2);
+            long targetTime = mode == 0 ? 1000L : (mode == 1 ? 12500L : 18000L);
+            if (timeChangerWorld != mc.theWorld || timeChangerApplied != targetTime) {
+                mc.theWorld.setWorldTime(targetTime);
                 timeChangerWorld = mc.theWorld;
+                timeChangerApplied = targetTime;
             }
         } else {
             timeChangerWorld = null;
+            timeChangerApplied = Long.MIN_VALUE;
         }
 
         if (mc.thePlayer.hurtTime > 0) comboCount = 0;
@@ -151,8 +155,10 @@ public class PocketPvP {
                 oldSmoothCamera = mc.gameSettings.smoothCamera;
                 zoomWasDown = true;
             }
-            event.newfov = event.fov / 4.0F;
-            mc.gameSettings.smoothCamera = true;
+            int zoomMode = ClientConfig.getSetting("Zoom", "Nível de Zoom", 1);
+            float factor = zoomMode == 0 ? 2.0F : (zoomMode == 2 ? 6.0F : 4.0F);
+            event.newfov = event.fov / factor;
+            mc.gameSettings.smoothCamera = ClientConfig.getSetting("Zoom", "Câmera Suave", 0) == 0;
         } else if (zoomWasDown) {
             mc.gameSettings.smoothCamera = oldSmoothCamera;
             zoomWasDown = false;
@@ -169,11 +175,34 @@ public class PocketPvP {
         ScaledResolution sr = new ScaledResolution(mc);
         int cx = sr.getScaledWidth() / 2;
         int cy = sr.getScaledHeight() / 2;
-        int color = 0xFF9D00FF;
-        RenderUtils.rect(cx - 1, cy - 5, 2, 3, color);
-        RenderUtils.rect(cx - 1, cy + 2, 2, 3, color);
-        RenderUtils.rect(cx - 5, cy - 1, 3, 2, color);
-        RenderUtils.rect(cx + 2, cy - 1, 3, 2, color);
+        int style = ClientConfig.getSetting("Custom Crosshair", "Estilo", 0);
+        int size = Math.max(2, Math.min(20, ClientConfig.getSetting("Custom Crosshair", "Tamanho", 8)));
+        int thickness = Math.max(1, Math.min(8, ClientConfig.getSetting("Custom Crosshair", "Espessura", 2)));
+        int colorMode = ClientConfig.getSetting("Custom Crosshair", "Cor", 0);
+        int color = colorMode == 1 ? 0xFFFFFFFF : colorMode == 2 ? 0xFFFF4040
+                : colorMode == 3 ? 0xFF40E8FF : 0xFF9D00FF;
+        if (style == 1) {
+            RenderUtils.rect(cx - thickness / 2, cy - thickness / 2, thickness, thickness, color);
+        } else if (style == 2) {
+            org.lwjgl.opengl.GL11.glPushAttrib(org.lwjgl.opengl.GL11.GL_ENABLE_BIT | org.lwjgl.opengl.GL11.GL_LINE_BIT | org.lwjgl.opengl.GL11.GL_CURRENT_BIT);
+            org.lwjgl.opengl.GL11.glDisable(org.lwjgl.opengl.GL11.GL_TEXTURE_2D);
+            org.lwjgl.opengl.GL11.glLineWidth((float) thickness);
+            org.lwjgl.opengl.GL11.glColor4f(((color >> 16) & 255) / 255.0F, ((color >> 8) & 255) / 255.0F,
+                    (color & 255) / 255.0F, 1.0F);
+            org.lwjgl.opengl.GL11.glBegin(org.lwjgl.opengl.GL11.GL_LINE_LOOP);
+            for (int i = 0; i < 32; i++) {
+                double angle = Math.PI * 2.0D * i / 32.0D;
+                org.lwjgl.opengl.GL11.glVertex2d(cx + Math.cos(angle) * size, cy + Math.sin(angle) * size);
+            }
+            org.lwjgl.opengl.GL11.glEnd();
+            org.lwjgl.opengl.GL11.glPopAttrib();
+        } else {
+            int gap = Math.max(2, size / 3);
+            RenderUtils.rect(cx - thickness / 2, cy - size, thickness, size - gap, color);
+            RenderUtils.rect(cx - thickness / 2, cy + gap + 1, thickness, size - gap, color);
+            RenderUtils.rect(cx - size, cy - thickness / 2, size - gap, thickness, color);
+            RenderUtils.rect(cx + gap + 1, cy - thickness / 2, size - gap, thickness, color);
+        }
     }
 
     @SubscribeEvent
