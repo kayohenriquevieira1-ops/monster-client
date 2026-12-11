@@ -178,14 +178,16 @@ public class HudRenderer {
         Collection collection = board.getSortedScores(objective);
         ScaledResolution resolution = new ScaledResolution(mc);
         int screenWidth = resolution.getScaledWidth();
-        int y = 5;
+        int x = ClientConfig.hudX.containsKey("Scoreboard") ? ClientConfig.hudX.get("Scoreboard") : -1;
+        int y = ClientConfig.hudY.containsKey("Scoreboard") ? ClientConfig.hudY.get("Scoreboard") : 5;
         int shown = 0;
         for (Object value : collection) {
             Score score = (Score) value;
             if (score.getPlayerName().startsWith("#") || shown >= 8) continue;
             String name = ScorePlayerTeam.formatPlayerName(board.getPlayersTeam(score.getPlayerName()), score.getPlayerName());
             String line = name + ": " + score.getScorePoints();
-            f.drawStringWithShadow(line, Math.max(5, screenWidth - f.getStringWidth(line) - 5), y, 0xFFFFFF);
+            int drawX = x < 0 ? Math.max(5, screenWidth - f.getStringWidth(line) - 5) : x;
+            f.drawStringWithShadow(line, drawX, y, 0xFFFFFF);
             y += 10;
             shown++;
         }
