@@ -27,7 +27,7 @@ import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraft.client.settings.KeyBinding;
 import org.lwjgl.input.Keyboard;
 
-@Mod(modid = PocketPvP.MODID, name = "PocketPvP 1.8.9", version = "0.2.2", acceptedMinecraftVersions = "[1.8.9]")
+@Mod(modid = PocketPvP.MODID, name = "PocketPvP 1.8.9", version = "0.2.3", acceptedMinecraftVersions = "[1.8.9]")
 public class PocketPvP {
     public static final String MODID = "pocketpvp";
     private static KeyBinding clickGuiKey, hudEditorKey, sneakToggleKey;
@@ -36,6 +36,7 @@ public class PocketPvP {
     private static boolean gammaCaptured;
     private static boolean zoomWasDown;
     private static boolean oldSmoothCamera;
+    private static net.minecraft.world.World timeChangerWorld;
     public static int comboCount = 0;
     public static double lastReach = 0.0D;
     private final HudRenderer hudRenderer = new HudRenderer();
@@ -127,7 +128,14 @@ public class PocketPvP {
         }
 
         if (ClientConfig.isEnabled("Time Changer") && mc.theWorld != null) {
-            mc.theWorld.setWorldTime(18000L);
+            // Apply the selected local night time only once per world. Incoming server time packets
+            // are filtered by MixinNetHandlerPlayClient while this module is enabled.
+            if (timeChangerWorld != mc.theWorld) {
+                mc.theWorld.setWorldTime(18000L);
+                timeChangerWorld = mc.theWorld;
+            }
+        } else {
+            timeChangerWorld = null;
         }
 
         if (mc.thePlayer.hurtTime > 0) comboCount = 0;
