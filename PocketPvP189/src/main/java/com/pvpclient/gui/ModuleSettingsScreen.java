@@ -66,7 +66,7 @@ public class ModuleSettingsScreen extends GuiScreen {
     @Override public void drawScreen(int mx,int my,float partial){
         drawDefaultBackground();RenderUtils.roundedRect(panelX-3,panelY-3,panelW+6,panelH+6,9,0x55200035);RenderUtils.panel(panelX,panelY,panelW,panelH);
         drawString(fontRendererObj,"MONSTER CLIENT  /  CONFIGURACAO",panelX+14,panelY+13,0xFFB85CFF);
-        drawString(fontRendererObj,module,panelX+14,panelY+31,0xFFFFFFFF);drawString(fontRendererObj,"Ajustes extras salvos automaticamente",panelX+14,panelY+45,0xFF91899C);
+        drawString(fontRendererObj,module,panelX+14,panelY+31,0xFFFFFFFF);drawString(fontRendererObj,settings.isEmpty()?"Este modulo nao possui opcoes extras":"As alteracoes sao salvas automaticamente",panelX+14,panelY+45,0xFF91899C);
         for(int i=0;i<settings.size();i++){Setting s=settings.get(i);if(s.slider)drawCenteredString(fontRendererObj,s.name+": "+value(s),width/2,panelY+68+i*31-scroll,0xFFE6D8F2);}
         if(settings.isEmpty())drawCenteredString(fontRendererObj,"Este modulo nao possui ajustes extras",width/2,panelY+78,0xFFB8A9C6);
         super.drawScreen(mx,my,partial);
