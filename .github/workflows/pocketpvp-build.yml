@@ -38,6 +38,20 @@ jobs:
         working-directory: PocketPvP189
         run: gradle setupDecompWorkspace build --no-daemon
 
+      - name: Prepare tester package
+        run: |
+          mkdir -p release
+          cp PocketPvP189/build/libs/*.jar release/
+          cp PocketPvP189/README.md release/
+          cp PocketPvP189/TESTERS.md release/
+
+      - name: Upload beta package for testers
+        uses: actions/upload-artifact@v4
+        with:
+          name: PocketPvP189-0.2.8-BETA
+          path: release/*
+          if-no-files-found: error
+
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
