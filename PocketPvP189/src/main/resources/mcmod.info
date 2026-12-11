@@ -3,7 +3,7 @@
     "modid": "pocketpvp",
     "name": "PocketPvP 1.8.9",
     "description": "PvP HUD and mobile-friendly quality-of-life mod.",
-    "version": "${version}",
+    "version": "0.2.5",
     "mcversion": "1.8.9",
     "authorList": ["PocketPvP"],
     "dependencies": []
