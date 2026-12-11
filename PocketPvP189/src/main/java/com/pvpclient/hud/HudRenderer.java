@@ -14,6 +14,7 @@ import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.gameevent.InputEvent;
 import org.lwjgl.input.Mouse;
 import java.util.ArrayDeque;
 import java.util.Collection;
@@ -22,7 +23,14 @@ import java.util.Locale;
 
 public class HudRenderer {
     private final Deque<Long> clicks = new ArrayDeque<Long>();
-    private long lastSample;
+
+    @SubscribeEvent
+    public void onMouseInput(InputEvent.MouseInputEvent event) {
+        // Mouse button 0 is the left click. Count press edges, not held frames.
+        if (Mouse.getEventButton() == 0 && Mouse.getEventButtonState()) {
+            clicks.addLast(System.currentTimeMillis());
+        }
+    }
 
     @SubscribeEvent
     public void onRenderText(RenderGameOverlayEvent.Text event) {
@@ -34,10 +42,6 @@ public class HudRenderer {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == null || mc.theWorld == null) return;
         long now = System.currentTimeMillis();
-        if (now - lastSample >= 35L) {
-            if (Mouse.isButtonDown(0)) clicks.addLast(now);
-            lastSample = now;
-        }
         while (!clicks.isEmpty() && now - clicks.peekFirst() > 1000L) clicks.removeFirst();
 
         FontRenderer f = mc.fontRendererObj;
