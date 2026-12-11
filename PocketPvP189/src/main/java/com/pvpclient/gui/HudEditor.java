@@ -8,7 +8,7 @@ import java.util.List;
 
 public class HudEditor extends GuiScreen {
     private final List<String> names = Arrays.asList("FPS", "Ping", "CPS", "Keys", "Coords", "Biome",
-            "Direction", "Armor", "Potions", "Scoreboard");
+            "Direction", "Armor", "Potions", "Scoreboard", "Combo Counter", "Reach Display");
     private String selected;
     private int offsetX, offsetY;
     private boolean dragging;
@@ -19,7 +19,7 @@ public class HudEditor extends GuiScreen {
         com.monsterclient.ui.RenderUtils.panel(Math.max(4, width / 2 - 170), 4, Math.min(340, width - 8), 24);
         drawCenteredString(fontRendererObj, "MONSTER CLIENT  |  HUD EDITOR - arraste os itens; ESC para sair", width / 2, 12, 0xFFB85CFF);
         for (String n : names) {
-            int x = ClientConfig.hudX.containsKey(n) ? ClientConfig.hudX.get(n) : 5;
+            int x = editorX(n);
             int y = ClientConfig.hudY.containsKey(n) ? ClientConfig.hudY.get(n) : 20;
             String s = n + (ClientConfig.isEnabled(n) ? " [ON]" : " [OFF]");
             com.monsterclient.ui.RenderUtils.roundedRect(x - 3, y - 2, fontRendererObj.getStringWidth(s) + 7, 13, 3,
@@ -30,9 +30,18 @@ public class HudEditor extends GuiScreen {
         }
         super.drawScreen(mx, my, partial);
     }
+    private int editorX(String module) {
+        int x = ClientConfig.hudX.containsKey(module) ? ClientConfig.hudX.get(module) : 5;
+        if ("Scoreboard".equals(module) && x < 0) {
+            String label = module + (ClientConfig.isEnabled(module) ? " [ON]" : " [OFF]");
+            return Math.max(0, width - fontRendererObj.getStringWidth(label) - 5);
+        }
+        return x;
+    }
+
     @Override protected void mouseClicked(int mx, int my, int button) throws IOException {
         for (String n : names) {
-            int x = ClientConfig.hudX.containsKey(n) ? ClientConfig.hudX.get(n) : 5;
+            int x = editorX(n);
             int y = ClientConfig.hudY.containsKey(n) ? ClientConfig.hudY.get(n) : 20;
             if (mx >= x - 3 && mx <= x + 180 && my >= y - 2 && my <= y + 12) {
                 selected = n; dragging = true; offsetX = mx - x; offsetY = my - y; return;
