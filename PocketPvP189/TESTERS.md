@@ -9,7 +9,7 @@ Obrigado por testar o PocketPvP! Esta é uma versão BETA para Forge 1.8.9. Ela 
 - FCL/Pojav ou launcher compatível com Forge 1.8.9
 
 ## Instalação
-1. Baixe o arquivo JAR do artefato `PocketPvP189-0.2.8-BETA` (extraia o ZIP do artefato do GitHub Actions).
+1. Baixe o arquivo JAR do artefato `PocketPvP189-0.2.9-BETA` (extraia o ZIP do artefato do GitHub Actions).
 2. Coloque o JAR na pasta `.minecraft/mods` da instância Forge 1.8.9.
 3. Inicie o perfil Forge 1.8.9.
 4. Se houver outro JAR antigo do PocketPvP, remova-o antes para evitar duplicidade.
@@ -19,6 +19,8 @@ Obrigado por testar o PocketPvP! Esta é uma versão BETA para Forge 1.8.9. Ela 
 - **Right Shift:** abrir ClickGUI.
 - **Right Control:** abrir editor HUD.
 - **G:** alternar Toggle Sneak quando o módulo estiver ativado.
+- **V:** ativar/desativar Freelook (ative o módulo no ClickGUI antes).
+- **Right Shift:** abrir ClickGUI; procure `1.7 Animations`, `Hit Color` e `Clean Chat` nas categorias.
 - No editor HUD, arraste os elementos; **ESC** salva e fecha.
 
 Se estiver usando celular sem teclado físico, conecte um teclado ou configure as teclas equivalentes no launcher.
@@ -32,6 +34,10 @@ Se estiver usando celular sem teclado físico, conecte um teclado ou configure a
 - [ ] Elementos do HUD podem ser movidos e permanecem na posição após reiniciar.
 - [ ] FPS, Ping, CPS, Keys e Coords mostram valores coerentes.
 - [ ] FPS Boost e opções de vídeo não causam travamentos ou tela preta.
+- [ ] Freelook gira a câmera sem mudar a direção real da mira; V desativa e restaura a perspectiva anterior.
+- [ ] 1.7 Animations altera apenas a animação visual ao bloquear com espada.
+- [ ] Hit Color colore o modelo durante o dano e não deixa a tela/entidades tingidas depois.
+- [ ] Clean Chat remove duplicatas consecutivas, mas mantém mensagens diferentes e action bar.
 - [ ] Entrar em mundo solo e servidor funciona.
 - [ ] Jogar por 10–15 minutos não causa crash, congelamento ou perda de controles.
 
@@ -47,6 +53,7 @@ Envie:
 **Importante:** não envie apenas “não funciona”. Informe em qual etapa ocorreu o problema. Não compartilhe senhas, tokens ou dados pessoais nos logs.
 
 ## Limitações conhecidas / validação pendente
+- Os quatro módulos novos precisam ser confirmados visualmente em jogo e em combate; o build sozinho não comprova o comportamento.
 - Recursos de otimização dependem do renderer e do dispositivo; compare FPS e estabilidade antes/depois.
 - A compilação bem-sucedida não garante compatibilidade com todos os launchers, drivers ou servidores.
 - Teste primeiro em mundo solo ou servidor de teste. Não use a BETA como única instalação.
