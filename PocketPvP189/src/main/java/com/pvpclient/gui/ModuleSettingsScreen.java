@@ -27,20 +27,8 @@ public class ModuleSettingsScreen extends GuiScreen {
     private int value(Setting s) { return ClientConfig.getSetting(module, s.name, 0); }
     private void buildSettings() {
         settings.clear();
-        if (isHud(module)) {
-            settings.add(new Setting("Cor do Texto","Roxo Neon","Branco","Ciano","Vermelho"));
-            settings.add(new Setting("Modo Chroma","OFF","ON"));
-            settings.add(new Setting("Fundo","ON","OFF"));
-            settings.add(new Setting("Escala",5,20));
-        } else if ("1.7 Animations".equals(module)) {
-            settings.add(new Setting("BlockHit 1.7","ON","OFF"));
-            settings.add(new Setting("Comer/Beber 1.7","ON","OFF"));
-            settings.add(new Setting("Arco/Vara 1.7","ON","OFF"));
-        } else if ("Time Changer".equals(module)) {
+        if ("Time Changer".equals(module)) {
             settings.add(new Setting("Horário","Dia (1000)","Pôr do Sol (12500)","Noite (18000)"));
-        } else if ("Hit Color".equals(module)) {
-            settings.add(new Setting("Cor do Dano","Roxo Neon","Vermelho","Azul","Verde","Chroma"));
-            settings.add(new Setting("Opacidade",1,10));
         } else if ("Custom Crosshair".equals(module)) {
             settings.add(new Setting("Estilo","Cruz","Ponto","Círculo"));
             settings.add(new Setting("Tamanho",2,20));
@@ -49,15 +37,8 @@ public class ModuleSettingsScreen extends GuiScreen {
         } else if ("Zoom".equals(module)) {
             settings.add(new Setting("Nível de Zoom","2x","4x","6x"));
             settings.add(new Setting("Câmera Suave","ON","OFF"));
-        } else if ("Clean Chat".equals(module)) {
-            settings.add(new Setting("Remover Fundo","ON","OFF"));
-            settings.add(new Setting("Agrupar Mensagens","ON","OFF"));
         }
         panelH = 74 + settings.size()*27 + 34;
-    }
-    private boolean isHud(String n) {
-        return "FPS".equals(n)||"Ping".equals(n)||"CPS".equals(n)||"Keys".equals(n)||
-            "Keystrokes".equals(n)||"Combo Counter".equals(n)||"Reach Display".equals(n);
     }
     @Override public void initGui() {
         buttonList.clear();
