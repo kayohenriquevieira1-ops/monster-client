@@ -9,6 +9,7 @@
     "MixinNetHandlerPlayClient",
     "MixinGuiVideoSettings",
     "MixinEntityRendererVideo",
+    "MixinEntityRendererNoCameraShake",
     "MixinRenderGlobalVideo",
     "MixinEffectRendererVideo",
     "MixinEntityFreelook",
