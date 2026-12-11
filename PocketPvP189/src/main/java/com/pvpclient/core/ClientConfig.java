@@ -43,7 +43,7 @@ public final class ClientConfig {
                 "FPS Boost", "Entity Culling", "No Lag Particles", "Reduzir Partículas",
                 "Otimizar Nuvens", "Otimizar Sombras", "Custom Crosshair",
                 "Combo Counter", "Reach Display", "Zoom", "Time Changer", "Freelook",
-                "1.7 Animations", "Hit Color", "Clean Chat"};
+                "1.7 Animations", "Hit Color", "Clean Chat", "No Camera Shake"};
         int index = 0;
         for (String n : names) {
             if (!enabled.containsKey(n)) enabled.put(n, !isExperimentalModule(n));
@@ -68,7 +68,7 @@ public final class ClientConfig {
                 || "Reach Display".equals(n) || "Zoom".equals(n) || "Time Changer".equals(n)
                 || "Entity Culling".equals(n) || "RAM Cleaner".equals(n)
                 || "No Lag Particles".equals(n) || "Freelook".equals(n)
-                || "Hit Color".equals(n) || "Clean Chat".equals(n);
+                || "Hit Color".equals(n) || "Clean Chat".equals(n) || "No Camera Shake".equals(n);
     }
 
     public static boolean isEnabled(String n) {
