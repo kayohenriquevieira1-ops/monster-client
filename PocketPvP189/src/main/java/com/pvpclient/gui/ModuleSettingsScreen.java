@@ -7,12 +7,14 @@ import com.monsterclient.ui.RenderUtils;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import java.io.IOException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class ModuleSettingsScreen extends GuiScreen {
     private final String module;
+    private final GuiScreen parent;
     private final List<Setting> settings = new ArrayList<Setting>();
-    private int panelX, panelY, panelW = 250, panelH;
+    private int panelX, panelY, panelW = 280, panelH;
 
     private static final class Setting {
         final String name;
@@ -23,7 +25,12 @@ public class ModuleSettingsScreen extends GuiScreen {
         Setting(String n, int lo, int hi) { name=n; choices=null; min=lo; max=hi; slider=true; }
     }
 
-    public ModuleSettingsScreen(String module) { this.module = module; buildSettings(); }
+    public ModuleSettingsScreen(String module) { this(module, new ClickGuiScreen()); }
+    public ModuleSettingsScreen(String module, GuiScreen parent) {
+        this.module = module;
+        this.parent = parent == null ? new ClickGuiScreen() : parent;
+        buildSettings();
+    }
     private int value(Setting s) {
         int fallback = 0;
         if ("Horário".equals(s.name)) fallback = 2;
@@ -45,60 +52,65 @@ public class ModuleSettingsScreen extends GuiScreen {
             settings.add(new Setting("Nível de Zoom","2x","4x","6x"));
             settings.add(new Setting("Câmera Suave","ON","OFF"));
         }
-        panelH = 74 + settings.size()*27 + 34;
+        panelH = 82 + settings.size()*31 + 42;
     }
+    private void returnToParent() { mc.displayGuiScreen(parent); }
+
     @Override public void initGui() {
         buttonList.clear();
-        panelW=Math.min(280,Math.max(230,width-16));
-        panelH=Math.min(height-16,74+settings.size()*27+34);
+        panelW=Math.min(320,Math.max(250,width-16));
+        panelH=Math.min(height-16,82+settings.size()*31+42);
         panelX=(width-panelW)/2; panelY=(height-panelH)/2;
-        int y=panelY+48;
+        int y=panelY+63;
         for(int i=0;i<settings.size();i++) {
             Setting s=settings.get(i);
             if(s.slider) {
-                buttonList.add(new NeonButton(i*2+1,panelX+12,y,34,20,"-"));
-                buttonList.add(new NeonButton(i*2+2,panelX+panelW-46,y,34,20,"+"));
+                buttonList.add(new NeonButton(i*2+1,panelX+14,y,34,22,"-"));
+                buttonList.add(new NeonButton(i*2+2,panelX+panelW-48,y,34,22,"+"));
             } else {
-                buttonList.add(new NeonButton(i+100,panelX+12,y,panelW-24,20,label(s)));
+                buttonList.add(new NeonButton(i+100,panelX+14,y,panelW-28,22,label(s)));
             }
-            y+=27;
+            y+=31;
         }
-        buttonList.add(new NeonButton(900,panelX+12,panelY+panelH-29,panelW-24,20,"Voltar"));
+        buttonList.add(new NeonButton(900,panelX+14,panelY+panelH-31,panelW-28,22,"VOLTAR PARA MODULOS"));
     }
     private String label(Setting s) {
-        return s.name+": "+(s.choices==null?String.valueOf(value(s)):s.choices[Math.max(0,Math.min(value(s),s.choices.length-1))]);
+        int v=value(s);
+        return s.name+": "+(s.choices==null?String.valueOf(v):s.choices[Math.max(0,Math.min(v,s.choices.length-1))]);
     }
     @Override protected void actionPerformed(GuiButton b) {
-        if(b.id==900){mc.displayGuiScreen(new ClickGuiScreen());return;}
+        if(b.id==900){returnToParent();return;}
         for(int i=0;i<settings.size();i++) {
             Setting s=settings.get(i); int v=value(s);
             if(s.slider && (b.id==i*2+1||b.id==i*2+2)) {
-                ClientConfig.setSetting(module, s.name, Math.max(s.min, Math.min(s.max, v + (b.id == i*2+1 ? -1 : 1))));
+                ClientConfig.setSetting(module,s.name,Math.max(s.min,Math.min(s.max,v+(b.id==i*2+1?-1:1))));
                 initGui(); return;
             }
             if(!s.slider&&b.id==i+100) {
-                ClientConfig.setSetting(module, s.name, (v + 1) % (s.choices == null ? 1 : s.choices.length));
+                ClientConfig.setSetting(module,s.name,(v+1)%s.choices.length);
                 initGui(); return;
             }
         }
     }
     @Override public void drawScreen(int mx,int my,float partial) {
         drawDefaultBackground();
+        RenderUtils.roundedRect(panelX-3,panelY-3,panelW+6,panelH+6,9,0x55200035);
         RenderUtils.panel(panelX,panelY,panelW,panelH);
-        drawCenteredString(fontRendererObj,"CONFIGURAR MODULO",width/2,panelY+10,0xFFB85CFF);
-        drawCenteredString(fontRendererObj,module,width/2,panelY+26,0xFFFFFFFF);
+        drawString(fontRendererObj,"MONSTER CLIENT  /  CONFIGURACAO",panelX+14,panelY+13,0xFFB85CFF);
+        drawString(fontRendererObj,module,panelX+14,panelY+31,0xFFFFFFFF);
+        drawString(fontRendererObj,"Ajuste e salve suas preferencias",panelX+14,panelY+45,0xFF91899C);
         for(int i=0;i<settings.size();i++) {
             Setting s=settings.get(i);
             if(s.slider) {
-                String valueText=s.name+": "+(s.name.equals("Escala")?String.format(Locale.US,"%.1fx",value(s)/10.0F):String.valueOf(value(s)));
-                drawString(fontRendererObj,valueText,panelX+54,panelY+54+i*27,0xFFE6D8F2);
+                String valueText=s.name+": "+String.valueOf(value(s));
+                drawCenteredString(fontRendererObj,valueText,width/2,panelY+68+i*31,0xFFE6D8F2);
             }
         }
-        if(settings.isEmpty()) drawCenteredString(fontRendererObj,"Sem opções adicionais",width/2,panelY+53,0xFFB8A9C6);
+        if(settings.isEmpty()) drawCenteredString(fontRendererObj,"Este modulo nao possui ajustes extras",width/2,panelY+78,0xFFB8A9C6);
         super.drawScreen(mx,my,partial);
     }
     @Override protected void keyTyped(char c,int key)throws IOException {
-        if(key==1)mc.displayGuiScreen(new ClickGuiScreen());else super.keyTyped(c,key);
+        if(key==1) returnToParent(); else super.keyTyped(c,key);
     }
     @Override public boolean doesGuiPauseGame(){return false;}
 }
