@@ -30,7 +30,7 @@ public class ModuleSettingsScreen extends GuiScreen {
         if("Horário".equals(s.name))d=2;
         else if("Nível de Zoom".equals(s.name))d=1;
         else if("Tamanho".equals(s.name))d=8;
-        else if("Espessura".equals(s.name))d=2;
+        else if("Espessura".equals(s.name))d=2;\n        else if("Forca".equals(s.name))d=8;
         else if("Escala".equals(s.name))d=1;
         else if("Distância de Renderização".equals(s.name))d=8;
         else if("Partículas".equals(s.name))d=2;
