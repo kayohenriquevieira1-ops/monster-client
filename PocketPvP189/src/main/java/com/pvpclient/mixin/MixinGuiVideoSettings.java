@@ -6,7 +6,6 @@ import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiVideoSettings;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -16,7 +15,6 @@ import java.util.List;
 
 @Mixin(GuiVideoSettings.class)
 public abstract class MixinGuiVideoSettings extends GuiScreen {
-    @Shadow protected List<GuiButton> buttonList;
 
     @Inject(method = "initGui", at = @At("RETURN"))
     private void monsterclient$addVideoButtons(CallbackInfo ci) {
