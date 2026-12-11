@@ -136,6 +136,7 @@ public class HudRenderer {
     }
 
     private void renderCps(FontRenderer f, int left, int right) {
+        if (!ClientConfig.isEnabled("CPS")) return;
         boolean showLeft = ClientConfig.getSetting("CPS", "Exibir Esquerdo", 0) == 0;
         boolean showRight = ClientConfig.getSetting("CPS", "Exibir Direito", 0) == 0;
         if (!showLeft && !showRight) return;
