@@ -50,6 +50,7 @@ public class ClickGuiScreen extends GuiScreen {
     private String moduleCategory(String n) {
         String s = n.toLowerCase(Locale.ROOT);
         if (s.contains("boost") || s.contains("part") || s.contains("nuvem") || s.contains("sombra") || s.contains("otim") || s.contains("culling")) return "OTIMIZAÇÃO";
+        if (s.equals("clean chat")) return "HUD";
         if (s.equals("fps") || s.equals("ping") || s.equals("cps") || s.equals("keys") || s.equals("coords") ||
                 s.equals("biome") || s.equals("direction") || s.equals("armor") || s.equals("potions") || s.equals("scoreboard")) return "HUD";
         return "PVP";
@@ -84,7 +85,11 @@ public class ClickGuiScreen extends GuiScreen {
         if (n.equals("ToggleSprint")) return "Mantem a corrida automaticamente";
         if (n.equals("ToggleSneak")) return "Alterna o modo furtivo";
         if (n.equals("FPS Boost")) return "Aplica ajustes de desempenho";
-        if (n.equals("Entity Culling")) return "Evita renderizar entidades ocultas";
+        if (n.equals("Entity Culling")) return "Reduz renderizacao de mobs distantes";
+        if (n.equals("Freelook")) return "Mova a camera sem alterar sua mira";
+        if (n.equals("1.7 Animations")) return "Swing classico ao bloquear com espada";
+        if (n.equals("Hit Color")) return "Destaca entidades durante o dano";
+        if (n.equals("Clean Chat")) return "Oculta mensagens repetidas em sequencia";
         return "Ative ou configure este recurso";
     }
 
