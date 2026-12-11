@@ -1,10 +1,11 @@
 package com.monsterclient.video;
 
+import com.pvpclient.core.ClientConfig;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import java.io.IOException;
 
-/** OptiFine-inspired, vanilla 1.8.9 style video submenu. */
+/** Video submenus expose only settings wired to real Forge/Mixin behavior. */
 public class GuiMonsterVideoSubMenu extends GuiScreen {
     public enum Category { DETAILS, ANIMATIONS, PERFORMANCE }
     private final GuiScreen parent;
@@ -23,17 +24,18 @@ public class GuiMonsterVideoSubMenu extends GuiScreen {
         int half = (w - 8) / 2;
         int y = Math.max(42, height / 6);
         if (category == Category.DETAILS) {
-            addToggle(0, x, y, half, "Weather", MonsterVideoConfig.weather); 
+            addToggle(0, x, y, half, "Weather", MonsterVideoConfig.weather);
             addToggle(1, x + half + 8, y, half, "Fog", MonsterVideoConfig.fog);
             addToggle(2, x, y + 26, half, "Sky", MonsterVideoConfig.sky);
         } else if (category == Category.ANIMATIONS) {
-            addToggle(0, x, y, half, "Smart Animations", MonsterVideoConfig.smartAnimations);
             particleIndex = MonsterVideoConfig.renderParticles.ordinal();
-            buttonList.add(new GuiButton(1, x + half + 8, y, half, 20, "Particles: " + MonsterVideoConfig.renderParticles.name()));
+            buttonList.add(new GuiButton(1, x, y, w, 20, "Particles: " + MonsterVideoConfig.renderParticles.name()));
         } else {
-            addToggle(0, x, y, half, "Fast Math", MonsterVideoConfig.fastMath);
-            addToggle(1, x + half + 8, y, half, "Smooth FPS", MonsterVideoConfig.smoothFps);
-            buttonList.add(new GuiButton(2, x, y + 26, w, 20, "Chunk Updates: " + MonsterVideoConfig.chunkUpdates));
+            addToggle(0, x, y, half, "FPS Boost", ClientConfig.isEnabled("FPS Boost"));
+            addToggle(1, x + half + 8, y, half, "Entity Culling", ClientConfig.isEnabled("Entity Culling"));
+            addToggle(2, x, y + 26, half, "Optimize Clouds", ClientConfig.isEnabled("Otimizar Nuvens"));
+            addToggle(3, x + half + 8, y + 26, half, "Optimize Shadows", ClientConfig.isEnabled("Otimizar Sombras"));
+            addToggle(4, x, y + 52, w, "No Lag Particles", ClientConfig.isEnabled("No Lag Particles"));
         }
         buttonList.add(new GuiButton(200, width / 2 - 100, height - 28, 200, 20, "Done"));
     }
@@ -48,18 +50,20 @@ public class GuiMonsterVideoSubMenu extends GuiScreen {
             if (button.id == 0) MonsterVideoConfig.weather = !MonsterVideoConfig.weather;
             if (button.id == 1) MonsterVideoConfig.fog = !MonsterVideoConfig.fog;
             if (button.id == 2) MonsterVideoConfig.sky = !MonsterVideoConfig.sky;
+            MonsterVideoConfig.save();
         } else if (category == Category.ANIMATIONS) {
-            if (button.id == 0) MonsterVideoConfig.smartAnimations = !MonsterVideoConfig.smartAnimations;
             if (button.id == 1) {
                 particleIndex = (particleIndex + 1) % MonsterVideoConfig.ParticleMode.values().length;
                 MonsterVideoConfig.renderParticles = MonsterVideoConfig.ParticleMode.values()[particleIndex];
+                MonsterVideoConfig.save();
             }
         } else {
-            if (button.id == 0) MonsterVideoConfig.fastMath = !MonsterVideoConfig.fastMath;
-            if (button.id == 1) MonsterVideoConfig.smoothFps = !MonsterVideoConfig.smoothFps;
-            if (button.id == 2) MonsterVideoConfig.chunkUpdates = MonsterVideoConfig.chunkUpdates % 5 + 1;
+            if (button.id == 0) ClientConfig.toggle("FPS Boost");
+            if (button.id == 1) ClientConfig.toggle("Entity Culling");
+            if (button.id == 2) ClientConfig.toggle("Otimizar Nuvens");
+            if (button.id == 3) ClientConfig.toggle("Otimizar Sombras");
+            if (button.id == 4) ClientConfig.toggle("No Lag Particles");
         }
-        MonsterVideoConfig.save();
         initGui();
     }
 
@@ -67,6 +71,8 @@ public class GuiMonsterVideoSubMenu extends GuiScreen {
         drawDefaultBackground();
         String title = category == Category.DETAILS ? "Details" : category == Category.ANIMATIONS ? "Animations" : "Performance";
         drawCenteredString(fontRendererObj, title, width / 2, 20, 0xFFFFFF);
+        if (category == Category.PERFORMANCE)
+            drawCenteredString(fontRendererObj, "These switches change active PocketPvP modules", width / 2, 34, 0xFFBCA7D5);
         super.drawScreen(mouseX, mouseY, partialTicks);
     }
 
