@@ -15,102 +15,58 @@ public class ModuleSettingsScreen extends GuiScreen {
     private final GuiScreen parent;
     private final List<Setting> settings = new ArrayList<Setting>();
     private int panelX, panelY, panelW = 280, panelH;
-
     private static final class Setting {
-        final String name;
-        final String[] choices;
-        final int min, max;
-        final boolean slider;
-        Setting(String n, String... c) { name=n; choices=c; min=0; max=c.length-1; slider=false; }
-        Setting(String n, int lo, int hi) { name=n; choices=null; min=lo; max=hi; slider=true; }
+        final String name; final String[] choices; final int min,max; final boolean slider;
+        Setting(String n,String... c){name=n;choices=c;min=0;max=c.length-1;slider=false;}
+        Setting(String n,int lo,int hi){name=n;choices=null;min=lo;max=hi;slider=true;}
     }
-
-    public ModuleSettingsScreen(String module) { this(module, new ClickGuiScreen()); }
-    public ModuleSettingsScreen(String module, GuiScreen parent) {
-        this.module = module;
-        this.parent = parent == null ? new ClickGuiScreen() : parent;
-        buildSettings();
+    public ModuleSettingsScreen(String module){this(module,new ClickGuiScreen());}
+    public ModuleSettingsScreen(String module,GuiScreen parent){this.module=module;this.parent=parent==null?new ClickGuiScreen():parent;buildSettings();}
+    private int value(Setting s){
+        int d=0;
+        if("Horário".equals(s.name))d=2;
+        else if("Nível de Zoom".equals(s.name))d=1;
+        else if("Tamanho".equals(s.name))d=8;
+        else if("Espessura".equals(s.name))d=2;
+        else if("Escala".equals(s.name))d=1;
+        else if("Distância de Renderização".equals(s.name))d=8;
+        else if("Partículas".equals(s.name))d=2;
+        else if("Sombras de Entidades".equals(s.name)||"VBO".equals(s.name))d=1;
+        return ClientConfig.getSetting(module,s.name,d);
     }
-    private int value(Setting s) {
-        int fallback = 0;
-        if ("Horário".equals(s.name)) fallback = 2;
-        else if ("Nível de Zoom".equals(s.name)) fallback = 1;
-        else if ("Tamanho".equals(s.name)) fallback = 8;
-        else if ("Espessura".equals(s.name)) fallback = 2;
-        return ClientConfig.getSetting(module, s.name, fallback);
-    }
-    private void buildSettings() {
+    private void buildSettings(){
         settings.clear();
-        if ("Time Changer".equals(module)) {
-            settings.add(new Setting("Horário","Dia (1000)","Pôr do Sol (12500)","Noite (18000)"));
-        } else if ("Custom Crosshair".equals(module)) {
-            settings.add(new Setting("Estilo","Cruz","Ponto","Círculo"));
-            settings.add(new Setting("Tamanho",2,20));
-            settings.add(new Setting("Espessura",1,8));
-            settings.add(new Setting("Cor","Roxo Neon","Branco","Vermelho","Ciano"));
-        } else if ("Zoom".equals(module)) {
-            settings.add(new Setting("Nível de Zoom","2x","4x","6x"));
-            settings.add(new Setting("Câmera Suave","ON","OFF"));
-        }
-        panelH = 82 + settings.size()*31 + 42;
+        if("Time Changer".equals(module))settings.add(new Setting("Horário","Dia (1000)","Pôr do Sol (12500)","Noite (18000)"));
+        else if("Custom Crosshair".equals(module)){settings.add(new Setting("Estilo","Cruz","Ponto","Círculo"));settings.add(new Setting("Tamanho",2,20));settings.add(new Setting("Espessura",1,8));settings.add(new Setting("Cor","Roxo Neon","Branco","Vermelho","Ciano"));}
+        else if("Zoom".equals(module)){settings.add(new Setting("Nível de Zoom","2x","4x","6x"));settings.add(new Setting("Câmera Suave","ON","OFF"));}
+        else if("Keys".equals(module)){settings.add(new Setting("Mostrar Título","ON","OFF"));settings.add(new Setting("Mostrar SPACE","ON","OFF"));settings.add(new Setting("Estilo","Neon","Minimal","Clássico"));settings.add(new Setting("Escala",1,3));}
+        else if("CPS".equals(module)){settings.add(new Setting("Exibir Esquerdo","ON","OFF"));settings.add(new Setting("Exibir Direito","ON","OFF"));settings.add(new Setting("Mostrar Fundo","ON","OFF"));settings.add(new Setting("Formato","Completo","Compacto"));settings.add(new Setting("Escala",1,3));}
+        else if("FPS Boost".equals(module)){settings.add(new Setting("Distância de Renderização",2,16));settings.add(new Setting("Partículas","Todas","Reduzidas","Mínimas"));settings.add(new Setting("Nuvens","Desligadas","Rápidas","Detalhadas"));settings.add(new Setting("Iluminação Suave","Desligada","Mínima","Máxima"));settings.add(new Setting("Sombras de Entidades","ON","OFF"));settings.add(new Setting("VBO","ON","OFF"));settings.add(new Setting("Mipmaps",0,4));}
+        panelH=82+settings.size()*31+42;
     }
-    private void returnToParent() { mc.displayGuiScreen(parent); }
-
-    @Override public void initGui() {
-        buttonList.clear();
-        panelW=Math.min(320,Math.max(250,width-16));
-        panelH=Math.min(height-16,82+settings.size()*31+42);
-        panelX=(width-panelW)/2; panelY=(height-panelH)/2;
-        int y=panelY+63;
-        for(int i=0;i<settings.size();i++) {
-            Setting s=settings.get(i);
-            if(s.slider) {
-                buttonList.add(new NeonButton(i*2+1,panelX+14,y,34,22,"-"));
-                buttonList.add(new NeonButton(i*2+2,panelX+panelW-48,y,34,22,"+"));
-            } else {
-                buttonList.add(new NeonButton(i+100,panelX+14,y,panelW-28,22,label(s)));
-            }
-            y+=31;
-        }
+    private void returnToParent(){mc.displayGuiScreen(parent);}
+    @Override public void initGui(){
+        buttonList.clear();panelW=Math.min(340,Math.max(250,width-16));panelH=Math.min(height-16,82+settings.size()*31+42);
+        panelX=(width-panelW)/2;panelY=(height-panelH)/2;int y=panelY+63;
+        for(int i=0;i<settings.size();i++){Setting s=settings.get(i);if(s.slider){buttonList.add(new NeonButton(i*2+1,panelX+14,y,34,22,"-"));buttonList.add(new NeonButton(i*2+2,panelX+panelW-48,y,34,22,"+"));}else buttonList.add(new NeonButton(i+100,panelX+14,y,panelW-28,22,label(s)));y+=31;}
         buttonList.add(new NeonButton(900,panelX+14,panelY+panelH-31,panelW-28,22,"VOLTAR PARA MODULOS"));
     }
-    private String label(Setting s) {
-        int v=value(s);
-        return s.name+": "+(s.choices==null?String.valueOf(v):s.choices[Math.max(0,Math.min(v,s.choices.length-1))]);
-    }
-    @Override protected void actionPerformed(GuiButton b) {
+    private String label(Setting s){int v=value(s);return s.name+": "+(s.choices==null?String.valueOf(v):s.choices[Math.max(0,Math.min(v,s.choices.length-1))]);}
+    @Override protected void actionPerformed(GuiButton b){
         if(b.id==900){returnToParent();return;}
-        for(int i=0;i<settings.size();i++) {
-            Setting s=settings.get(i); int v=value(s);
-            if(s.slider && (b.id==i*2+1||b.id==i*2+2)) {
-                ClientConfig.setSetting(module,s.name,Math.max(s.min,Math.min(s.max,v+(b.id==i*2+1?-1:1))));
-                initGui(); return;
-            }
-            if(!s.slider&&b.id==i+100) {
-                ClientConfig.setSetting(module,s.name,(v+1)%s.choices.length);
-                initGui(); return;
-            }
+        for(int i=0;i<settings.size();i++){Setting s=settings.get(i);int v=value(s);
+            if(s.slider&&(b.id==i*2+1||b.id==i*2+2)){ClientConfig.setSetting(module,s.name,Math.max(s.min,Math.min(s.max,v+(b.id==i*2+1?-1:1))));initGui();return;}
+            if(!s.slider&&b.id==i+100){ClientConfig.setSetting(module,s.name,(v+1)%s.choices.length);initGui();return;}
         }
     }
-    @Override public void drawScreen(int mx,int my,float partial) {
-        drawDefaultBackground();
-        RenderUtils.roundedRect(panelX-3,panelY-3,panelW+6,panelH+6,9,0x55200035);
-        RenderUtils.panel(panelX,panelY,panelW,panelH);
+    @Override public void drawScreen(int mx,int my,float partial){
+        drawDefaultBackground();RenderUtils.roundedRect(panelX-3,panelY-3,panelW+6,panelH+6,9,0x55200035);RenderUtils.panel(panelX,panelY,panelW,panelH);
         drawString(fontRendererObj,"MONSTER CLIENT  /  CONFIGURACAO",panelX+14,panelY+13,0xFFB85CFF);
-        drawString(fontRendererObj,module,panelX+14,panelY+31,0xFFFFFFFF);
-        drawString(fontRendererObj,"Ajuste e salve suas preferencias",panelX+14,panelY+45,0xFF91899C);
-        for(int i=0;i<settings.size();i++) {
-            Setting s=settings.get(i);
-            if(s.slider) {
-                String valueText=s.name+": "+String.valueOf(value(s));
-                drawCenteredString(fontRendererObj,valueText,width/2,panelY+68+i*31,0xFFE6D8F2);
-            }
-        }
-        if(settings.isEmpty()) drawCenteredString(fontRendererObj,"Este modulo nao possui ajustes extras",width/2,panelY+78,0xFFB8A9C6);
+        drawString(fontRendererObj,module,panelX+14,panelY+31,0xFFFFFFFF);drawString(fontRendererObj,"Ajustes extras salvos automaticamente",panelX+14,panelY+45,0xFF91899C);
+        for(int i=0;i<settings.size();i++){Setting s=settings.get(i);if(s.slider)drawCenteredString(fontRendererObj,s.name+": "+value(s),width/2,panelY+68+i*31,0xFFE6D8F2);}
+        if(settings.isEmpty())drawCenteredString(fontRendererObj,"Este modulo nao possui ajustes extras",width/2,panelY+78,0xFFB8A9C6);
         super.drawScreen(mx,my,partial);
     }
-    @Override protected void keyTyped(char c,int key)throws IOException {
-        if(key==1) returnToParent(); else super.keyTyped(c,key);
-    }
+    @Override protected void keyTyped(char c,int key)throws IOException{if(key==1)returnToParent();else super.keyTyped(c,key);}
     @Override public boolean doesGuiPauseGame(){return false;}
 }
