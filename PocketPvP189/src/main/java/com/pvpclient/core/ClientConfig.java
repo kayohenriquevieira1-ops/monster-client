@@ -36,12 +36,16 @@ public final class ClientConfig {
                 System.err.println("[POCKETPVP] Falha ao carregar config: " + e.getMessage());
             }
         }
+        // Hide unfinished placeholders instead of advertising buttons that do nothing.
+        enabled.remove("RAM Cleaner");
+        enabled.remove("1.7 Animations");
+        enabled.remove("Hit Color");
+        enabled.remove("Clean Chat");
         String[] names = {"FPS", "Ping", "CPS", "Keys", "Coords", "Biome", "Direction",
                 "Armor", "Potions", "Scoreboard", "ToggleSprint", "ToggleSneak", "Fullbright",
-                "FPS Boost", "Entity Culling", "RAM Cleaner", "No Lag Particles",
-                "Reduzir Partículas", "Otimizar Nuvens", "Otimizar Sombras",
-                "1.7 Animations", "Custom Crosshair", "Combo Counter", "Reach Display",
-                "Hit Color", "Zoom", "Time Changer", "Clean Chat"};
+                "FPS Boost", "Entity Culling", "No Lag Particles", "Reduzir Partículas",
+                "Otimizar Nuvens", "Otimizar Sombras", "Custom Crosshair",
+                "Combo Counter", "Reach Display", "Zoom", "Time Changer"};
         int index = 0;
         for (String n : names) {
             if (!enabled.containsKey(n)) enabled.put(n, !isExperimentalModule(n));
@@ -54,8 +58,7 @@ public final class ClientConfig {
 
     private static boolean isExperimentalModule(String n) {
         return "1.7 Animations".equals(n) || "Custom Crosshair".equals(n) || "Combo Counter".equals(n)
-                || "Reach Display".equals(n) || "Hit Color".equals(n) || "Zoom".equals(n)
-                || "Time Changer".equals(n) || "Clean Chat".equals(n)
+                || "Reach Display".equals(n) || "Zoom".equals(n) || "Time Changer".equals(n)
                 || "Entity Culling".equals(n) || "RAM Cleaner".equals(n)
                 || "No Lag Particles".equals(n);
     }
