@@ -13,8 +13,8 @@ public final class MonsterVideoConfig {
     public static boolean fastMath = true;
     public static boolean smartAnimations = true;
     public static ParticleMode renderParticles = ParticleMode.DECREASED;
-    public static boolean weather = false;
-    public static boolean fog = false;
+    public static boolean weather = true;
+    public static boolean fog = true;
     public static boolean sky = true;
     public static boolean smoothFps = true;
     public static int chunkUpdates = 2;
