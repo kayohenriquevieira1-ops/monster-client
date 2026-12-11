@@ -53,6 +53,7 @@ public final class ClientConfig {
         }
         // Keep the scoreboard right-aligned until the user moves it in the HUD editor.
         if (hudX.get("Scoreboard") != null && hudX.get("Scoreboard") == 5) hudX.put("Scoreboard", -1);
+        if (hudY.get("Scoreboard") != null && hudY.get("Scoreboard") == 113) hudY.put("Scoreboard", 5);
         // Move the old default keystrokes position away from the vertical info HUD.
         if (hudX.get("Keys") != null && hudX.get("Keys") == 5
                 && hudY.get("Keys") != null && hudY.get("Keys") <= 53) {
