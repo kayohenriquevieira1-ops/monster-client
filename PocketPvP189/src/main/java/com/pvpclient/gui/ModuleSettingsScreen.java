@@ -24,7 +24,14 @@ public class ModuleSettingsScreen extends GuiScreen {
     }
 
     public ModuleSettingsScreen(String module) { this.module = module; buildSettings(); }
-    private int value(Setting s) { return ClientConfig.getSetting(module, s.name, 0); }
+    private int value(Setting s) {
+        int fallback = 0;
+        if ("Horário".equals(s.name)) fallback = 2;
+        else if ("Nível de Zoom".equals(s.name)) fallback = 1;
+        else if ("Tamanho".equals(s.name)) fallback = 8;
+        else if ("Espessura".equals(s.name)) fallback = 2;
+        return ClientConfig.getSetting(module, s.name, fallback);
+    }
     private void buildSettings() {
         settings.clear();
         if ("Time Changer".equals(module)) {
