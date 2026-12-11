@@ -3,15 +3,15 @@
 Projeto Forge 1.8.9 / Java 8 isolado do Monster Client.
 
 ## Build automático
-O workflow `.github/workflows/pocketpvp-build.yml` compila com ForgeGradle 2.1 e publica o JAR e um pacote de testes com o nome **PocketPvP189-0.2.8-BETA**. O pacote inclui o JAR, este README e o guia `TESTERS.md`.
+O workflow `.github/workflows/pocketpvp-build.yml` compila com ForgeGradle 2.1 e publica o JAR e um pacote de testes com o nome **PocketPvP189-0.2.9-BETA**. O pacote inclui o JAR, este README e o guia `TESTERS.md`.
 
 ## Controles
 - Right Shift: abrir ClickGUI
 - Right Control: abrir editor HUD
 - No editor, arraste os itens; ESC salva e fecha.
 
-## Módulos nesta primeira compilação
-FPS, Ping, CPS (cliques esquerdos), teclas WASD, coordenadas e editor HUD com posições salvas.
+## Módulos implementados na BETA 0.2.9
+HUD (FPS, Ping, CPS esquerdo/direito, teclas, coordenadas, bioma, direção, armadura, poções e scoreboard), ClickGUI, editor HUD, ToggleSprint, ToggleSneak, Fullbright, Zoom, Custom Crosshair, Time Changer, Combo Counter, Reach Display, Freelook, 1.7 block-hit swing, Hit Color, Clean Chat e opções gráficas conectadas a eventos de renderização.
 
 Esta base usa Mixin embarcado no JAR e configuração de refmap para os Mixins registrados.
 
@@ -29,5 +29,12 @@ Esta base usa Mixin embarcado no JAR e configuração de refmap para os Mixins r
 - Fast Math, Smart Animations, Smooth FPS and Chunk Updates are exposed and persisted; renderer-specific behavior still needs device/runtime validation before being described as fully optimized.
 
 
-## Teste BETA 0.2.8
+## Teste BETA 0.2.9
 Consulte [TESTERS.md](TESTERS.md) para requisitos, instalação no FCL/Pojav/Forge e checklist de testes. Esta versão é destinada a testes, não é uma versão estável final.
+
+
+## Novos módulos 0.2.9
+- **Freelook:** ativar no ClickGUI e pressionar `V`; a câmera orbita sem alterar a rotação de mira do jogador. Pressione `V` novamente para sair.
+- **1.7 Animations:** altera o arco de swing durante o bloqueio com espada.
+- **Hit Color:** aplica tonalidade vermelha às entidades durante a animação de dano.
+- **Clean Chat:** filtra mensagens idênticas repetidas em até 1,5 segundo; não remove mensagens normais nem action bar.
