@@ -28,7 +28,7 @@ public final class OptimizationManager {
             s.clouds=clamp(ClientConfig.getSetting("FPS Boost","Nuvens",0),0,2);
             s.ambientOcclusion=clamp(ClientConfig.getSetting("FPS Boost","Iluminação Suave",0),0,2);
             s.entityShadows=ClientConfig.getSetting("FPS Boost","Sombras de Entidades",1)==0;
-            s.useVbo=ClientConfig.getSetting("FPS Boost","VBO",1)==0;
+            s.useVbo=ClientConfig.getSetting("FPS Boost","VBO",0)==0;
             s.mipmapLevels=clamp(ClientConfig.getSetting("FPS Boost","Mipmaps",0),0,4);
         }else if(boostCaptured){
             s.particleSetting=oldParticles;s.clouds=oldClouds;s.renderDistanceChunks=oldRenderDistance;
