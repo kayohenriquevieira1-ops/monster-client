@@ -40,6 +40,7 @@ public class PocketPvP {
     private static float oldGamma = 1.0F;
     private static boolean gammaCaptured;
     private static boolean zoomWasDown;
+    private static final java.util.Set<String> moduleHotkeysDown = new java.util.HashSet<String>();
     private static boolean oldSmoothCamera;
     private static net.minecraft.world.World timeChangerWorld;
     private static long timeChangerApplied = Long.MIN_VALUE;
@@ -101,6 +102,7 @@ public class PocketPvP {
         if (event.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getMinecraft();
         if (mc == null || mc.gameSettings == null) return;
+        updateModuleHotkeys(mc);
 
         OptimizationManager.tick(mc);
         if (!ClientConfig.isEnabled("Freelook") || mc.thePlayer == null) FreeLookController.disable(mc);
@@ -152,6 +154,24 @@ public class PocketPvP {
         if (mc.thePlayer.hurtTime > 0) comboCount = 0;
     }
 
+    private void updateModuleHotkeys(Minecraft mc) {
+        if (mc.currentScreen != null) {
+            moduleHotkeysDown.clear();
+            return;
+        }
+        for (String module : ClientConfig.enabled.keySet()) {
+            int key = ClientConfig.getModuleKey(module);
+            if (key <= 0) continue;
+            boolean down = Keyboard.isKeyDown(key);
+            if (down && !moduleHotkeysDown.contains(module)) {
+                ClientConfig.toggle(module);
+                moduleHotkeysDown.add(module);
+            } else if (!down) {
+                moduleHotkeysDown.remove(module);
+            }
+        }
+    }
+
     /**
      * Lets vanilla handle sprint eligibility instead of forcing setSprinting every tick.
      * This avoids the sprint state fighting EntityPlayerSP's own movement checks.
@@ -184,7 +204,7 @@ public class PocketPvP {
     public void onFOV(FOVUpdateEvent event) {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == null || event.entity != mc.thePlayer) return;
-        boolean zoomDown = ClientConfig.isEnabled("Zoom") && Keyboard.isKeyDown(Keyboard.KEY_C);
+        boolean zoomDown = ClientConfig.isEnabled("Zoom");
         if (zoomDown) {
             if (!zoomWasDown) {
                 oldSmoothCamera = mc.gameSettings.smoothCamera;
