@@ -4,6 +4,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.ScaledResolution;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.BufferUtils;
+import java.nio.IntBuffer;
 
 /** Lightweight Christmas snowfall with optional GUI-area clipping for mobile renderers. */
 public final class ChristmasSnow {
@@ -47,7 +49,7 @@ public final class ChristmasSnow {
             initialize(areaWidth, areaHeight);
 
         boolean oldScissor = GL11.glIsEnabled(GL11.GL_SCISSOR_TEST);
-        int[] oldBox = new int[4];
+        IntBuffer oldBox = BufferUtils.createIntBuffer(4);
         if (clip) {
             GL11.glGetInteger(GL11.GL_SCISSOR_BOX, oldBox);
             ScaledResolution sr = new ScaledResolution(mc);
@@ -72,7 +74,7 @@ public final class ChristmasSnow {
         }
 
         if (clip) {
-            GL11.glScissor(oldBox[0], oldBox[1], oldBox[2], oldBox[3]);
+            GL11.glScissor(oldBox.get(0), oldBox.get(1), oldBox.get(2), oldBox.get(3));
             if (!oldScissor) GL11.glDisable(GL11.GL_SCISSOR_TEST);
         }
     }
