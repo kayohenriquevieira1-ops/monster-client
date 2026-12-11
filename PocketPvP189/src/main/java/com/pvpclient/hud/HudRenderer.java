@@ -86,7 +86,7 @@ public class HudRenderer {
                     Potion potion = Potion.potionTypes[effect.getPotionID()];
                     if (potion != null) {
                         String name = potion.getName().replace("potion.", "");
-                        drawModule(f, "Potions", name + " " + (effect.getAmplifier() + 1)
+                        drawModuleAt(f, "Potions", name + " " + (effect.getAmplifier() + 1)
                                 + " (" + (effect.getDuration() / 20) + "s)", y);
                         y += 12;
                     }
@@ -158,9 +158,13 @@ public class HudRenderer {
     }
 
     private void drawModule(FontRenderer f, String key, String value, int defaultY) {
+        int y = ClientConfig.hudY.containsKey(key) ? ClientConfig.hudY.get(key) : defaultY;
+        drawModuleAt(f, key, value, y);
+    }
+
+    private void drawModuleAt(FontRenderer f, String key, String value, int y) {
         if (!ClientConfig.isEnabled(key)) return;
         int x = ClientConfig.hudX.containsKey(key) ? ClientConfig.hudX.get(key) : 5;
-        int y = ClientConfig.hudY.containsKey(key) ? ClientConfig.hudY.get(key) : defaultY;
         if ("FPS".equals(key) || "Ping".equals(key) || "CPS".equals(key)) {
             RenderUtils.roundedRect(x - 3, y - 2, f.getStringWidth(value) + 7, 12, 2, 0x66000000);
         }
