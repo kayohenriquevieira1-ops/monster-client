@@ -35,6 +35,16 @@ public final class FreeLookController {
         if (cameraPitch < -90.0F) cameraPitch = -90.0F;
     }
 
+    public static float cameraYaw(net.minecraft.entity.Entity entity, float vanillaYaw) {
+        Minecraft mc = Minecraft.getMinecraft();
+        return active && mc != null && entity == mc.thePlayer ? cameraYaw : vanillaYaw;
+    }
+
+    public static float cameraPitch(net.minecraft.entity.Entity entity, float vanillaPitch) {
+        Minecraft mc = Minecraft.getMinecraft();
+        return active && mc != null && entity == mc.thePlayer ? cameraPitch : vanillaPitch;
+    }
+
     public static void applyCamera(EntityViewRenderEvent.CameraSetup event) {
         if (!active) return;
         event.yaw = cameraYaw;
