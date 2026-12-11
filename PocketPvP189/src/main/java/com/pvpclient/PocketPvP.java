@@ -32,7 +32,7 @@ import net.minecraft.client.settings.KeyBinding;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 
-@Mod(modid = PocketPvP.MODID, name = "PocketPvP 1.8.9", version = "0.3.0", acceptedMinecraftVersions = "[1.8.9]")
+@Mod(modid = PocketPvP.MODID, name = "PocketPvP 1.8.9", version = "0.3.1", acceptedMinecraftVersions = "[1.8.9]")
 public class PocketPvP {
     public static final String MODID = "pocketpvp";
     private static KeyBinding clickGuiKey, hudEditorKey, sneakToggleKey, freelookKey;
@@ -172,7 +172,7 @@ public class PocketPvP {
                     && mc.thePlayer.getFoodStats().getFoodLevel() > 6;
         }
         // Preserve a real sprint-key press while adding automatic forward sprint.
-        mc.gameSettings.keyBindSprint.pressed = physicalSprint || autoSprint;
+        KeyBinding.setKeyBindState(sprintKey, physicalSprint || autoSprint);
     }
 
     @SubscribeEvent
