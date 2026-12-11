@@ -11,13 +11,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MixinEntityRendererVideo {
     /** Prevents the rain/snow pass entirely when Weather is disabled. */
     @Inject(method = "renderRainSnow", at = @At("HEAD"), cancellable = true, require = 0)
-    private void monsterclient$disableWeather(float partialTicks, int pass, CallbackInfo ci) {
+    private void monsterclient$disableWeather(float partialTicks, CallbackInfo ci) {
         if (!MonsterVideoConfig.weather) ci.cancel();
-    }
-
-    @Inject(method = "renderSky", at = @At("HEAD"), cancellable = true, require = 0)
-    private void monsterclient$disableSky(float partialTicks, int pass, CallbackInfo ci) {
-        if (!MonsterVideoConfig.sky) ci.cancel();
     }
 
     /** Vanilla setupFog has the same descriptor in 1.8.9 MCP and SRG mappings. */
