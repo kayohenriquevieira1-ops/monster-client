@@ -18,11 +18,11 @@ public abstract class MixinItemRendererAnimations {
         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ItemRenderer;transformFirstPersonItem(FF)V"),
         require = 0
     )
-    private void pocketpvp$oldBlockSwing(ItemRenderer renderer, float equipProgress, float swingProgress) {
+    private void pocketpvp$oldBlockSwing(ItemRenderer renderer, float equipProgress, float swingProgress, float partialTicks) {
         Minecraft mc = Minecraft.getMinecraft();
         if (ClientConfig.isEnabled("1.7 Animations") && mc != null && mc.thePlayer != null
                 && mc.thePlayer.isBlocking()) {
-            transformFirstPersonItem(equipProgress, mc.thePlayer.getSwingProgress(mc.getRenderPartialTicks()));
+            transformFirstPersonItem(equipProgress, mc.thePlayer.getSwingProgress(partialTicks));
         } else {
             transformFirstPersonItem(equipProgress, swingProgress);
         }
