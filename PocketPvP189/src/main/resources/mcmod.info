@@ -2,8 +2,8 @@
   {
     "modid": "pocketpvp",
     "name": "PocketPvP 1.8.9",
-    "description": "PvP client with neon violet UI and Christmas visuals.",
-    "version": "0.2.7",
+    "description": "PvP client with neon violet UI, Christmas visuals and expanded video settings.",
+    "version": "0.2.8",
     "mcversion": "1.8.9",
     "authorList": ["PocketPvP"],
     "dependencies": []
