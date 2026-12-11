@@ -31,7 +31,8 @@ public class ModuleSettingsScreen extends GuiScreen {
         else if("Escala".equals(s.name))d=1;
         else if("Distância de Renderização".equals(s.name))d=8;
         else if("Partículas".equals(s.name))d=2;
-        else if("Sombras de Entidades".equals(s.name)||"VBO".equals(s.name))d=1;
+        else if("Sombras de Entidades".equals(s.name))d=1;
+        else if("VBO".equals(s.name))d=0;
         return ClientConfig.getSetting(module,s.name,d);
     }
     private void buildSettings(){
