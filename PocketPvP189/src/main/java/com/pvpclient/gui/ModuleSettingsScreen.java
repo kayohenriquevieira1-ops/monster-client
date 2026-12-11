@@ -1,6 +1,7 @@
 package com.pvpclient.gui;
 
 import com.monsterclient.ui.ClickGuiScreen;
+import com.pvpclient.core.ClientConfig;
 import com.monsterclient.ui.NeonButton;
 import com.monsterclient.ui.RenderUtils;
 import net.minecraft.client.gui.GuiButton;
@@ -9,7 +10,6 @@ import java.io.IOException;
 import java.util.*;
 
 public class ModuleSettingsScreen extends GuiScreen {
-    private static final Map<String, Map<String, Integer>> VALUES = new HashMap<String, Map<String, Integer>>();
     private final String module;
     private final List<Setting> settings = new ArrayList<Setting>();
     private int panelX, panelY, panelW = 250, panelH;
@@ -24,12 +24,7 @@ public class ModuleSettingsScreen extends GuiScreen {
     }
 
     public ModuleSettingsScreen(String module) { this.module = module; buildSettings(); }
-    private Map<String,Integer> values() {
-        Map<String,Integer> m=VALUES.get(module);
-        if(m==null){m=new HashMap<String,Integer>();VALUES.put(module,m);}
-        return m;
-    }
-    private int value(Setting s) { Integer v=values().get(s.name); return v==null?0:v; }
+    private int value(Setting s) { return ClientConfig.getSetting(module, s.name, 0); }
     private void buildSettings() {
         settings.clear();
         if (isHud(module)) {
@@ -90,11 +85,11 @@ public class ModuleSettingsScreen extends GuiScreen {
         for(int i=0;i<settings.size();i++) {
             Setting s=settings.get(i); int v=value(s);
             if(s.slider && (b.id==i*2+1||b.id==i*2+2)) {
-                values().put(s.name,Math.max(s.min,Math.min(s.max,v+(b.id==i*2+1?-1:1))));
+                ClientConfig.setSetting(module, s.name, Math.max(s.min, Math.min(s.max, v + (b.id == i*2+1 ? -1 : 1))));
                 initGui(); return;
             }
             if(!s.slider&&b.id==i+100) {
-                values().put(s.name,(v+1)%(s.choices==null?1:s.choices.length));
+                ClientConfig.setSetting(module, s.name, (v + 1) % (s.choices == null ? 1 : s.choices.length));
                 initGui(); return;
             }
         }
