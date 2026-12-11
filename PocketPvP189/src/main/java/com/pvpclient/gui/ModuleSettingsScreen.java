@@ -30,7 +30,8 @@ public class ModuleSettingsScreen extends GuiScreen {
         if("Horário".equals(s.name))d=2;
         else if("Nível de Zoom".equals(s.name))d=1;
         else if("Tamanho".equals(s.name))d=8;
-        else if("Espessura".equals(s.name))d=2;\n        else if("Forca".equals(s.name))d=8;
+        else if("Espessura".equals(s.name))d=2;
+        else if("Forca".equals(s.name))d=8;
         else if("Escala".equals(s.name))d=1;
         else if("Distância de Renderização".equals(s.name))d=8;
         else if("Partículas".equals(s.name))d=2;
@@ -43,7 +44,8 @@ public class ModuleSettingsScreen extends GuiScreen {
         if("Time Changer".equals(module))settings.add(new Setting("Horário","Dia (1000)","Pôr do Sol (12500)","Noite (18000)"));
         else if("Custom Crosshair".equals(module)){settings.add(new Setting("Estilo","Cruz","Ponto","Círculo"));settings.add(new Setting("Tamanho",2,20));settings.add(new Setting("Espessura",1,8));settings.add(new Setting("Cor","Roxo Neon","Branco","Vermelho","Ciano"));}
         else if("Zoom".equals(module)){settings.add(new Setting("Nível de Zoom","2x","4x","6x"));settings.add(new Setting("Câmera Suave","ON","OFF"));}
-        else if("Hit Color".equals(module)){settings.add(new Setting("Cor","Vermelho","Laranja","Roxo","Ciano","Verde","Branco"));}\n        else if("1.7 Animations".equals(module)){settings.add(new Setting("Estilo","1.7 Classico","1.7 Suave"));settings.add(new Setting("Forca",1,10));}
+        else if("Hit Color".equals(module)){settings.add(new Setting("Cor","Vermelho","Laranja","Roxo","Ciano","Verde","Branco"));}
+        else if("1.7 Animations".equals(module)){settings.add(new Setting("Estilo","1.7 Classico","1.7 Suave"));settings.add(new Setting("Forca",1,10));}
         else if("Keys".equals(module)){settings.add(new Setting("Mostrar Título","ON","OFF"));settings.add(new Setting("Mostrar SPACE","ON","OFF"));settings.add(new Setting("Estilo","Neon","Minimal","Clássico"));settings.add(new Setting("Escala","Pequena","Normal","Grande"));}
         else if("CPS".equals(module)){settings.add(new Setting("Exibir Esquerdo","ON","OFF"));settings.add(new Setting("Exibir Direito","ON","OFF"));settings.add(new Setting("Mostrar Fundo","ON","OFF"));settings.add(new Setting("Formato","Completo","Compacto"));settings.add(new Setting("Escala","Pequena","Normal","Grande"));}
         else if("FPS Boost".equals(module)){settings.add(new Setting("Distância de Renderização",2,16));settings.add(new Setting("Partículas","Todas","Reduzidas","Mínimas"));settings.add(new Setting("Nuvens","Desligadas","Rápidas","Detalhadas"));settings.add(new Setting("Iluminação Suave","Desligada","Mínima","Máxima"));settings.add(new Setting("Sombras de Entidades","ON","OFF"));settings.add(new Setting("VBO","ON","OFF"));settings.add(new Setting("Mipmaps",0,4));}
@@ -55,11 +57,14 @@ public class ModuleSettingsScreen extends GuiScreen {
         panelX=(width-panelW)/2;panelY=(height-panelH)/2;
         int maxScroll=Math.max(0,settings.size()*31-(panelH-112));scroll=Math.max(0,Math.min(scroll,maxScroll));
         for(int i=0;i<settings.size();i++){int y=panelY+63+i*31-scroll;if(y<panelY+54||y>panelY+panelH-57)continue;Setting s=settings.get(i);if(s.slider){buttonList.add(new NeonButton(i*2+1,panelX+14,y,34,22,"-"));buttonList.add(new NeonButton(i*2+2,panelX+panelW-48,y,34,22,"+"));}else buttonList.add(new NeonButton(i+100,panelX+14,y,panelW-28,22,label(s)));}
-        buttonList.add(new NeonButton(800,panelX+14,panelY+panelH-58,panelW-28,22,keyLabel()));\n        buttonList.add(new NeonButton(900,panelX+14,panelY+panelH-31,panelW-28,22,"VOLTAR PARA MODULOS"));
+        buttonList.add(new NeonButton(800,panelX+14,panelY+panelH-58,panelW-28,22,keyLabel()));
+        buttonList.add(new NeonButton(900,panelX+14,panelY+panelH-31,panelW-28,22,"VOLTAR PARA MODULOS"));
     }
-    private String keyLabel(){int key=ClientConfig.getModuleKey(module);return waitingForKey?"PRESSIONE UMA TECLA...":"ATALHO: "+(key==0?"NENHUM":Keyboard.getKeyName(key));}\n    private String label(Setting s){int v=value(s);return s.name+": "+(s.choices==null?String.valueOf(v):s.choices[Math.max(0,Math.min(v,s.choices.length-1))]);}
+    private String keyLabel(){int key=ClientConfig.getModuleKey(module);return waitingForKey?"PRESSIONE UMA TECLA...":"ATALHO: "+(key==0?"NENHUM":Keyboard.getKeyName(key));}
+    private String label(Setting s){int v=value(s);return s.name+": "+(s.choices==null?String.valueOf(v):s.choices[Math.max(0,Math.min(v,s.choices.length-1))]);}
     @Override protected void actionPerformed(GuiButton b){
-        if(b.id==900){returnToParent();return;}\n        if(b.id==800){waitingForKey=true;initGui();return;}
+        if(b.id==900){returnToParent();return;}
+        if(b.id==800){waitingForKey=true;initGui();return;}
         for(int i=0;i<settings.size();i++){Setting s=settings.get(i);int v=value(s);
             if(s.slider&&(b.id==i*2+1||b.id==i*2+2)){ClientConfig.setSetting(module,s.name,Math.max(s.min,Math.min(s.max,v+(b.id==i*2+1?-1:1))));initGui();return;}
             if(!s.slider&&b.id==i+100){ClientConfig.setSetting(module,s.name,(v+1)%s.choices.length);initGui();return;}
