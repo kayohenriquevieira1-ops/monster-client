@@ -9,6 +9,7 @@
     "MixinNetHandlerPlayClient",
     "MixinGuiVideoSettings",
     "MixinEntityRendererVideo",
+    "MixinRenderGlobalVideo",
     "MixinEffectRendererVideo"
   ],
   "injectors": {
