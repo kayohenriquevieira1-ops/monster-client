@@ -22,7 +22,7 @@ public abstract class MixinItemRendererAnimations {
         Minecraft mc = Minecraft.getMinecraft();
         if (ClientConfig.isEnabled("1.7 Animations") && mc != null && mc.thePlayer != null
                 && mc.thePlayer.isBlocking()) {
-            transformFirstPersonItem(equipProgress, mc.thePlayer.getSwingProgress(mc.timer.renderPartialTicks));
+            transformFirstPersonItem(equipProgress, mc.thePlayer.getSwingProgress(mc.getRenderPartialTicks()));
         } else {
             transformFirstPersonItem(equipProgress, swingProgress);
         }
