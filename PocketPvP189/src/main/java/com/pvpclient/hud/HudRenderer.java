@@ -103,20 +103,26 @@ public class HudRenderer {
     }
 
     private void drawKeyCluster(FontRenderer f, Minecraft mc, int x, int y) {
-        // Layout clássico em cruz:       W
-        //                              A S D
-        drawKey(f, "W", x + 15, y, mc.gameSettings.keyBindForward.isKeyDown());
-        drawKey(f, "A", x, y + 13, mc.gameSettings.keyBindLeft.isKeyDown());
-        drawKey(f, "S", x + 15, y + 13, mc.gameSettings.keyBindBack.isKeyDown());
-        drawKey(f, "D", x + 30, y + 13, mc.gameSettings.keyBindRight.isKeyDown());
+        // Compact premium keystrokes panel with consistent spacing and live key feedback.
+        RenderUtils.roundedRect(x - 4, y - 12, 66, 61, 5, 0xD9090B12);
+        RenderUtils.border(x - 4, y - 12, 66, 61, 1, 0xFF57336D);
+        f.drawStringWithShadow("MOVEMENT", x + 2, y - 9, 0xFFCF9BFF);
+
+        drawKey(f, "W", x + 23, y + 2, 19, 16, mc.gameSettings.keyBindForward.isKeyDown());
+        drawKey(f, "A", x + 2, y + 21, 19, 16, mc.gameSettings.keyBindLeft.isKeyDown());
+        drawKey(f, "S", x + 23, y + 21, 19, 16, mc.gameSettings.keyBindBack.isKeyDown());
+        drawKey(f, "D", x + 44, y + 21, 19, 16, mc.gameSettings.keyBindRight.isKeyDown());
+        drawKey(f, "SPACE", x + 2, y + 40, 61, 12, mc.gameSettings.keyBindJump.isKeyDown());
     }
 
-    private void drawKey(FontRenderer f, String key, int x, int y, boolean pressed) {
-        int fill = pressed ? 0xFF7020A0 : 0xCC15131B;
-        int border = pressed ? 0xFFCA72FF : 0xFF51465B;
-        RenderUtils.roundedRect(x, y, 14, 12, 2, fill);
-        RenderUtils.border(x, y, 14, 12, 1, border);
-        f.drawString(key, x + (14 - f.getStringWidth(key)) / 2, y + 2, 0xFFFFFFFF);
+    private void drawKey(FontRenderer f, String key, int x, int y, int width, int height, boolean pressed) {
+        int fill = pressed ? 0xFF8B35C7 : 0xFF17141F;
+        int edge = pressed ? 0xFFE2A5FF : 0xFF51445F;
+        int text = pressed ? 0xFFFFFFFF : 0xFFD7C9E2;
+        RenderUtils.roundedRect(x, y, width, height, 3, fill);
+        RenderUtils.border(x, y, width, height, 1, edge);
+        f.drawStringWithShadow(key, x + (width - f.getStringWidth(key)) / 2,
+                y + (height - 8) / 2, text);
     }
 
     private void drawModule(FontRenderer f, String key, String value, int defaultY) {
