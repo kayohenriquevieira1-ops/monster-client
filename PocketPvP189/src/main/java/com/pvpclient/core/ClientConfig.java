@@ -53,6 +53,12 @@ public final class ClientConfig {
             if (!hudY.containsKey(n)) hudY.put(n, 5 + index * 12);
             index++;
         }
+        // Move the old default keystrokes position away from the vertical info HUD.
+        if (hudX.get("Keys") != null && hudX.get("Keys") == 5
+                && hudY.get("Keys") != null && hudY.get("Keys") <= 53) {
+            hudX.put("Keys", 100);
+            hudY.put("Keys", 53);
+        }
         save();
     }
 
