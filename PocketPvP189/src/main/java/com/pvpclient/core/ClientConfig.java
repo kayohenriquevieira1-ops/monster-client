@@ -13,6 +13,7 @@ public final class ClientConfig {
     public static final Map<String, Boolean> enabled = new LinkedHashMap<String, Boolean>();
     public static final Map<String, Integer> hudX = new LinkedHashMap<String, Integer>();
     public static final Map<String, Integer> hudY = new LinkedHashMap<String, Integer>();
+    public static final Map<String, Map<String, Integer>> moduleSettings = new LinkedHashMap<String, Map<String, Integer>>();
     private static File file;
 
     private ClientConfig() {}
@@ -29,6 +30,7 @@ public final class ClientConfig {
                     if (d.enabled != null) enabled.putAll(d.enabled);
                     if (d.hudX != null) hudX.putAll(d.hudX);
                     if (d.hudY != null) hudY.putAll(d.hudY);
+                    if (d.moduleSettings != null) moduleSettings.putAll(d.moduleSettings);
                 }
             } catch (Exception e) {
                 System.err.println("[POCKETPVP] Falha ao carregar config: " + e.getMessage());
@@ -77,6 +79,22 @@ public final class ClientConfig {
         if (changed) System.out.println("[POCKETPVP] Modulo " + (value ? "ativado: " : "desativado: ") + n);
     }
 
+    public static int getSetting(String module, String setting, int defaultValue) {
+        Map<String, Integer> values = moduleSettings.get(module);
+        if (values == null || !values.containsKey(setting)) return defaultValue;
+        return values.get(setting);
+    }
+
+    public static void setSetting(String module, String setting, int value) {
+        Map<String, Integer> values = moduleSettings.get(module);
+        if (values == null) {
+            values = new LinkedHashMap<String, Integer>();
+            moduleSettings.put(module, values);
+        }
+        values.put(setting, value);
+        save();
+    }
+
     public static void save() {
         if (file == null) return;
         try {
@@ -85,6 +103,7 @@ public final class ClientConfig {
             d.enabled = enabled;
             d.hudX = hudX;
             d.hudY = hudY;
+            d.moduleSettings = moduleSettings;
             GSON.toJson(d, w);
             w.close();
         } catch (Exception e) {
@@ -95,5 +114,6 @@ public final class ClientConfig {
     private static class Data {
         Map<String, Boolean> enabled;
         Map<String, Integer> hudX, hudY;
+        Map<String, Map<String, Integer>> moduleSettings;
     }
 }
