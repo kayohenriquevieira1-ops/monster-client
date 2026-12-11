@@ -22,7 +22,7 @@ public class ClickGuiScreen extends GuiScreen {
     private int sideW, contentX, contentW, contentTop, contentBottom, cardWidth;
     private final int cardHeight = 38;
     private boolean draggingScroll;
-    private int dragStartY, dragStartScroll;
+    private int dragStartY, dragStartScroll, snowTicks;
 
     @Override public void initGui() {
         modules.clear();
@@ -103,7 +103,9 @@ public class ClickGuiScreen extends GuiScreen {
     }
 
     @Override public void drawScreen(int mx, int my, float pt) {
-        drawDefaultBackground();
+        RenderUtils.rect(0, 0, width, height, 0xFF07050D);
+        RenderUtils.rect(0, 0, width, height * 0.55F, 0xFF10091B);
+        RenderUtils.roundedRect(width * 0.12F, height * 0.08F, width * 0.76F, height * 0.84F, 18, 0x171D0730);
         RenderUtils.roundedRect(px - 4, py - 3, pw + 8, ph + 8, 10, 0x55200035);
         RenderUtils.panel(px, py, pw, ph);
         RenderUtils.rect(px + 1, py + 1, sideW - 1, ph - 2, 0xAA0A0910);
@@ -143,6 +145,7 @@ public class ClickGuiScreen extends GuiScreen {
             if (y + cardHeight >= contentTop && y <= contentBottom) drawCard(shown.get(i), x, y, mx, my);
         }
         super.drawScreen(mx, my, pt);
+        ChristmasSnow.draw(this, ++snowTicks);
     }
 
     @Override protected void actionPerformed(GuiButton b) {
