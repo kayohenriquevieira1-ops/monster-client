@@ -37,6 +37,13 @@ public class MonsterMainMenu extends GuiScreen {
         // Soft violet horizon glow, built from low-cost translucent rectangles.
         RenderUtils.rect(width / 2, height - 5, width / 2, 2, 0x669D00FF);
         RenderUtils.rect(0, height - 2, width, 2, 0xFF9D00FF);
+        // Restrained Christmas garland: tiny warm lights along the top edge.
+        RenderUtils.rect(18, 9, Math.max(0, width - 36), 1, 0x667A5A32);
+        for (int i = 0; i < 7; i++) {
+            float lx = 24 + i * Math.max(1, (width - 48) / 6.0F);
+            RenderUtils.roundedRect(lx, 10 + (i % 2), 3, 3, 1.5F,
+                    i % 3 == 0 ? 0xFFFFD98A : (i % 3 == 1 ? 0xFFB84B55 : 0xFF5DAB78));
+        }
     }
 
     private void drawMonsterMark(int centerX, int centerY) {
@@ -91,7 +98,9 @@ public class MonsterMainMenu extends GuiScreen {
         fontRendererObj.drawString(footer, centerX - fontRendererObj.getStringWidth(footer) / 2,
                 centerY + 55, 0xFF766783);
 
-        fontRendererObj.drawString("MONSTER CLIENT  |  CHRISTMAS EDITION", 18, height - 18, 0xFFB98BE0);
+        RenderUtils.roundedRect(width / 2 - 74, height - 29, 148, 16, 7, 0xAA17111B);
+        RenderUtils.border(width / 2 - 74, height - 29, 148, 16, 1, 0x668E6B48);
+        fontRendererObj.drawString("✦  CHRISTMAS EDITION  ✦", width / 2 - 63, height - 24, 0xFFE6C99A);
         super.drawScreen(mouseX, mouseY, partialTicks);
         ChristmasSnow.draw(this, ticks);
     }
