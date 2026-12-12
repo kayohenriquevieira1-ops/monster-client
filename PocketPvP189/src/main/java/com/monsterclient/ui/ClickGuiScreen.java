@@ -44,7 +44,8 @@ public class ClickGuiScreen extends GuiScreen {
         search.setEnableBackgroundDrawing(true);
         search.setFocused(false);
         buttonList.clear();
-        buttonList.add(new NeonButton(900, contentX, py + ph - 31, 112, 21, "Editar HUD"));
+        buttonList.add(new NeonButton(900, contentX, py + ph - 31, 96, 21, "Editar HUD"));
+        buttonList.add(new NeonButton(902, contentX + 102, py + ph - 31, 100, 21, "Cosmeticos"));
         buttonList.add(new NeonButton(901, px + pw - 92, py + ph - 31, 80, 21, "Fechar"));
         clampScroll();
     }
@@ -171,6 +172,7 @@ public class ClickGuiScreen extends GuiScreen {
 
     @Override protected void actionPerformed(GuiButton b) {
         if (b.id == 900) mc.displayGuiScreen(new HudEditor());
+        else if (b.id == 902) mc.displayGuiScreen(new CosmeticsScreen());
         else if (b.id == 901) mc.displayGuiScreen(null);
     }
 

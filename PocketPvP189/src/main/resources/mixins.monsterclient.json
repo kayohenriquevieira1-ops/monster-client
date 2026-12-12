@@ -19,7 +19,8 @@
     "MixinLayerHeldItemAnimations",
     "MixinLayerArmorBaseRed",
     "MixinEntityPlayerSmoothSneak",
-    "MixinRendererLivingEntityHitColor"
+    "MixinRendererLivingEntityHitColor",
+    "MixinRenderPlayer"
   ],
   "injectors": {
     "defaultRequire": 1
