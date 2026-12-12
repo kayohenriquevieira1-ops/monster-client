@@ -7,6 +7,7 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import net.minecraft.client.Minecraft;
 
 public final class ClientConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -36,6 +37,8 @@ public final class ClientConfig {
             }
         }
         enabled.remove("RAM Cleaner");
+        // ToggleSneak is disabled globally: it is not confirmed for Mush and is prohibited on Kaizen.
+        enabled.put("ToggleSneak", false);
         String[] names = {"FPS", "Ping", "CPS", "Keys", "Coords", "Biome", "Direction",
                 "Armor", "Potions", "Scoreboard", "ToggleSprint", "ToggleSneak", "Fullbright",
                 "FPS Boost", "Entity Culling", "No Lag Particles", "Reduzir Partículas",
@@ -83,15 +86,20 @@ public final class ClientConfig {
                 || "Reach Display".equals(n) || "Zoom".equals(n) || "Time Changer".equals(n)
                 || "Entity Culling".equals(n) || "RAM Cleaner".equals(n)
                 || "No Lag Particles".equals(n) || "Freelook".equals(n)
-                || "Hit Color".equals(n) || "Clean Chat".equals(n) || "No Camera Shake".equals(n);
+                || "Hit Color".equals(n) || "Clean Chat".equals(n) || "No Camera Shake".equals(n)
+                || "ToggleSneak".equals(n);
     }
-    public static boolean isEnabled(String n) { return Boolean.TRUE.equals(enabled.get(n)); }
+    public static boolean isEnabled(String n) {
+        return Boolean.TRUE.equals(enabled.get(n)) && ServerProfileManager.isModuleAllowed(Minecraft.getMinecraft(), n);
+    }
     public static void toggle(String n) {
-        boolean value = !isEnabled(n); enabled.put(n, value); save();
+        if (!ServerProfileManager.isModuleAllowed(Minecraft.getMinecraft(), n)) return;
+        boolean value = !Boolean.TRUE.equals(enabled.get(n)); enabled.put(n, value); save();
         System.out.println("[POCKETPVP] Modulo " + (value ? "ativado: " : "desativado: ") + n);
     }
     public static void setEnabled(String n, boolean value) {
-        boolean changed = isEnabled(n) != value; enabled.put(n, value); save();
+        if ("ToggleSneak".equals(n) || !ServerProfileManager.isModuleAllowed(Minecraft.getMinecraft(), n)) value = false;
+        boolean changed = Boolean.TRUE.equals(enabled.get(n)) != value; enabled.put(n, value); save();
         if (changed) System.out.println("[POCKETPVP] Modulo " + (value ? "ativado: " : "desativado: ") + n);
     }
     public static int getSetting(String module, String setting, int defaultValue) {
