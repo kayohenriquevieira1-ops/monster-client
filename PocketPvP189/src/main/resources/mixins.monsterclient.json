@@ -15,6 +15,10 @@
     "MixinEntityFreelook",
     "MixinEntityRendererFreelook",
     "MixinItemRendererAnimations",
+    "MixinModelBipedAnimations",
+    "MixinLayerHeldItemAnimations",
+    "MixinLayerArmorBaseRed",
+    "MixinEntityPlayerSmoothSneak",
     "MixinRendererLivingEntityHitColor"
   ],
   "injectors": {
