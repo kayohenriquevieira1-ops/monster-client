@@ -89,7 +89,7 @@ public class PocketPvP {
         Minecraft mc = Minecraft.getMinecraft();
         if (clickGuiKey.isPressed()) mc.displayGuiScreen(new ClickGuiScreen());
         if (hudEditorKey.isPressed()) mc.displayGuiScreen(new HudEditor());
-        if (sneakToggleKey.isPressed()) sneakToggled = !sneakToggled;
+        if (sneakToggleKey.isPressed() && ClientConfig.isEnabled("ToggleSneak") && mc.currentScreen == null && mc.thePlayer != null) sneakToggled = !sneakToggled;
         // Freelook is hold-to-use; key state is sampled every client tick.
     }
 
@@ -109,6 +109,8 @@ public class PocketPvP {
                 && mc.currentScreen == null && freelookKey.isKeyDown());
 
         if (mc.thePlayer == null) {
+            sneakToggled = false;
+            setPhysicalSneakKey(mc);
             if (gammaCaptured) {
                 mc.gameSettings.gammaSetting = oldGamma;
                 gammaCaptured = false;
@@ -131,12 +133,7 @@ public class PocketPvP {
             gammaCaptured = false;
         }
 
-        if (ClientConfig.isEnabled("ToggleSneak")) {
-            mc.thePlayer.setSneaking(sneakToggled || mc.gameSettings.keyBindSneak.isKeyDown());
-        } else if (sneakToggled) {
-            sneakToggled = false;
-            mc.thePlayer.setSneaking(mc.gameSettings.keyBindSneak.isKeyDown());
-        }
+        updateToggleSneak(mc);
 
         if (ClientConfig.isEnabled("Time Changer") && mc.theWorld != null) {
             // A changed setting is applied immediately on the next client tick.
@@ -153,6 +150,34 @@ public class PocketPvP {
         }
 
         if (mc.thePlayer.hurtTime > 0) comboCount = 0;
+    }
+
+
+    private void updateToggleSneak(Minecraft mc) {
+        int sneakKey = mc.gameSettings.keyBindSneak.getKeyCode();
+        boolean physicalSneak = isPhysicalKeyDown(sneakKey);
+        if (!ClientConfig.isEnabled("ToggleSneak")) {
+            sneakToggled = false;
+            KeyBinding.setKeyBindState(sneakKey, physicalSneak);
+            return;
+        }
+        if (mc.currentScreen != null || mc.thePlayer.isSprinting()) {
+            sneakToggled = false;
+            KeyBinding.setKeyBindState(sneakKey, physicalSneak);
+            return;
+        }
+        KeyBinding.setKeyBindState(sneakKey, sneakToggled || physicalSneak);
+    }
+
+    private void setPhysicalSneakKey(Minecraft mc) {
+        if (mc == null || mc.gameSettings == null) return;
+        int key = mc.gameSettings.keyBindSneak.getKeyCode();
+        KeyBinding.setKeyBindState(key, isPhysicalKeyDown(key));
+    }
+
+    private boolean isPhysicalKeyDown(int keyCode) {
+        if (keyCode == 0) return false;
+        return keyCode < 0 ? Mouse.isButtonDown(keyCode + 100) : Keyboard.isKeyDown(keyCode);
     }
 
     private void updateModuleHotkeys(Minecraft mc) {
