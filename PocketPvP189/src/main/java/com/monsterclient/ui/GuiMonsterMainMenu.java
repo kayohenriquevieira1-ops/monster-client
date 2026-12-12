@@ -43,7 +43,8 @@ public class GuiMonsterMainMenu extends GuiScreen {
   String name=mc.getSession()==null?"Player":mc.getSession().getUsername();fontRendererObj.drawString(name,cx+9,15,0xFFF0E5FA);fontRendererObj.drawString("\u25CF Online",cx+9,26,0xFF71D99A);
   fontRendererObj.drawString("Client Status: Stable v1.0.0 | Monster Network",12,height-14,0xFF95869F);
   super.drawScreen(mx,my,pt);
-  try{mc.getResourceManager().getResource(DISCORD_ICON);mc.getTextureManager().bindTexture(DISCORD_ICON);drawModalRectWithCustomSizedTexture(width-51,42,0,0,30,22,30,22);}catch(IOException ignored){}\n }
+  try{mc.getResourceManager().getResource(DISCORD_ICON);mc.getTextureManager().bindTexture(DISCORD_ICON);drawModalRectWithCustomSizedTexture(width-51,42,0,0,30,22,30,22);}catch(IOException ignored){}
+ }
  @Override protected void actionPerformed(GuiButton b)throws IOException{
   switch(b.id){case 0:mc.displayGuiScreen(new GuiSelectWorld(this));break;case 1:mc.displayGuiScreen(new GuiMultiplayer(this));break;
    case 2:mc.displayGuiScreen(new ClickGuiScreen());break;case 3:mc.displayGuiScreen(new GuiOptions(this,mc.gameSettings));break;
