@@ -27,8 +27,8 @@ public class ClickGuiScreen extends GuiScreen {
     @Override public void initGui() {
         modules.clear();
         modules.addAll(ClientConfig.enabled.keySet());
-        pw = Math.min(540, Math.max(290, width - 16));
-        ph = Math.min(370, Math.max(230, height - 16));
+        pw = Math.min(600, Math.max(290, width - 24));
+        ph = Math.min(410, Math.max(230, height - 24));
         px = (width - pw) / 2;
         py = (height - ph) / 2;
         sideW = Math.max(82, Math.min(104, pw / 5));
@@ -93,14 +93,22 @@ public class ClickGuiScreen extends GuiScreen {
         return "Ative ou configure este recurso";
     }
 
+    private void drawTrimmed(String text, int x, int y, int maxWidth, int color) {
+        if (text == null) return;
+        String shown = text;
+        while (shown.length() > 3 && fontRendererObj.getStringWidth(shown) > maxWidth)
+            shown = shown.substring(0, shown.length() - 4) + "...";
+        fontRendererObj.drawString(shown, x, y, color);
+    }
+
     private void drawCard(String n, int x, int y, int mx, int my) {
         boolean active = ClientConfig.isEnabled(n);
         boolean hover = mx >= x && mx <= x + cardWidth && my >= y && my <= y + cardHeight;
         RenderUtils.roundedRect(x, y + 2, cardWidth, cardHeight, 6, active ? 0xE51D1427 : 0xE5101018);
         RenderUtils.roundedRect(x, y + 2, 3, cardHeight, 2, active ? 0xFFB54CFF : 0xFF35313E);
         if (active || hover) RenderUtils.border(x, y + 2, cardWidth, cardHeight, 1, active ? 0xFFB54CFF : 0xFF655078);
-        fontRendererObj.drawString(n, x + 11, y + 9, active ? 0xFFF4DFFF : 0xFFE0DCE8);
-        fontRendererObj.drawString(description(n), x + 11, y + 23, 0xFF898394);
+        drawTrimmed(n, x + 11, y + 9, cardWidth - 66, active ? 0xFFF4DFFF : 0xFFE0DCE8);
+        drawTrimmed(description(n), x + 11, y + 23, cardWidth - 66, 0xFF9891A4);
         int bx = x + cardWidth - 43;
         RenderUtils.roundedRect(bx, y + 10, 34, 20, 5, active ? 0xFF542079 : 0xFF292631);
         RenderUtils.border(bx, y + 10, 34, 20, 1, active ? 0xFFBD61FF : 0xFF514B5C);
@@ -108,12 +116,10 @@ public class ClickGuiScreen extends GuiScreen {
     }
 
     @Override public void drawScreen(int mx, int my, float pt) {
-        RenderUtils.rect(0, 0, width, height, 0xFF07050D);
-        RenderUtils.rect(0, 0, width, height * 0.55F, 0xFF10091B);
-        RenderUtils.roundedRect(width * 0.12F, height * 0.08F, width * 0.76F, height * 0.84F, 18, 0x171D0730);
         RenderUtils.roundedRect(px - 4, py - 3, pw + 8, ph + 8, 10, 0x55200035);
         RenderUtils.panel(px, py, pw, ph);
-        RenderUtils.rect(px + 1, py + 1, sideW - 1, ph - 2, 0xAA0A0910);
+        RenderUtils.roundedRect(px + 1, py + 1, sideW - 1, ph - 2, 5, 0xB20A0912);
+        RenderUtils.rect(px + sideW, py + 12, 1, ph - 24, 0x553F2852);
         drawString(fontRendererObj, "MONSTER", px + 12, py + 14, 0xFFCE72FF);
         drawString(fontRendererObj, "CLIENT", px + 12, py + 27, 0xFF8F4BC2);
         drawString(fontRendererObj, "POCKET PvP  /  1.8.9", px + 12, py + 48, 0xFF777181);
@@ -130,8 +136,9 @@ public class ClickGuiScreen extends GuiScreen {
             drawString(fontRendererObj, TAB_HINTS[i], tx + 9, ty + 19, 0xFF777180);
         }
 
-        drawString(fontRendererObj, "CENTRAL DE MODULOS", contentX, py + 15, 0xFFF2E9FA);
-        drawString(fontRendererObj, "Ative recursos ou abra CFG para personalizar", contentX, py + 31, 0xFF91899C);
+        drawString(fontRendererObj, "CENTRAL DE MODULOS", contentX, py + 14, 0xFFF2E9FA);
+        drawString(fontRendererObj, "Gerencie seus recursos e personalize seu PvP", contentX, py + 30, 0xFF9B93A8);
+        RenderUtils.rect(contentX, py + 51, contentW, 1, 0x553F2852);
         search.drawTextBox();
         if (search.getText().isEmpty() && !search.isFocused())
             fontRendererObj.drawString("Buscar modulo...", px + pw - 139, py + 23, 0xFF777181);
