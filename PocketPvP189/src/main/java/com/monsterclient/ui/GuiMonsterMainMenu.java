@@ -2,12 +2,14 @@ package com.monsterclient.ui;
 import net.minecraft.client.gui.*;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.ResourceLocation;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.Sys;
 import java.io.IOException;
 /** Fully clickable dark/purple neon PocketPvP title screen. */
 public class GuiMonsterMainMenu extends GuiScreen {
  private static final ResourceLocation BG=new ResourceLocation("monsterclient","textures/bg.png");
+ private static final ResourceLocation DISCORD_ICON=new ResourceLocation("monsterclient","textures/icons/discord.png");
  private static final String DISCORD="https://discord.gg/SEU_CONVITE";
  private float yaw=-18F; private boolean dragging; private int lastX;
  @Override public void initGui(){
@@ -36,13 +38,13 @@ public class GuiMonsterMainMenu extends GuiScreen {
   RenderUtils.roundedRect(px-67,py+100,134,15,6,0xCC21132D);RenderUtils.border(px-67,py+100,134,15,1,0xFF9D35E8);
   GL11.glPushAttrib(GL11.GL_ENABLE_BIT|GL11.GL_COLOR_BUFFER_BIT|GL11.GL_DEPTH_BUFFER_BIT|GL11.GL_CURRENT_BIT);
   GL11.glEnable(GL11.GL_DEPTH_TEST);GL11.glDisable(GL11.GL_TEXTURE_2D);GL11.glEnable(GL11.GL_CULL_FACE);
-  GL11.glPushMatrix();GL11.glTranslatef(px,py+84,0);GL11.glScalef(57,57,57);DummyPlayer.render(yaw,true,false,true);GL11.glPopMatrix();
+  GL11.glPushMatrix();GL11.glTranslatef(px,py+84,0);GL11.glScalef(57,57,57);DummyPlayer.render(yaw,true,true,true);GL11.glPopMatrix();
   GL11.glEnable(GL11.GL_TEXTURE_2D);GL11.glDisable(GL11.GL_DEPTH_TEST);GL11.glPopAttrib();
   int cx=width-188;RenderUtils.roundedRect(cx,10,176,27,6,0xCC0D0A15);RenderUtils.border(cx,10,176,27,1,0x887D43A0);
   String name=mc.getSession()==null?"Player":mc.getSession().getUsername();fontRendererObj.drawString(name,cx+9,15,0xFFF0E5FA);fontRendererObj.drawString("\u25CF Online",cx+9,26,0xFF71D99A);
   fontRendererObj.drawString("Client Status: Stable v1.0.0 | Monster Network",12,height-14,0xFF95869F);
   super.drawScreen(mx,my,pt);
- }
+  try{mc.getResourceManager().getResource(DISCORD_ICON);mc.getTextureManager().bindTexture(DISCORD_ICON);drawModalRectWithCustomSizedTexture(width-51,42,0,0,30,22,30,22);}catch(IOException ignored){}\n }
  @Override protected void actionPerformed(GuiButton b)throws IOException{
   switch(b.id){case 0:mc.displayGuiScreen(new GuiSelectWorld(this));break;case 1:mc.displayGuiScreen(new GuiMultiplayer(this));break;
    case 2:mc.displayGuiScreen(new ClickGuiScreen());break;case 3:mc.displayGuiScreen(new GuiOptions(this,mc.gameSettings));break;
