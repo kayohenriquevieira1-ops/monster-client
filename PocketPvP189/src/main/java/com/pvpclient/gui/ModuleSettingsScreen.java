@@ -60,7 +60,7 @@ public class ModuleSettingsScreen extends GuiScreen {
         buttonList.add(new NeonButton(800,panelX+14,panelY+panelH-58,panelW-28,22,keyLabel()));
         buttonList.add(new NeonButton(900,panelX+14,panelY+panelH-31,panelW-28,22,"VOLTAR PARA MODULOS"));
     }
-    private String keyLabel(){int key=ClientConfig.getModuleKey(module);return waitingForKey?"PRESSIONE UMA TECLA...":"ATALHO: "+(key==0?"NENHUM":Keyboard.getKeyName(key));}
+    private String keyLabel(){int key=ClientConfig.getModuleKey(module);return waitingForKey?"PRESSIONE UMA TECLA...":("Freelook".equals(module)?"TECLA (SEGURAR): ":"ATALHO: ")+(key==0?"NENHUM":Keyboard.getKeyName(key));}
     private String label(Setting s){int v=value(s);String name=s.name; if("blockHit".equals(name))name="Bater defendendo";else if("eatAndDrink".equals(name))name="Swing ao comer/beber";else if("bow".equals(name))name="Swing ao puxar arco";else if("redArmor".equals(name))name="Armadura vermelha";else if("thirdPersonBlock".equals(name))name="Bloqueio em 3ª pessoa";else if("smoothSneak".equals(name))name="Agachar suave";return name+": "+(s.choices==null?String.valueOf(v):s.choices[Math.max(0,Math.min(v,s.choices.length-1))]);}
     @Override protected void actionPerformed(GuiButton b){
         if(b.id==900){returnToParent();return;}
@@ -75,7 +75,11 @@ public class ModuleSettingsScreen extends GuiScreen {
         drawString(fontRendererObj,"MONSTER CLIENT  /  CONFIGURACAO",panelX+14,panelY+13,0xFFB85CFF);
         drawString(fontRendererObj,module,panelX+14,panelY+31,0xFFFFFFFF);drawString(fontRendererObj,waitingForKey?"Pressione a tecla desejada":"As alteracoes sao salvas automaticamente",panelX+14,panelY+45,0xFF91899C);
         for(int i=0;i<settings.size();i++){Setting s=settings.get(i);if(s.slider)drawCenteredString(fontRendererObj,s.name+": "+value(s),width/2,panelY+68+i*31-scroll,0xFFE6D8F2);}
-        if(settings.isEmpty())drawCenteredString(fontRendererObj,"Este modulo nao possui ajustes extras",width/2,panelY+78,0xFFB8A9C6);
+        if(settings.isEmpty()) {
+            drawCenteredString(fontRendererObj,"Este modulo nao possui ajustes extras",width/2,panelY+78,0xFFB8A9C6);
+            drawCenteredString(fontRendererObj,"Voce ainda pode definir um atalho abaixo.",width/2,panelY+92,0xFF91899C);
+        }
+        if ("Freelook".equals(module)) drawCenteredString(fontRendererObj,"Segure a tecla escolhida para mover somente a camera.",width/2,panelY+106,0xFFB96CFF);
         super.drawScreen(mx,my,partial);
     }
     @Override public void handleMouseInput() throws IOException {
