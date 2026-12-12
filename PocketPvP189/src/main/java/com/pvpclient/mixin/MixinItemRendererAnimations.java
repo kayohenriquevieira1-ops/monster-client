@@ -2,17 +2,15 @@ package com.pvpclient.mixin;
 
 import com.pvpclient.core.ClientConfig;
 import net.minecraft.client.Minecraft;
+import net.minecraft.item.EnumAction;
+import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.ItemRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
-/**
- * Applies a configurable legacy first-person item transform while the player
- * is actively blocking with a sword. The normal 1.8 transform is preserved
- * whenever the module is disabled or the player is not blocking.
- */
+/** Legacy first-person animation transforms with independent user switches. */
 @Mixin(ItemRenderer.class)
 public abstract class MixinItemRendererAnimations {
     @Shadow private void transformFirstPersonItem(float equipProgress, float swingProgress) {}
@@ -20,23 +18,38 @@ public abstract class MixinItemRendererAnimations {
     @Redirect(
         method = "renderItemInFirstPerson(F)V",
         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ItemRenderer;transformFirstPersonItem(FF)V"),
-        require = 1
+        require = 0
     )
-    private void pocketpvp$legacyBlockSwing(ItemRenderer renderer, float equipProgress, float swingProgress, float partialTicks) {
+    private void pocketpvp$legacyItemTransform(ItemRenderer renderer, float equipProgress,
+                                                float swingProgress, float partialTicks) {
         Minecraft mc = Minecraft.getMinecraft();
-        if (!ClientConfig.isEnabled("1.7 Animations") || mc == null || mc.thePlayer == null
-                || !mc.thePlayer.isBlocking()) {
+        if (!ClientConfig.isEnabled("1.7 Animations") || mc == null || mc.thePlayer == null) {
             transformFirstPersonItem(equipProgress, swingProgress);
             return;
         }
 
-        int style = ClientConfig.getSetting("1.7 Animations", "Estilo", 0);
-        int strength = Math.max(1, Math.min(10,
-                ClientConfig.getSetting("1.7 Animations", "Forca", 8)));
-        float legacyEquip = style == 0 ? 0.0F : 1.0F - (strength / 10.0F);
-        float legacySwing = style == 0
-                ? mc.thePlayer.getSwingProgress(partialTicks)
-                : mc.thePlayer.getSwingProgress(partialTicks) * (strength / 10.0F);
-        transformFirstPersonItem(legacyEquip, legacySwing);
+        EnumAction action = mc.thePlayer.getItemInUseAction();
+        boolean blocking = mc.thePlayer.isBlocking() && action == EnumAction.BLOCK
+                && ClientConfig.isAnimationEnabled("Bater defendendo");
+        boolean eating = (action == EnumAction.EAT || action == EnumAction.DRINK)
+                && ClientConfig.isAnimationEnabled("Swing ao comer/beber");
+        boolean bow = action == EnumAction.BOW && ClientConfig.isAnimationEnabled("Swing com arco");
+
+        if (blocking) {
+            // Classic 1.7 sword-in-front offset, applied only to the blocking pose.
+            GlStateManager.translate(-0.045F, 0.075F, 0.0F);
+        }
+
+        if (blocking || eating || bow) {
+            int style = ClientConfig.getSetting("1.7 Animations", "Estilo", 0);
+            int strength = Math.max(1, Math.min(10,
+                    ClientConfig.getSetting("1.7 Animations", "Forca", 8)));
+            float swing = mc.thePlayer.getSwingProgress(partialTicks);
+            float legacyEquip = style == 0 ? 0.0F : 1.0F - (strength / 10.0F);
+            float legacySwing = style == 0 ? swing : swing * (strength / 10.0F);
+            transformFirstPersonItem(legacyEquip, legacySwing);
+        } else {
+            transformFirstPersonItem(equipProgress, swingProgress);
+        }
     }
 }
