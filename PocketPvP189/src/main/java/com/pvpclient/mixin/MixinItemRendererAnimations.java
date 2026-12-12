@@ -30,10 +30,10 @@ public abstract class MixinItemRendererAnimations {
 
         EnumAction action = mc.thePlayer.getItemInUseAction();
         boolean blocking = mc.thePlayer.isBlocking() && action == EnumAction.BLOCK
-                && ClientConfig.isAnimationEnabled("Bater defendendo");
+                && ClientConfig.isAnimationEnabled("blockHit");
         boolean eating = (action == EnumAction.EAT || action == EnumAction.DRINK)
-                && ClientConfig.isAnimationEnabled("Swing ao comer/beber");
-        boolean bow = action == EnumAction.BOW && ClientConfig.isAnimationEnabled("Swing com arco");
+                && ClientConfig.isAnimationEnabled("eatAndDrink");
+        boolean bow = action == EnumAction.BOW && ClientConfig.isAnimationEnabled("bow");
 
         if (blocking) {
             // Classic 1.7 sword-in-front offset, applied only to the blocking pose.
