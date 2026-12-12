@@ -13,7 +13,7 @@ import java.io.IOException;
  * All menu actions remain native GuiButtons so mouse and touch input work.
  */
 public class GuiMonsterMainMenu extends GuiScreen {
-    private static final String DISCORD = "https://discord.gg/SEU_CONVITE";
+    private static final String DISCORD = "https://discord.gg/Pf4BUM47rd";
     private float yaw = -18.0F;
     private boolean dragging;
     private int lastX;
