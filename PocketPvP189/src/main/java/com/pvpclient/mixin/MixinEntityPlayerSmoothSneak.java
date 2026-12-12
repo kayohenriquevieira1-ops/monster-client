@@ -17,7 +17,7 @@ public abstract class MixinEntityPlayerSmoothSneak {
     private void pocketpvp$smoothEyeHeight(CallbackInfoReturnable<Float> cir) {
         EntityPlayer player = (EntityPlayer) (Object) this;
         if (!ClientConfig.isEnabled("1.7 Animations")
-                || !ClientConfig.isAnimationEnabled("Agachar suave")) return;
+                || !ClientConfig.isAnimationEnabled("smoothSneak")) return;
 
         float target = player.isSneaking() ? 1.54F : 1.62F;
         if (pocketpvp$eyeHeight < 0.0F) pocketpvp$eyeHeight = target;
