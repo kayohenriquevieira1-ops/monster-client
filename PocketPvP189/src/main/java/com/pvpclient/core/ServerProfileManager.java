@@ -1,0 +1,48 @@
+package com.pvpclient.core;
+
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Locale;
+import java.util.Set;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ServerData;
+
+/**
+ * Applies conservative feature allowlists on servers with known published rules.
+ * This is a local convenience profile, not an anti-cheat bypass or server approval.
+ */
+public final class ServerProfileManager {
+    private static final Set<String> MUSH_ALLOWED = new HashSet<String>(Arrays.asList(
+            "FPS", "Ping", "CPS", "Keys", "Coords", "Biome", "Direction",
+            "Armor", "Potions", "Scoreboard", "ToggleSprint", "FPS Boost",
+            "No Lag Particles", "Reduzir Partículas", "Otimizar Nuvens",
+            "Otimizar Sombras", "Custom Crosshair", "Freelook",
+            "Time Changer", "1.7 Animations"
+    ));
+
+    private ServerProfileManager() {}
+
+    public static String getActiveProfile(Minecraft mc) {
+        if (mc == null) return "UNKNOWN";
+        ServerData data = mc.getCurrentServerData();
+        if (data == null || data.serverIP == null) return "UNKNOWN";
+        String host = data.serverIP.toLowerCase(Locale.ROOT);
+        if (isHost(host, "mush.com.br")) return "MUSH";
+        if (isHost(host, "kaizenmc.gg")) return "KAIZEN";
+        return "UNKNOWN";
+    }
+
+    private static boolean isHost(String host, String domain) {
+        return host.equals(domain) || host.endsWith("." + domain)
+                || host.startsWith(domain + ":");
+    }
+
+    public static boolean isModuleAllowed(Minecraft mc, String module) {
+        if ("ToggleSneak".equals(module)) return false;
+        String profile = getActiveProfile(mc);
+        if ("MUSH".equals(profile)) return MUSH_ALLOWED.contains(module);
+        // Kaizen was confirmed by the user to allow the discussed modules except ToggleSneak.
+        // On other servers, preserve the user's normal module configuration.
+        return true;
+    }
+}
