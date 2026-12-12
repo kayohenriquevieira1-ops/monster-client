@@ -1,6 +1,7 @@
 package com.monsterclient.ui;
 
 import com.pvpclient.core.ClientConfig;
+import com.pvpclient.core.ModuleCatalog;
 import com.pvpclient.gui.HudEditor;
 import com.pvpclient.gui.ModuleSettingsScreen;
 import net.minecraft.client.gui.GuiScreen;
@@ -13,8 +14,8 @@ import java.util.List;
 import java.util.Locale;
 
 public class ClickGuiScreen extends GuiScreen {
-    private static final String[] TABS = {"TODOS", "HUD", "PVP", "OTIMIZAÇÃO"};
-    private static final String[] TAB_HINTS = {"Todos os recursos", "Elementos da tela", "Ferramentas PvP", "Desempenho"};
+    private static final String[] TABS = {ModuleCatalog.ALL, ModuleCatalog.HUD, ModuleCatalog.PVP, ModuleCatalog.VISUAL, ModuleCatalog.OPTIMIZATION};
+    private static final String[] TAB_HINTS = {"Tudo", "Informações na tela", "Combate e movimento", "Aparência e câmera", "Desempenho"};
     private final List<String> modules = new ArrayList<String>();
     private String category = "TODOS";
     private GuiTextField search;
@@ -26,7 +27,7 @@ public class ClickGuiScreen extends GuiScreen {
 
     @Override public void initGui() {
         modules.clear();
-        modules.addAll(ClientConfig.enabled.keySet());
+        modules.addAll(ModuleCatalog.ordered(ClientConfig.enabled.keySet()));
         pw = Math.min(600, Math.max(290, width - 24));
         ph = Math.min(410, Math.max(230, height - 24));
         px = (width - pw) / 2;
@@ -48,12 +49,7 @@ public class ClickGuiScreen extends GuiScreen {
     }
 
     private String moduleCategory(String n) {
-        String s = n.toLowerCase(Locale.ROOT);
-        if (s.contains("boost") || s.contains("part") || s.contains("nuvem") || s.contains("sombra") || s.contains("otim") || s.contains("culling")) return "OTIMIZAÇÃO";
-        if (s.equals("clean chat")) return "HUD";
-        if (s.equals("fps") || s.equals("ping") || s.equals("cps") || s.equals("keys") || s.equals("coords") ||
-                s.equals("biome") || s.equals("direction") || s.equals("armor") || s.equals("potions") || s.equals("scoreboard")) return "HUD";
-        return "PVP";
+        return ModuleCatalog.categoryOf(n);
     }
 
     private List<String> visibleModules() {
@@ -74,7 +70,19 @@ public class ClickGuiScreen extends GuiScreen {
     }
 
     private String description(String n) {
-        if (n.equals("Time Changer")) return "Altere o horario do mundo local";
+        if (n.equals("Time Changer")) return "Altera o horário visual do mundo local";
+        if (n.equals("No Camera Shake")) return "Remove a tremida da câmera ao receber dano";
+        if (n.equals("Reduzir Partículas") || n.equals("No Lag Particles")) return "Reduz efeitos de partículas para aliviar o render";
+        if (n.equals("Otimizar Nuvens")) return "Desativa nuvens para reduzir trabalho gráfico";
+        if (n.equals("Otimizar Sombras")) return "Desativa sombras de entidades";
+        if (n.equals("Combo Counter")) return "Conta acertos registrados durante o combate";
+        if (n.equals("Reach Display")) return "Exibe a distância do último alvo atacado";
+        if (n.equals("Clean Chat")) return "Filtra mensagens repetidas no chat";
+        if (n.equals("Armor")) return "Mostra os equipamentos de armadura";
+        if (n.equals("Potions")) return "Mostra efeitos e duração das poções";
+        if (n.equals("Scoreboard")) return "Exibe o placar do servidor";
+        if (n.equals("Biome")) return "Mostra o bioma atual";
+        if (n.equals("Direction")) return "Mostra a direção em que você está olhando";
         if (n.equals("Custom Crosshair")) return "Personalize sua mira";
         if (n.equals("Zoom")) return "Aproxime a visao durante a partida";
         if (n.equals("Keys")) return "Mostra suas teclas de movimento";
@@ -124,16 +132,16 @@ public class ClickGuiScreen extends GuiScreen {
         drawString(fontRendererObj, "CLIENT", px + 12, py + 27, 0xFF8F4BC2);
         drawString(fontRendererObj, "POCKET PvP  /  1.8.9", px + 12, py + 48, 0xFF777181);
 
-        int sy = py + 77;
+        int sy = py + 68;
         for (int i = 0; i < TABS.length; i++) {
             String tab = TABS[i];
-            int h = 34;
+            int h = 28;
             boolean active = tab.equals(category);
-            int tx = px + 8, ty = sy + i * 39;
+            int tx = px + 8, ty = sy + i * 31;
             RenderUtils.roundedRect(tx, ty, sideW - 16, h, 5, active ? 0xFF321743 : 0x661A1820);
             if (active) RenderUtils.roundedRect(tx, ty + 4, 3, h - 8, 2, 0xFFCB69FF);
-            drawString(fontRendererObj, tab, tx + 9, ty + 7, active ? 0xFFF0D5FF : 0xFFB4AEBE);
-            drawString(fontRendererObj, TAB_HINTS[i], tx + 9, ty + 19, 0xFF777180);
+            drawTrimmed(tab, tx + 9, ty + 5, sideW - 34, active ? 0xFFF0D5FF : 0xFFB4AEBE);
+            drawTrimmed(TAB_HINTS[i], tx + 9, ty + 16, sideW - 34, 0xFF777180);
         }
 
         drawString(fontRendererObj, "CENTRAL DE MODULOS", contentX, py + 14, 0xFFF2E9FA);
@@ -168,8 +176,8 @@ public class ClickGuiScreen extends GuiScreen {
     @Override protected void mouseClicked(int mx, int my, int button) throws IOException {
         search.mouseClicked(mx, my, button);
         if (mx >= px + pw - 145 && mx <= px + pw - 13 && my >= py + 17 && my <= py + 36) return;
-        if (mx >= px + 8 && mx <= px + sideW - 8 && my >= py + 77 && my <= py + 77 + TABS.length * 39) {
-            int index = (my - (py + 77)) / 39;
+        if (mx >= px + 8 && mx <= px + sideW - 8 && my >= py + 68 && my <= py + 68 + TABS.length * 31) {
+            int index = (my - (py + 68)) / 31;
             if (index >= 0 && index < TABS.length) { category = TABS[index]; scroll = 0; return; }
         }
         if (button == 0 && my >= contentTop && my <= contentBottom) {
