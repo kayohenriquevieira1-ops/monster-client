@@ -7,7 +7,7 @@ import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import org.lwjgl.opengl.GL11;
 
 public final class RenderUtils {
-    public static final int BACKGROUND=0xCC0D0D12, CARD=0x9916161F, PURPLE=0xFF9D00FF, GLOW=0x4D9D00FF, HOVER=0x4D9D00FF;
+    public static final int BACKGROUND=0xD90D0D12, CARD=0x9916161F, PURPLE=0xFF9D00FF, GLOW=0x4D9D00FF, HOVER=0x4D9D00FF;
     private RenderUtils() {}
     public static void rect(float x,float y,float w,float h,int color) {
         if(w<=0||h<=0)return;
