@@ -9,7 +9,7 @@ Obrigado por testar o PocketPvP! Esta é uma versão BETA para Forge 1.8.9. Ela 
 - FCL/Pojav ou launcher compatível com Forge 1.8.9
 
 ## Instalação
-1. Baixe o arquivo JAR do artefato `PocketPvP189-0.3.0-BETA` (extraia o ZIP do artefato do GitHub Actions).
+1. Baixe o arquivo JAR do artefato `PocketPvP189-0.3.4-BETA` (extraia o ZIP do artefato do GitHub Actions).
 2. Coloque o JAR na pasta `.minecraft/mods` da instância Forge 1.8.9.
 3. Inicie o perfil Forge 1.8.9.
 4. Se houver outro JAR antigo do PocketPvP, remova-o antes para evitar duplicidade.
@@ -19,8 +19,8 @@ Obrigado por testar o PocketPvP! Esta é uma versão BETA para Forge 1.8.9. Ela 
 - **Right Shift:** abrir ClickGUI.
 - **Right Control:** abrir editor HUD.
 - **G:** alternar Toggle Sneak quando o módulo estiver ativado.
-- **V:** ativar/desativar Freelook (ative o módulo no ClickGUI antes).
-- No ClickGUI, procure `Freelook`, `1.7 Animations`, `Hit Color` e `Clean Chat` na categoria PVP (Clean Chat fica em HUD).
+- **V:** mantenha pressionado para usar Freelook (ative o módulo no ClickGUI antes); solte para restaurar a câmera.
+- No ClickGUI, os módulos ficam organizados em TODOS, HUD, PVP, VISUAL e OTIMIZAÇÃO. Freelook e animações ficam em PVP; Hit Color fica em VISUAL; Clean Chat fica em HUD.
 - No editor HUD, arraste os elementos; **ESC** salva e fecha.
 
 Se estiver usando celular sem teclado físico, conecte um teclado ou configure as teclas equivalentes no launcher.
@@ -61,6 +61,16 @@ Envie:
 - A compilação bem-sucedida não garante compatibilidade com todos os launchers, drivers ou servidores.
 - Teste primeiro em mundo solo ou servidor de teste. Não use a BETA como única instalação.
 
-## Reteste específico da versão 0.3.0
+## Reteste específico da versão 0.3.4
 - Teste ToggleSprint em mundo solo e servidor, andando em linha reta, mudando de direção, pulando, encostando em paredes e usando sneak.
 - Com 1.7 Animations desligado/ligado, segure o botão direito com espada e observe a posição da mão; ataque enquanto bloqueia para comparar o swing. Teste também arco, comida e ferramentas para garantir que não mudaram indevidamente.
+
+
+## Reteste de organização da ClickGUI (0.3.4)
+- [ ] As abas TODOS, HUD, PVP, VISUAL e OTIMIZAÇÃO aparecem sem cortar o painel.
+- [ ] Os módulos aparecem em ordem consistente, mesmo depois de reiniciar.
+- [ ] A busca encontra módulos em todas as categorias.
+- [ ] O botão CFG abre as configurações do módulo correto.
+- [ ] O botão CLIENT MODULES do menu abre a ClickGUI.
+- [ ] O botão Discord fica indisponível enquanto não existir um convite real configurado.
+- [ ] O menu principal abre uma única tela customizada, sem alternar entre duas implementações.
