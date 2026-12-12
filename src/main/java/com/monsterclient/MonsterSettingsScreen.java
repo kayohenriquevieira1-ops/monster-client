@@ -101,6 +101,7 @@ public class MonsterSettingsScreen extends GuiScreen {
     private static Row tFps() { return toggle("Mostrar FPS", "crosshair", () -> Settings.showFps, () -> Settings.showFps = !Settings.showFps); }
     private static Row tCps() { return toggle("Mostrar CPS", "mouse", () -> Settings.showCps, () -> Settings.showCps = !Settings.showCps); }
     private static Row tKeys() { return toggle("Mostrar teclas", "keyboard", () -> Settings.showKeys, () -> Settings.showKeys = !Settings.showKeys); }
+    private static Row tKeyCps() { return toggle("Mostrar CPS nas teclas", "mouse", () -> Settings.showCpsInKeys, () -> Settings.showCpsInKeys = !Settings.showCpsInKeys); }
     private static Row tArmor() { return toggle("Mostrar armadura", "shield", () -> Settings.showArmor, () -> Settings.showArmor = !Settings.showArmor); }
     private static Row tPotions() { return toggle("Mostrar poções", "flask", () -> Settings.showPotions, () -> Settings.showPotions = !Settings.showPotions); }
     private static Row tSprint() { return toggle("Sprint automático", "runner", () -> Settings.toggleSprint, () -> Settings.toggleSprint = !Settings.toggleSprint); }
@@ -177,7 +178,7 @@ public class MonsterSettingsScreen extends GuiScreen {
                 break;
             case 2: // HUD
                 rows.add(header("Elementos na tela"));
-                rows.add(tFps()); rows.add(tCps()); rows.add(tKeys()); rows.add(tArmor()); rows.add(tPotions()); rows.add(tMonitor());
+                rows.add(tFps()); rows.add(tCps()); rows.add(tKeys()); rows.add(tKeyCps()); rows.add(tArmor()); rows.add(tPotions()); rows.add(tMonitor());
                 rows.add(slider());
                 rows.add(editHudRow());
                 break;
