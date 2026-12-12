@@ -51,12 +51,12 @@ public final class ClientConfig {
         }
         // Each 1.7 animation switch is stored as an integer (0=OFF, 1=ON)
         // inside moduleSettings, preserving compatibility with existing JSON files.
-        ensureSetting("1.7 Animations", "Bater defendendo", 1);
-        ensureSetting("1.7 Animations", "Swing ao comer/beber", 1);
-        ensureSetting("1.7 Animations", "Swing com arco", 1);
-        ensureSetting("1.7 Animations", "Armadura vermelha", 1);
-        ensureSetting("1.7 Animations", "Bloqueio em 3ª pessoa", 1);
-        ensureSetting("1.7 Animations", "Agachar suave", 1);
+        ensureSetting("1.7 Animations", "blockHit", 1);
+        ensureSetting("1.7 Animations", "eatAndDrink", 1);
+        ensureSetting("1.7 Animations", "bow", 1);
+        ensureSetting("1.7 Animations", "redArmor", 1);
+        ensureSetting("1.7 Animations", "thirdPersonBlock", 1);
+        ensureSetting("1.7 Animations", "smoothSneak", 1);
         if (hudX.get("Scoreboard") != null && hudX.get("Scoreboard") == 5) hudX.put("Scoreboard", -1);
         if (hudY.get("Scoreboard") != null && hudY.get("Scoreboard") == 113) hudY.put("Scoreboard", 5);
         if (hudX.get("Keys") != null && hudX.get("Keys") == 5
