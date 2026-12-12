@@ -21,7 +21,7 @@ public abstract class MixinModelBipedAnimations {
             float ageInTicks, float netHeadYaw, float headPitch, float scaleFactor,
             Entity entity, CallbackInfo ci) {
         if (!ClientConfig.isEnabled("1.7 Animations")
-                || !ClientConfig.isAnimationEnabled("Bloqueio em 3ª pessoa")
+                || !ClientConfig.isAnimationEnabled("thirdPersonBlock")
                 || heldItemRight != 3 || bipedRightArm == null) return;
         bipedRightArm.rotateAngleY = 0.0F;
         bipedRightArm.rotateAngleX = -0.65F;
