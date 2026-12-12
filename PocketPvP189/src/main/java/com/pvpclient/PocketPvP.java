@@ -8,7 +8,7 @@ import com.pvpclient.core.CleanChatHandler;
 import com.pvpclient.gui.HudEditor;
 import com.pvpclient.hud.HudRenderer;
 import com.monsterclient.ui.ClickGuiScreen;
-import com.monsterclient.ui.MonsterMainMenu;
+import com.monsterclient.ui.GuiMonsterMainMenu;
 import com.monsterclient.ui.MonsterMultiplayer;
 import com.monsterclient.ui.RenderUtils;
 import net.minecraft.client.Minecraft;
@@ -31,7 +31,7 @@ import net.minecraft.client.settings.KeyBinding;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 
-@Mod(modid = PocketPvP.MODID, name = "PocketPvP 1.8.9", version = "0.3.2", acceptedMinecraftVersions = "[1.8.9]")
+@Mod(modid = PocketPvP.MODID, name = "PocketPvP 1.8.9", version = "0.3.4", acceptedMinecraftVersions = "[1.8.9]")
 public class PocketPvP {
     public static final String MODID = "pocketpvp";
     private static KeyBinding clickGuiKey, hudEditorKey, sneakToggleKey, freelookKey;
@@ -81,7 +81,7 @@ public class PocketPvP {
 
     @SubscribeEvent
     public void onGuiOpen(GuiOpenEvent event) {
-        if (event.gui instanceof GuiMainMenu) event.gui = new MonsterMainMenu();
+        if (event.gui instanceof GuiMainMenu) event.gui = new GuiMonsterMainMenu();
     }
 
     @SubscribeEvent
