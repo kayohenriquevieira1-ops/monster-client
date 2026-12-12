@@ -51,12 +51,12 @@ public final class ClientConfig {
         }
         // Each 1.7 animation switch is stored as an integer (0=OFF, 1=ON)
         // inside moduleSettings, preserving compatibility with existing JSON files.
-        ensureSetting("1.7 Animations", "blockHit", 1);
-        ensureSetting("1.7 Animations", "eatAndDrink", 1);
-        ensureSetting("1.7 Animations", "bow", 1);
-        ensureSetting("1.7 Animations", "redArmor", 1);
-        ensureSetting("1.7 Animations", "thirdPersonBlock", 1);
-        ensureSetting("1.7 Animations", "smoothSneak", 1);
+        ensureSetting("1.7 Animations", "blockHit", 0);
+        ensureSetting("1.7 Animations", "eatAndDrink", 0);
+        ensureSetting("1.7 Animations", "bow", 0);
+        ensureSetting("1.7 Animations", "redArmor", 0);
+        ensureSetting("1.7 Animations", "thirdPersonBlock", 0);
+        ensureSetting("1.7 Animations", "smoothSneak", 0);
         if (hudX.get("Scoreboard") != null && hudX.get("Scoreboard") == 5) hudX.put("Scoreboard", -1);
         if (hudY.get("Scoreboard") != null && hudY.get("Scoreboard") == 113) hudY.put("Scoreboard", 5);
         if (hudX.get("Keys") != null && hudX.get("Keys") == 5
@@ -76,7 +76,7 @@ public final class ClientConfig {
         if (!values.containsKey(setting)) values.put(setting, defaultValue);
     }
     public static boolean isAnimationEnabled(String key) {
-        return getSetting("1.7 Animations", key, 1) != 0;
+        return getSetting("1.7 Animations", key, 0) == 0;
     }
     private static boolean isExperimentalModule(String n) {
         return "1.7 Animations".equals(n) || "Custom Crosshair".equals(n) || "Combo Counter".equals(n)
