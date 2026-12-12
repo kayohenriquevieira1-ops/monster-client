@@ -38,6 +38,11 @@ jobs:
         working-directory: PocketPvP189
         run: gradle setupDecompWorkspace build --no-daemon
 
+      - name: Read project version
+        id: project_version
+        working-directory: PocketPvP189
+        run: echo "version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' build.gradle | head -n 1)" >> "$GITHUB_OUTPUT"
+
       - name: Prepare tester package
         run: |
           mkdir -p release
@@ -48,7 +53,7 @@ jobs:
       - name: Upload beta package for testers
         uses: actions/upload-artifact@v4
         with:
-          name: PocketPvP189-0.3.2-BETA
+          name: PocketPvP189-${{ steps.project_version.outputs.version }}-BETA
           path: release/*
           if-no-files-found: error
 
