@@ -144,8 +144,8 @@ public class GuiMonsterMainMenu extends GuiScreen {
         GL11.glPopAttrib();
 
         String username = mc.getSession() == null ? "Player" : mc.getSession().getUsername();
-        fontRendererObj.drawCenteredString(username, centerX, heroY + heroH - 22, 0xFFEADCF5);
-        fontRendererObj.drawCenteredString("DRAG TO ROTATE", centerX, heroY + heroH - 11, 0xFF8E78A2);
+        drawCenteredString(fontRendererObj, username, centerX, heroY + heroH - 22, 0xFFEADCF5);
+        drawCenteredString(fontRendererObj, "DRAG TO ROTATE", centerX, heroY + heroH - 11, 0xFF8E78A2);
     }
 
     private void drawAccountCard() {
