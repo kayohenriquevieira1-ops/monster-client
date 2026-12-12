@@ -2,14 +2,18 @@ package com.pvpclient.core;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
-import net.minecraftforge.client.event.EntityViewRenderEvent;
 
-/** Camera-only freelook. Player rotation is left untouched while the camera is moved. */
+/**
+ * Camera-only Freelook for Minecraft 1.8.9.
+ * Entity.setAngles is intercepted by MixinEntityFreelook; orientCamera reads
+ * these camera angles through MixinEntityRendererFreelook. No CameraSetup
+ * event is used, preventing a second rotation pass.
+ */
 public final class FreeLookController {
     private static boolean active;
     private static float cameraYaw;
     private static float cameraPitch;
-    private static int previousPerspective = 0;
+    private static int previousPerspective;
 
     private FreeLookController() {}
 
@@ -18,34 +22,30 @@ public final class FreeLookController {
     }
 
     public static void setActive(Minecraft mc, boolean shouldBeActive) {
-        if (mc == null || mc.thePlayer == null || mc.gameSettings == null) {
-            if (!shouldBeActive) disable(mc);
+        if (mc == null || mc.gameSettings == null || mc.thePlayer == null || mc.theWorld == null) {
+            disable(mc);
             return;
         }
+
         if (shouldBeActive && !active) {
             cameraYaw = mc.thePlayer.rotationYaw;
             cameraPitch = mc.thePlayer.rotationPitch;
             previousPerspective = mc.gameSettings.thirdPersonView;
-            mc.gameSettings.thirdPersonView = 1;
             active = true;
-        } else if (!shouldBeActive && active) {
+        }
+
+        if (active && shouldBeActive) {
+            mc.gameSettings.thirdPersonView = 1;
+        } else if (active) {
             disable(mc);
         }
     }
 
-    public static void toggle(Minecraft mc) {
-        setActive(mc, !active);
-    }
-
-    /**
-     * Deve ser chamado a partir de Entity.setAngles(yaw, pitch) via Mixin.
-     * Mantém a mesma matemática vanilla do Minecraft 1.8.9.
-     */
+    /** Called only from Entity.setAngles for the local player while active. */
     public static void applyMouseDelta(float yaw, float pitch) {
         if (!active) return;
-        cameraYaw = (float) ((double) cameraYaw + (double) yaw * 0.15D);
-        cameraPitch = (float) ((double) cameraPitch - (double) pitch * 0.15D);
-        
+        cameraYaw += yaw * 0.15F;
+        cameraPitch -= pitch * 0.15F;
         if (cameraPitch > 90.0F) cameraPitch = 90.0F;
         if (cameraPitch < -90.0F) cameraPitch = -90.0F;
     }
@@ -58,29 +58,6 @@ public final class FreeLookController {
     public static float cameraPitch(Entity entity, float vanillaPitch) {
         Minecraft mc = Minecraft.getMinecraft();
         return active && mc != null && entity == mc.thePlayer ? cameraPitch : vanillaPitch;
-    }
-
-    /**
-     * Use apenas se NÃO estiver usando Mixin em EntityRenderer.orientCamera.
-     * Se usar Mixin no orientCamera, remova este método para evitar rotação dupla.
-     */
-    public static void applyCamera(EntityViewRenderEvent.CameraSetup event) {
-        if (!active) return;
-        event.yaw = cameraYaw + 180.0F;
-        event.pitch = cameraPitch;
-    }
-
-    /** Chamar no ClientTickEvent para garantir segurança de estado */
-    public static void onTick(Minecraft mc) {
-        if (!active) return;
-        if (mc == null || mc.thePlayer == null || mc.theWorld == null) {
-            disable(mc);
-            return;
-        }
-        // Impede que o F5 quebre a perspectiva durante o Freelook
-        if (mc.gameSettings.thirdPersonView != 1) {
-            mc.gameSettings.thirdPersonView = 1;
-        }
     }
 
     public static void disable(Minecraft mc) {
