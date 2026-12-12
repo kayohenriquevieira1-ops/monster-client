@@ -9,7 +9,7 @@ import java.nio.IntBuffer;
 
 /** Lightweight Christmas snowfall with optional GUI-area clipping for mobile renderers. */
 public final class ChristmasSnow {
-    private static final int COUNT = 30;
+    private static final int COUNT = 42;
     private static final float[] X = new float[COUNT];
     private static final float[] Y = new float[COUNT];
     private static final float[] SPEED = new float[COUNT];
@@ -22,8 +22,8 @@ public final class ChristmasSnow {
         for (int i = 0; i < COUNT; i++) {
             X[i] = ((i * 7919) % 1000) / 1000.0F * width;
             Y[i] = ((i * 3571) % 1000) / 1000.0F * height;
-            SPEED[i] = 0.38F + (i % 5) * 0.16F;
-            SIZE[i] = 1.0F + (i % 3) * 0.45F;
+            SPEED[i] = 0.30F + (i % 7) * 0.115F;
+            SIZE[i] = 0.8F + (i % 5) * 0.34F;
         }
         initialized = true;
         lastWidth = width;
@@ -61,16 +61,19 @@ public final class ChristmasSnow {
         }
 
         for (int i = 0; i < COUNT; i++) {
-            float x = left + X[i] + (float)Math.sin((tick + i * 13) * 0.025D) * (2.5F + i % 4);
-            float y = top + (Y[i] + tick * SPEED[i]) % (areaHeight + 8);
-            int alpha = 105 + (i % 4) * 28;
-            int color = (alpha << 24) | (i % 6 == 0 ? 0xD8E8FF : 0xFFFFFF);
-            RenderUtils.roundedRect(x, y, SIZE[i], SIZE[i] + 1.0F, 1.5F, color);
+            float drift = (float)Math.sin((tick * 0.018D) + i * 1.7D) * (3.0F + (i % 5));
+            float x = left + X[i] + drift;
+            float y = top + (Y[i] + tick * SPEED[i]) % (areaHeight + 10);
+            float size = SIZE[i];
+            int alpha = 82 + (i % 5) * 29;
+            int color = (alpha << 24) | (i % 7 == 0 ? 0xD9C5FF : 0xF4F0FF);
+            if (size > 1.7F) RenderUtils.roundedRect(x - 1.0F, y - 1.0F, size + 2.0F, size + 2.0F, 2.0F, 0x229D00FF);
+            RenderUtils.roundedRect(x, y, size, size + 1.0F, 2.0F, color);
         }
         for (int i = 0; i < 4; i++) {
-            float x = left + (i * 173 + tick / 3) % Math.max(1, areaWidth);
-            float y = top + (i * 97 + tick / 2) % Math.max(1, areaHeight);
-            RenderUtils.rect(x, y, 1, 1, 0x669D00FF);
+            float x = left + (i * 173 + tick / 4) % Math.max(1, areaWidth);
+            float y = top + (i * 97 + tick / 3) % Math.max(1, areaHeight);
+            RenderUtils.roundedRect(x, y, 1.4F, 1.4F, 1.0F, 0x779D00FF);
         }
 
         if (clip) {
