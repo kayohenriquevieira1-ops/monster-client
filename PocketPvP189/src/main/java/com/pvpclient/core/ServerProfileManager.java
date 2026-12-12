@@ -26,15 +26,16 @@ public final class ServerProfileManager {
         if (mc == null) return "UNKNOWN";
         ServerData data = mc.getCurrentServerData();
         if (data == null || data.serverIP == null) return "UNKNOWN";
-        String host = data.serverIP.toLowerCase(Locale.ROOT);
+        String host = data.serverIP.toLowerCase(Locale.ROOT).trim();
+        int portSeparator = host.indexOf(':');
+        if (portSeparator >= 0) host = host.substring(0, portSeparator);
         if (isHost(host, "mush.com.br")) return "MUSH";
         if (isHost(host, "kaizenmc.gg")) return "KAIZEN";
         return "UNKNOWN";
     }
 
     private static boolean isHost(String host, String domain) {
-        return host.equals(domain) || host.endsWith("." + domain)
-                || host.startsWith(domain + ":");
+        return host.equals(domain) || host.endsWith("." + domain);
     }
 
     public static boolean isModuleAllowed(Minecraft mc, String module) {
