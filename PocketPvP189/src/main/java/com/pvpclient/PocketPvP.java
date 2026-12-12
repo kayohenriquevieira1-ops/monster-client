@@ -106,6 +106,7 @@ public class PocketPvP {
         OptimizationManager.tick(mc);
         FreeLookController.setActive(mc, ClientConfig.isEnabled("Freelook") && mc.thePlayer != null
                 && mc.theWorld != null && mc.currentScreen == null && freelookKey.isKeyDown());
+        FreeLookController.onTick(mc);
 
         if (mc.thePlayer == null) {
             sneakToggled = false;
