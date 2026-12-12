@@ -2,6 +2,8 @@ package com.pvpclient.core;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.GameSettings;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
 
 /** Configurable and reversible graphics profile for Forge 1.8.9 and mobile launchers. */
 public final class OptimizationManager {
@@ -9,7 +11,15 @@ public final class OptimizationManager {
     private static int oldParticles,oldClouds,oldRenderDistance,oldAmbientOcclusion,oldMipmaps;
     private static int individualParticles,individualClouds;
     private static boolean oldEntityShadows,oldUseVbo,individualShadows;
-    private OptimizationManager(){}
+    public OptimizationManager(){}
+
+    /** Native Forge client-tick hook; no Mixin is required for graphics options. */
+    @SubscribeEvent
+    public void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
+        tick(Minecraft.getMinecraft());
+    }
+
     public static void tick(Minecraft mc){
         if(mc==null||mc.gameSettings==null)return;
         GameSettings s=mc.gameSettings;
