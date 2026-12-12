@@ -15,7 +15,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiMainMenu;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraftforge.client.event.FOVUpdateEvent;
-import net.minecraftforge.client.event.EntityViewRenderEvent;
 import net.minecraftforge.client.event.GuiOpenEvent;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.common.MinecraftForge;
@@ -106,7 +105,7 @@ public class PocketPvP {
 
         OptimizationManager.tick(mc);
         FreeLookController.setActive(mc, ClientConfig.isEnabled("Freelook") && mc.thePlayer != null
-                && mc.currentScreen == null && freelookKey.isKeyDown());
+                && mc.theWorld != null && mc.currentScreen == null && freelookKey.isKeyDown());
 
         if (mc.thePlayer == null) {
             sneakToggled = false;
@@ -156,17 +155,12 @@ public class PocketPvP {
     private void updateToggleSneak(Minecraft mc) {
         int sneakKey = mc.gameSettings.keyBindSneak.getKeyCode();
         boolean physicalSneak = isPhysicalKeyDown(sneakKey);
-        if (!ClientConfig.isEnabled("ToggleSneak")) {
-            sneakToggled = false;
-            KeyBinding.setKeyBindState(sneakKey, physicalSneak);
-            return;
-        }
-        if (mc.currentScreen != null) {
+        if (mc.currentScreen != null || mc.thePlayer.isSprinting()) {
             sneakToggled = false;
             KeyBinding.setKeyBindState(sneakKey, false);
             return;
         }
-        if (mc.thePlayer.isSprinting()) {
+        if (!ClientConfig.isEnabled("ToggleSneak")) {
             sneakToggled = false;
             KeyBinding.setKeyBindState(sneakKey, physicalSneak);
             return;
@@ -177,7 +171,7 @@ public class PocketPvP {
     private void setPhysicalSneakKey(Minecraft mc) {
         if (mc == null || mc.gameSettings == null) return;
         int key = mc.gameSettings.keyBindSneak.getKeyCode();
-        KeyBinding.setKeyBindState(key, isPhysicalKeyDown(key));
+        KeyBinding.setKeyBindState(key, mc.currentScreen == null && isPhysicalKeyDown(key));
     }
 
     private boolean isPhysicalKeyDown(int keyCode) {
@@ -237,11 +231,6 @@ public class PocketPvP {
         // ToggleSprint only supplies the vanilla sprint key while eligible.
         // It does not call setSprinting() or send custom network packets.
         KeyBinding.setKeyBindState(sprintKey, canAutoSprint);
-    }
-
-    @SubscribeEvent
-    public void onCameraSetup(EntityViewRenderEvent.CameraSetup event) {
-        FreeLookController.applyCamera(event);
     }
 
     @SubscribeEvent
