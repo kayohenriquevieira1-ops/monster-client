@@ -161,7 +161,12 @@ public class PocketPvP {
             KeyBinding.setKeyBindState(sneakKey, physicalSneak);
             return;
         }
-        if (mc.currentScreen != null || mc.thePlayer.isSprinting()) {
+        if (mc.currentScreen != null) {
+            sneakToggled = false;
+            KeyBinding.setKeyBindState(sneakKey, false);
+            return;
+        }
+        if (mc.thePlayer.isSprinting()) {
             sneakToggled = false;
             KeyBinding.setKeyBindState(sneakKey, physicalSneak);
             return;
@@ -205,20 +210,33 @@ public class PocketPvP {
     private void updateAutoSprint() {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc == null || mc.gameSettings == null) return;
+
         int sprintKey = mc.gameSettings.keyBindSprint.getKeyCode();
+        if (mc.currentScreen != null || mc.thePlayer == null) {
+            // Never leave a synthetic sprint input active across GUIs or world changes.
+            KeyBinding.setKeyBindState(sprintKey, false);
+            return;
+        }
+
         boolean physicalSprint = sprintKey < 0
                 ? Mouse.isButtonDown(sprintKey + 100)
                 : Keyboard.isKeyDown(sprintKey);
-        boolean autoSprint = false;
-        if (ClientConfig.isEnabled("ToggleSprint") && mc.thePlayer != null && mc.currentScreen == null) {
-            autoSprint = mc.thePlayer.moveForward > 0.8F
-                    && !mc.thePlayer.isSneaking()
-                    && !mc.gameSettings.keyBindSneak.isKeyDown()
-                    && !mc.thePlayer.isCollidedHorizontally
-                    && mc.thePlayer.getFoodStats().getFoodLevel() > 6;
+
+        if (!ClientConfig.isEnabled("ToggleSprint")) {
+            // With the module OFF, vanilla keeps full control of the physical key.
+            KeyBinding.setKeyBindState(sprintKey, physicalSprint);
+            return;
         }
-        // Preserve a real sprint-key press while adding automatic forward sprint.
-        KeyBinding.setKeyBindState(sprintKey, physicalSprint || autoSprint);
+
+        boolean canAutoSprint = mc.thePlayer.moveForward > 0.8F
+                && !mc.thePlayer.isSneaking()
+                && !mc.gameSettings.keyBindSneak.isKeyDown()
+                && !mc.thePlayer.isCollidedHorizontally
+                && mc.thePlayer.getFoodStats().getFoodLevel() > 6;
+
+        // ToggleSprint only supplies the vanilla sprint key while eligible.
+        // It does not call setSprinting() or send custom network packets.
+        KeyBinding.setKeyBindState(sprintKey, canAutoSprint);
     }
 
     @SubscribeEvent
