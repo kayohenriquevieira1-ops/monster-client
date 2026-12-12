@@ -34,7 +34,7 @@ import org.lwjgl.input.Mouse;
 @Mod(modid = PocketPvP.MODID, name = "PocketPvP 1.8.9", version = "0.3.4", acceptedMinecraftVersions = "[1.8.9]")
 public class PocketPvP {
     public static final String MODID = "pocketpvp";
-    private static KeyBinding clickGuiKey, hudEditorKey, sneakToggleKey, freelookKey;
+    private static KeyBinding clickGuiKey, hudEditorKey, sneakToggleKey;
     private static boolean sneakToggled;
     private static float oldGamma = 1.0F;
     private static boolean gammaCaptured;
@@ -59,11 +59,9 @@ public class PocketPvP {
         clickGuiKey = new KeyBinding("PocketPvP: ClickGUI", Keyboard.KEY_RSHIFT, "PocketPvP");
         hudEditorKey = new KeyBinding("PocketPvP: HUD Editor", Keyboard.KEY_RCONTROL, "PocketPvP");
         sneakToggleKey = new KeyBinding("PocketPvP: Toggle Sneak", Keyboard.KEY_G, "PocketPvP");
-        freelookKey = new KeyBinding("PocketPvP: Freelook", Keyboard.KEY_V, "PocketPvP");
         ClientRegistry.registerKeyBinding(clickGuiKey);
         ClientRegistry.registerKeyBinding(hudEditorKey);
         ClientRegistry.registerKeyBinding(sneakToggleKey);
-        ClientRegistry.registerKeyBinding(freelookKey);
 
         // Forge bus: GUI, FOV, attack and overlay events.
         MinecraftForge.EVENT_BUS.register(this);
@@ -104,8 +102,10 @@ public class PocketPvP {
         if (mc == null || mc.gameSettings == null) return;
         updateModuleHotkeys(mc);
 
+        int freelookKey = ClientConfig.getModuleKey("Freelook");
+        boolean freelookDown = freelookKey > 0 && Keyboard.isKeyDown(freelookKey);
         FreeLookController.setActive(mc, ClientConfig.isEnabled("Freelook") && mc.thePlayer != null
-                && mc.theWorld != null && mc.currentScreen == null && freelookKey.isKeyDown());
+                && mc.theWorld != null && mc.currentScreen == null && freelookDown);
         FreeLookController.onTick(mc);
 
         if (mc.thePlayer == null) {
@@ -186,6 +186,8 @@ public class PocketPvP {
             return;
         }
         for (String module : ClientConfig.enabled.keySet()) {
+            // Freelook is hold-to-use, not a toggle hotkey.
+            if ("Freelook".equals(module)) continue;
             int key = ClientConfig.getModuleKey(module);
             if (key <= 0) continue;
             boolean down = Keyboard.isKeyDown(key);
