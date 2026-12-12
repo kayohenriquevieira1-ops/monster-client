@@ -28,7 +28,8 @@ public abstract class MixinItemRendererAnimations {
             return;
         }
 
-        EnumAction action = mc.thePlayer.getItemInUseAction();
+        net.minecraft.item.ItemStack usingStack = mc.thePlayer.getItemInUse();
+        EnumAction action = usingStack == null ? EnumAction.NONE : usingStack.getItemUseAction();
         boolean blocking = mc.thePlayer.isBlocking() && action == EnumAction.BLOCK
                 && ClientConfig.isAnimationEnabled("blockHit");
         boolean eating = (action == EnumAction.EAT || action == EnumAction.DRINK)
