@@ -15,7 +15,6 @@ public final class ClientConfig {
     public static final Map<String, Integer> hudY = new LinkedHashMap<String, Integer>();
     public static final Map<String, Map<String, Integer>> moduleSettings = new LinkedHashMap<String, Map<String, Integer>>();
     private static File file;
-
     private ClientConfig() {}
 
     public static void load(File configDir) {
@@ -50,6 +49,14 @@ public final class ClientConfig {
             if (!hudY.containsKey(n)) hudY.put(n, 5 + index * 12);
             index++;
         }
+        // Each 1.7 animation switch is stored as an integer (0=OFF, 1=ON)
+        // inside moduleSettings, preserving compatibility with existing JSON files.
+        ensureSetting("1.7 Animations", "Bater defendendo", 1);
+        ensureSetting("1.7 Animations", "Swing ao comer/beber", 1);
+        ensureSetting("1.7 Animations", "Swing com arco", 1);
+        ensureSetting("1.7 Animations", "Armadura vermelha", 1);
+        ensureSetting("1.7 Animations", "Bloqueio em 3ª pessoa", 1);
+        ensureSetting("1.7 Animations", "Agachar suave", 1);
         if (hudX.get("Scoreboard") != null && hudX.get("Scoreboard") == 5) hudX.put("Scoreboard", -1);
         if (hudY.get("Scoreboard") != null && hudY.get("Scoreboard") == 113) hudY.put("Scoreboard", 5);
         if (hudX.get("Keys") != null && hudX.get("Keys") == 5
@@ -60,6 +67,17 @@ public final class ClientConfig {
         save();
     }
 
+    private static void ensureSetting(String module, String setting, int defaultValue) {
+        Map<String, Integer> values = moduleSettings.get(module);
+        if (values == null) {
+            values = new LinkedHashMap<String, Integer>();
+            moduleSettings.put(module, values);
+        }
+        if (!values.containsKey(setting)) values.put(setting, defaultValue);
+    }
+    public static boolean isAnimationEnabled(String key) {
+        return getSetting("1.7 Animations", key, 1) != 0;
+    }
     private static boolean isExperimentalModule(String n) {
         return "1.7 Animations".equals(n) || "Custom Crosshair".equals(n) || "Combo Counter".equals(n)
                 || "Reach Display".equals(n) || "Zoom".equals(n) || "Time Changer".equals(n)
@@ -67,58 +85,35 @@ public final class ClientConfig {
                 || "No Lag Particles".equals(n) || "Freelook".equals(n)
                 || "Hit Color".equals(n) || "Clean Chat".equals(n) || "No Camera Shake".equals(n);
     }
-
     public static boolean isEnabled(String n) { return Boolean.TRUE.equals(enabled.get(n)); }
-
     public static void toggle(String n) {
-        boolean value = !isEnabled(n);
-        enabled.put(n, value);
-        save();
+        boolean value = !isEnabled(n); enabled.put(n, value); save();
         System.out.println("[POCKETPVP] Modulo " + (value ? "ativado: " : "desativado: ") + n);
     }
-
     public static void setEnabled(String n, boolean value) {
-        boolean changed = isEnabled(n) != value;
-        enabled.put(n, value);
-        save();
+        boolean changed = isEnabled(n) != value; enabled.put(n, value); save();
         if (changed) System.out.println("[POCKETPVP] Modulo " + (value ? "ativado: " : "desativado: ") + n);
     }
-
     public static int getSetting(String module, String setting, int defaultValue) {
         Map<String, Integer> values = moduleSettings.get(module);
         if (values == null || !values.containsKey(setting)) return defaultValue;
         return values.get(setting);
     }
-
     public static void setSetting(String module, String setting, int value) {
         Map<String, Integer> values = moduleSettings.get(module);
-        if (values == null) {
-            values = new LinkedHashMap<String, Integer>();
-            moduleSettings.put(module, values);
-        }
-        values.put(setting, value);
-        save();
+        if (values == null) { values = new LinkedHashMap<String, Integer>(); moduleSettings.put(module, values); }
+        values.put(setting, value); save();
     }
-
     public static int getModuleKey(String module) { return getSetting(module, "Atalho", 0); }
     public static void setModuleKey(String module, int keyCode) { setSetting(module, "Atalho", Math.max(0, keyCode)); }
-
     public static void save() {
         if (file == null) return;
         try {
             FileWriter w = new FileWriter(file);
-            Data d = new Data();
-            d.enabled = enabled;
-            d.hudX = hudX;
-            d.hudY = hudY;
-            d.moduleSettings = moduleSettings;
-            GSON.toJson(d, w);
-            w.close();
-        } catch (Exception e) {
-            System.err.println("[POCKETPVP] Falha ao salvar config: " + e.getMessage());
-        }
+            Data d = new Data(); d.enabled = enabled; d.hudX = hudX; d.hudY = hudY; d.moduleSettings = moduleSettings;
+            GSON.toJson(d, w); w.close();
+        } catch (Exception e) { System.err.println("[POCKETPVP] Falha ao salvar config: " + e.getMessage()); }
     }
-
     private static class Data {
         Map<String, Boolean> enabled;
         Map<String, Integer> hudX, hudY;
