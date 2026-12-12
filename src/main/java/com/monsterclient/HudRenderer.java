@@ -105,7 +105,8 @@ public class HudRenderer {
         FontRenderer fr = Minecraft.getMinecraft().fontRendererObj;
         switch (id) {
             case E_INFO:
-                return new int[]{fr.getStringWidth(infoText(true)) + 10, 16};
+                return new int[]{fr.getStringWidth(infoText(true)) + 10,
+                        (Settings.showFps && Settings.showCps) ? 35 : 16};
             case E_KEYS:
                 return new int[]{60, 76};
             case E_POTIONS: {
