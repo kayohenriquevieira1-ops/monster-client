@@ -44,3 +44,10 @@ Consulte [TESTERS.md](TESTERS.md) para requisitos, instalação no FCL/Pojav/For
 - ToggleSprint agora aciona a tecla de sprint do Minecraft e deixa a verificacao de movimento/colisao/fome para a logica vanilla, evitando disputa com `setSprinting()` a cada tick.
 - 1.7 Animations aplica o deslocamento classico do bloqueio e usa o swing interpolado durante o bloqueio com espada.
 - Os dois recursos precisam ser confirmados em jogo no FCL/Pojav; compilacao nao substitui teste visual.
+
+
+## Perfis de servidor e regras (12/12/2026)
+- **Mush:** perfil automático pelo endereço do servidor. Mantém somente os módulos das categorias informadas como permitidas pelo usuário: HUD, performance/gráficos, ToggleSprint, FreeLook confirmado, Time Changer, Crosshair e animações visuais.
+- **Kaizen:** perfil automático pelo endereço do servidor; ToggleSneak permanece bloqueado e os demais módulos ficam disponíveis conforme a configuração do usuário.
+- **ToggleSneak:** desativado globalmente por padrão e bloqueado nos perfis Mush e Kaizen.
+- Os perfis são filtros locais de módulos; não representam aprovação oficial do PocketPvP como client. Confirme com a equipe do servidor qualquer módulo ou client próprio que não esteja explicitamente listado.
