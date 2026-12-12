@@ -15,11 +15,13 @@ public class GuiMonsterMainMenu extends GuiScreen {
   buttonList.clear(); int x=Math.max(18,width/16), w=Math.min(210,Math.max(145,width/3)), h=27,g=8,y=Math.max(92,height/2-45);
   buttonList.add(new NeonButton(0,x,y,w,h,"SINGLEPLAYER"));
   buttonList.add(new NeonButton(1,x,y+(h+g),w,h,"MULTIPLAYER"));
-  buttonList.add(new NeonButton(2,x,y+2*(h+g),w,h,"COSMETICS"));
+  buttonList.add(new NeonButton(2,x,y+2*(h+g),w,h,"CLIENT MODULES"));
   buttonList.add(new NeonButton(3,x,y+3*(h+g),w,h,"OPTIONS"));
   buttonList.add(new NeonButton(4,x,y+4*(h+g),w,h,"QUIT GAME"));
   buttonList.add(new NeonButton(5,width-84,42,25,22,"EN"));
-  buttonList.add(new NeonButton(6,width-51,42,30,22,"DC"));
+  NeonButton discordButton=new NeonButton(6,width-51,42,30,22,"DC");
+  discordButton.enabled=!DISCORD.contains("SEU_CONVITE");
+  buttonList.add(discordButton);
  }
  private void background(){
   drawGradientRect(0,0,width,height,0xFF100A19,0xFF05040A);
