@@ -20,7 +20,7 @@ public class ClickGuiScreen extends GuiScreen {
     private String category = "TODOS";
     private GuiTextField search;
     private int px, py, pw, ph, scroll;
-    private int sideW, contentX, contentW, contentTop, contentBottom, cardWidth;
+    private int sideW, contentX, contentW, contentTop, contentBottom, cardWidth, columns;
     private final int cardHeight = 38;
     private boolean draggingScroll;
     private int dragStartY, dragStartScroll, snowTicks;
@@ -37,7 +37,8 @@ public class ClickGuiScreen extends GuiScreen {
         contentW = pw - sideW - 24;
         contentTop = py + 91;
         contentBottom = py + ph - 43;
-        cardWidth = Math.max(100, (contentW - 9) / 2);
+        columns = contentW < 220 ? 1 : 2;
+        cardWidth = columns == 1 ? contentW : Math.max(100, (contentW - 9) / 2);
         search = new GuiTextField(990, fontRendererObj, px + pw - 145, py + 17, 132, 19);
         search.setMaxStringLength(32);
         search.setEnableBackgroundDrawing(true);
@@ -64,7 +65,7 @@ public class ClickGuiScreen extends GuiScreen {
     }
 
     private void clampScroll() {
-        int rows = (visibleModules().size() + 1) / 2;
+        int rows = (visibleModules().size() + columns - 1) / columns;
         int max = Math.max(0, rows * (cardHeight + 7) - Math.max(0, contentBottom - contentTop));
         scroll = Math.max(0, Math.min(scroll, max));
     }
@@ -159,7 +160,7 @@ public class ClickGuiScreen extends GuiScreen {
         List<String> shown = visibleModules();
         int firstY = contentTop - scroll;
         for (int i = 0; i < shown.size(); i++) {
-            int col = i % 2, row = i / 2;
+            int col = i % columns, row = i / columns;
             int x = contentX + col * (cardWidth + 9);
             int y = firstY + row * (cardHeight + 7);
             if (y + cardHeight >= contentTop && y <= contentBottom) drawCard(shown.get(i), x, y, mx, my);
@@ -183,8 +184,8 @@ public class ClickGuiScreen extends GuiScreen {
         if (button == 0 && my >= contentTop && my <= contentBottom) {
             List<String> shown = visibleModules();
             for (int i = 0; i < shown.size(); i++) {
-                int x = contentX + (i % 2) * (cardWidth + 9);
-                int y = contentTop - scroll + (i / 2) * (cardHeight + 7);
+                int x = contentX + (i % columns) * (cardWidth + 9);
+                int y = contentTop - scroll + (i / columns) * (cardHeight + 7);
                 if (mx >= x && mx <= x + cardWidth && my >= y && my <= y + cardHeight) {
                     if (mx >= x + cardWidth - 48) mc.displayGuiScreen(new ModuleSettingsScreen(shown.get(i), this));
                     else ClientConfig.toggle(shown.get(i));
@@ -196,8 +197,8 @@ public class ClickGuiScreen extends GuiScreen {
         if (button == 1 && my >= contentTop && my <= contentBottom) {
             List<String> shown = visibleModules();
             for (int i = 0; i < shown.size(); i++) {
-                int x = contentX + (i % 2) * (cardWidth + 9);
-                int y = contentTop - scroll + (i / 2) * (cardHeight + 7);
+                int x = contentX + (i % columns) * (cardWidth + 9);
+                int y = contentTop - scroll + (i / columns) * (cardHeight + 7);
                 if (mx >= x && mx <= x + cardWidth && my >= y && my <= y + cardHeight) {
                     mc.displayGuiScreen(new ModuleSettingsScreen(shown.get(i), this)); return;
                 }
