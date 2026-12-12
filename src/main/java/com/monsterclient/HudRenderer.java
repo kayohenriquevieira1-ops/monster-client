@@ -107,7 +107,7 @@ public class HudRenderer {
             case E_INFO:
                 return new int[]{fr.getStringWidth(infoText(true)) + 10, 16};
             case E_KEYS:
-                return new int[]{52, 64};
+                return new int[]{60, 76};
             case E_POTIONS: {
                 List<Line> l = potionLines(preview);
                 if (l.isEmpty()) return new int[]{0, 0};
@@ -161,25 +161,40 @@ public class HudRenderer {
         FontRenderer fr = mc.fontRendererObj;
         switch (id) {
             case E_INFO: {
-                int w = size(E_INFO, false)[0];
-                UiUtil.roundedRect(0, 0, w, 16, 4, UiUtil.PANEL);
-                fr.drawStringWithShadow(infoText(false), 5f, 4f, UiUtil.PURPLE_LIGHT);
+                String fpsText = Settings.showFps ? Minecraft.getDebugFPS() + " FPS" : "";
+                String cpsText = Settings.showCps
+                        ? ClickTracker.leftCps() + " LMB  " + ClickTracker.rightCps() + " RMB"
+                        : "";
+                int y = 0;
+                if (!fpsText.isEmpty()) {
+                    int w = fr.getStringWidth(fpsText) + 12;
+                    UiUtil.roundedRect(0, y, w, 16, 4, UiUtil.PANEL);
+                    fr.drawStringWithShadow(fpsText, 6f, 4f, UiUtil.PURPLE_LIGHT);
+                    y += 19;
+                }
+                if (!cpsText.isEmpty()) {
+                    int w = fr.getStringWidth(cpsText) + 12;
+                    UiUtil.roundedRect(0, y, w, 16, 4, UiUtil.PANEL);
+                    fr.drawStringWithShadow(cpsText, 6f, 4f, UiUtil.PURPLE_LIGHT);
+                }
                 break;
             }
             case E_KEYS: {
                 GameSettings gs = mc.gameSettings;
-                int k = 16, g = 2;
-                key(fr, k + g, 0, k, k, "W", preview || gs.keyBindForward.isKeyDown());
+                int k = 18, g = 2;
+                key(fr, k + g, 0, k, k, "W", !preview && gs.keyBindForward.isKeyDown());
                 key(fr, 0, k + g, k, k, "A", !preview && gs.keyBindLeft.isKeyDown());
                 key(fr, k + g, k + g, k, k, "S", !preview && gs.keyBindBack.isKeyDown());
                 key(fr, 2 * (k + g), k + g, k, k, "D", !preview && gs.keyBindRight.isKeyDown());
-                int bw = (3 * k + 2 * g - g) / 2;
+                int bw = 29;
                 int by = 2 * (k + g);
-                key(fr, 0, by, bw, k, "LMB", !preview && gs.keyBindAttack.isKeyDown());
-                key(fr, bw + g, by, bw, k, "RMB", !preview && gs.keyBindUseItem.isKeyDown());
+                String left = Settings.showCpsInKeys ? "L " + (preview ? 0 : ClickTracker.leftCps()) : "LMB";
+                String right = Settings.showCpsInKeys ? "R " + (preview ? 0 : ClickTracker.rightCps()) : "RMB";
+                key(fr, 0, by, bw, k, left, !preview && gs.keyBindAttack.isKeyDown());
+                key(fr, bw + g, by, bw, k, right, !preview && gs.keyBindUseItem.isKeyDown());
                 boolean jump = !preview && gs.keyBindJump.isKeyDown();
-                UiUtil.roundedRect(0, 54, 52, 10, 3, jump ? 0xDD8B5CF6 : UiUtil.PANEL);
-                Gui_drawLine(15, 58, 37, jump ? UiUtil.WHITE : UiUtil.GRAY);
+                UiUtil.roundedRect(0, 62, 60, 10, 3, jump ? 0xDD8B5CF6 : UiUtil.PANEL);
+                Gui_drawLine(17, 66, 43, jump ? UiUtil.WHITE : UiUtil.GRAY);
                 break;
             }
             case E_POTIONS: {
