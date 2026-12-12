@@ -74,6 +74,7 @@ public class PocketPvP {
         // FML bus: client ticks and keyboard/mouse input in Forge 1.8.9.
         FMLCommonHandler.instance().bus().register(this);
         FMLCommonHandler.instance().bus().register(hudRenderer);
+        FMLCommonHandler.instance().bus().register(new OptimizationManager());
 
         System.out.println("[POCKETPVP] Event handlers registrados nos barramentos Forge e FML.");
     }
@@ -103,7 +104,6 @@ public class PocketPvP {
         if (mc == null || mc.gameSettings == null) return;
         updateModuleHotkeys(mc);
 
-        OptimizationManager.tick(mc);
         FreeLookController.setActive(mc, ClientConfig.isEnabled("Freelook") && mc.thePlayer != null
                 && mc.theWorld != null && mc.currentScreen == null && freelookKey.isKeyDown());
         FreeLookController.onTick(mc);
