@@ -14,18 +14,24 @@ public final class FreeLookController {
 
     public static boolean isActive() { return active; }
 
-    public static void toggle(Minecraft mc) {
-        if (mc == null || mc.thePlayer == null) return;
-        if (active) {
-            disable(mc);
+    public static void setActive(Minecraft mc, boolean shouldBeActive) {
+        if (mc == null || mc.thePlayer == null || mc.gameSettings == null) {
+            if (!shouldBeActive) disable(mc);
             return;
         }
-        cameraYaw = mc.thePlayer.rotationYaw;
-        cameraPitch = mc.thePlayer.rotationPitch;
-        previousPerspective = mc.gameSettings.thirdPersonView;
-        mc.gameSettings.thirdPersonView = 1;
-        active = true;
+        if (shouldBeActive && !active) {
+            cameraYaw = mc.thePlayer.rotationYaw;
+            cameraPitch = mc.thePlayer.rotationPitch;
+            previousPerspective = mc.gameSettings.thirdPersonView;
+            mc.gameSettings.thirdPersonView = 1;
+            active = true;
+        } else if (!shouldBeActive && active) {
+            disable(mc);
+        }
     }
+
+    /** Legacy API retained for any existing callers. */
+    public static void toggle(Minecraft mc) { setActive(mc, !active); }
 
     public static void applyMouseDelta(float yaw, float pitch) {
         if (!active) return;
