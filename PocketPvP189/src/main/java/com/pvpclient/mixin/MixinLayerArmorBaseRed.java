@@ -15,7 +15,7 @@ public abstract class MixinLayerArmorBaseRed {
     private void pocketpvp$redArmorOnHurt(CallbackInfoReturnable<Boolean> cir) {
         Minecraft mc = Minecraft.getMinecraft();
         if (ClientConfig.isEnabled("1.7 Animations")
-                && ClientConfig.isAnimationEnabled("Armadura vermelha")
+                && ClientConfig.isAnimationEnabled("redArmor")
                 && mc != null && mc.thePlayer != null && mc.thePlayer.hurtTime > 0) {
             cir.setReturnValue(true);
         }
