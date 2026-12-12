@@ -3,14 +3,14 @@
 Projeto Forge 1.8.9 / Java 8 isolado do Monster Client.
 
 ## Build automático
-O workflow `.github/workflows/pocketpvp-build.yml` compila com ForgeGradle 2.1 e publica o JAR e um pacote de testes com o nome **PocketPvP189-0.3.0-BETA**. O pacote inclui o JAR, este README e o guia `TESTERS.md`.
+O workflow `.github/workflows/pocketpvp-build.yml` compila com ForgeGradle 2.1 e Java 8, e publica o JAR e o pacote de testes usando a versão declarada em `build.gradle`. O pacote inclui o JAR, este README e o guia `TESTERS.md`.
 
 ## Controles
 - Right Shift: abrir ClickGUI
 - Right Control: abrir editor HUD
 - No editor, arraste os itens; ESC salva e fecha.
 
-## Módulos implementados na BETA 0.3.0
+## Módulos implementados na BETA 0.3.4
 HUD (FPS, Ping, CPS esquerdo/direito, teclas, coordenadas, bioma, direção, armadura, poções e scoreboard), ClickGUI, editor HUD, ToggleSprint, ToggleSneak, Fullbright, Zoom, Custom Crosshair, Time Changer, Combo Counter, Reach Display, Freelook, 1.7 block-hit swing, Hit Color, Clean Chat e opções gráficas conectadas a eventos de renderização.
 
 Esta base usa Mixin embarcado no JAR e configuração de refmap para os Mixins registrados.
@@ -29,18 +29,18 @@ Esta base usa Mixin embarcado no JAR e configuração de refmap para os Mixins r
 - The Performance submenu toggles the real FPS Boost, Entity Culling, cloud, shadow and particle modules. Options without an implemented rendering hook are not exposed as working switches.
 
 
-## Teste BETA 0.3.0
+## Teste BETA 0.3.4
 Consulte [TESTERS.md](TESTERS.md) para requisitos, instalação no FCL/Pojav/Forge e checklist de testes. Esta versão é destinada a testes, não é uma versão estável final.
 
 
-## Novos módulos 0.3.0
+## Novos módulos 0.3.4
 - **Freelook:** ativar no ClickGUI e pressionar `V`; a câmera orbita sem alterar a rotação de mira do jogador. Pressione `V` novamente para sair.
 - **1.7 Animations:** altera o arco de swing durante o bloqueio com espada.
 - **Hit Color:** aplica tonalidade vermelha às entidades durante a animação de dano.
 - **Clean Chat:** filtra mensagens idênticas repetidas em até 1,5 segundo; não remove mensagens normais nem action bar.
 
 
-## Correcoes 0.3.0
+## Correcoes 0.3.4
 - ToggleSprint agora aciona a tecla de sprint do Minecraft e deixa a verificacao de movimento/colisao/fome para a logica vanilla, evitando disputa com `setSprinting()` a cada tick.
 - 1.7 Animations aplica o deslocamento classico do bloqueio e usa o swing interpolado durante o bloqueio com espada.
 - Os dois recursos precisam ser confirmados em jogo no FCL/Pojav; compilacao nao substitui teste visual.
@@ -51,3 +51,14 @@ Consulte [TESTERS.md](TESTERS.md) para requisitos, instalação no FCL/Pojav/For
 - **Kaizen:** perfil automático pelo endereço do servidor; ToggleSneak permanece bloqueado e os demais módulos ficam disponíveis conforme a configuração do usuário.
 - **ToggleSneak:** desativado globalmente por padrão e bloqueado nos perfis Mush e Kaizen.
 - Os perfis são filtros locais de módulos; não representam aprovação oficial do PocketPvP como client. Confirme com a equipe do servidor qualquer módulo ou client próprio que não esteja explicitamente listado.
+
+
+## Organização da versão 0.3.4
+- **HUD:** FPS, Ping, CPS, Keys, Coords, Biome, Direction, Armor, Potions, Scoreboard e Clean Chat.
+- **PVP:** ToggleSprint, ToggleSneak (bloqueado por segurança), Freelook, Zoom, 1.7 Animations, Combo Counter e Reach Display.
+- **Visual:** Fullbright, Custom Crosshair, Time Changer, Hit Color e No Camera Shake.
+- **Otimização:** FPS Boost, Entity Culling, No Lag Particles, Reduzir Partículas, Otimizar Nuvens e Otimizar Sombras.
+- A ordem e as categorias são centralizadas em `ModuleCatalog.java`; módulos antigos salvos no JSON continuam visíveis mesmo que ainda não estejam no catálogo.
+- O menu principal passa a ter uma única implementação ativa (`GuiMonsterMainMenu`). O botão CLIENT MODULES abre a ClickGUI; o botão Discord fica desativado enquanto não houver convite configurado.
+- **Freelook:** mantenha `V` pressionado para olhar ao redor; solte para restaurar a câmera. Não é um botão de alternância.
+- O Time Changer altera o relógio do mundo local do cliente e pode não permanecer aplicado em servidores que sincronizam o horário.
