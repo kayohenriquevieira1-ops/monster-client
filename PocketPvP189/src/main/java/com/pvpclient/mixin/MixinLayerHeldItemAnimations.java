@@ -22,7 +22,7 @@ public abstract class MixinLayerHeldItemAnimations {
             float headPitch, float scale, CallbackInfo ci) {
         pocketpvp$legacyTransformPushed = false;
         if (!ClientConfig.isEnabled("1.7 Animations")
-                || !ClientConfig.isAnimationEnabled("Bloqueio em 3ª pessoa")
+                || !ClientConfig.isAnimationEnabled("thirdPersonBlock")
                 || !(entity instanceof EntityPlayer) || !((EntityPlayer) entity).isBlocking()) return;
         GlStateManager.pushMatrix();
         GlStateManager.translate(-0.025F, 0.035F, 0.045F);
