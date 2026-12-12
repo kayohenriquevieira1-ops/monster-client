@@ -90,7 +90,7 @@ public class PocketPvP {
         if (clickGuiKey.isPressed()) mc.displayGuiScreen(new ClickGuiScreen());
         if (hudEditorKey.isPressed()) mc.displayGuiScreen(new HudEditor());
         if (sneakToggleKey.isPressed()) sneakToggled = !sneakToggled;
-        if (freelookKey.isPressed() && ClientConfig.isEnabled("Freelook")) FreeLookController.toggle(mc);
+        // Freelook is hold-to-use; key state is sampled every client tick.
     }
 
     @SubscribeEvent
@@ -105,7 +105,8 @@ public class PocketPvP {
         updateModuleHotkeys(mc);
 
         OptimizationManager.tick(mc);
-        if (!ClientConfig.isEnabled("Freelook") || mc.thePlayer == null) FreeLookController.disable(mc);
+        FreeLookController.setActive(mc, ClientConfig.isEnabled("Freelook") && mc.thePlayer != null
+                && mc.currentScreen == null && freelookKey.isKeyDown());
 
         if (mc.thePlayer == null) {
             if (gammaCaptured) {
