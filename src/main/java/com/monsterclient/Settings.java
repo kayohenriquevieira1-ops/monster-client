@@ -26,6 +26,7 @@ public class Settings {
     public static boolean showFps = true;
     public static boolean showCps = true;
     public static boolean showKeys = true;
+    public static boolean showCpsInKeys = false;
     public static boolean showArmor = true;
     public static boolean showPotions = true;
     public static boolean showMonitor = false;
@@ -118,6 +119,7 @@ public class Settings {
         showFps = true;
         showCps = true;
         showKeys = true;
+        showCpsInKeys = false;
         showArmor = true;
         showPotions = true;
         showMonitor = false;
@@ -163,6 +165,7 @@ public class Settings {
         showFps = bool(p, "showFps", showFps);
         showCps = bool(p, "showCps", showCps);
         showKeys = bool(p, "showKeys", showKeys);
+        showCpsInKeys = bool(p, "showCpsInKeys", showCpsInKeys);
         showArmor = bool(p, "showArmor", showArmor);
         showPotions = bool(p, "showPotions", showPotions);
         showMonitor = bool(p, "showMonitor", showMonitor);
@@ -201,6 +204,7 @@ public class Settings {
         p.setProperty("showFps", String.valueOf(showFps));
         p.setProperty("showCps", String.valueOf(showCps));
         p.setProperty("showKeys", String.valueOf(showKeys));
+        p.setProperty("showCpsInKeys", String.valueOf(showCpsInKeys));
         p.setProperty("showArmor", String.valueOf(showArmor));
         p.setProperty("showPotions", String.valueOf(showPotions));
         p.setProperty("showMonitor", String.valueOf(showMonitor));
