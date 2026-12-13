@@ -19,7 +19,7 @@ import java.util.concurrent.Executors;
 
 public class CosmeticManager {
 
-    private static final String API_URL = "https://vercel.app";
+    private static final String API_URL = "https://vercel.app/api/cosmetics?username=";
     private static final Map<String, PlayerCosmetics> CACHE = new ConcurrentHashMap<String, PlayerCosmetics>();
     private static final Set<String> LOADING = ConcurrentHashMap.newKeySet();
     private static final ExecutorService EXECUTOR = Executors.newFixedThreadPool(2);
@@ -105,10 +105,16 @@ public class CosmeticManager {
 
                         PlayerCosmetics parsed = parseJson(response.toString());
                         CACHE.put(key, parsed);
+                        System.out.println("[MONSTER-COSMETICS] Carregados para " + username
+                                + ": cape=" + parsed.cape + ", wings=" + parsed.wings
+                                + ", bandana=" + parsed.bandana + ", halo=" + parsed.halo
+                                + ", horns=" + parsed.horns + ", ears=" + parsed.ears);
                     } else {
+                        System.out.println("[MONSTER-COSMETICS] API retornou HTTP " + status + " para " + username);
                         CACHE.put(key, new PlayerCosmetics());
                     }
                 } catch (Exception e) {
+                    System.out.println("[MONSTER-COSMETICS] Falha ao carregar " + username + ": " + e.getClass().getSimpleName() + ": " + e.getMessage());
                     CACHE.put(key, new PlayerCosmetics());
                 } finally {
                     if (conn != null) {
@@ -137,7 +143,7 @@ public class CosmeticManager {
 
     private static String getString(JsonObject obj, String member) {
         if (obj.has(member) && !obj.get(member).isJsonNull()) {
-            return obj.get(member).getAsString();
+            return obj.get(member).getAsString().trim();
         }
         return "";
     }
