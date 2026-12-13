@@ -44,7 +44,7 @@ public final class ClientConfig {
                 "FPS Boost", "Entity Culling", "No Lag Particles", "Reduzir Partículas",
                 "Otimizar Nuvens", "Otimizar Sombras", "Custom Crosshair",
                 "Combo Counter", "Reach Display", "Zoom", "Time Changer", "Freelook",
-                "1.7 Animations", "Hit Color", "Clean Chat", "No Camera Shake"};
+                "1.7 Animations", "Hit Color", "Clean Chat", "No Camera Shake", "Client Badge"};
         int index = 0;
         for (String n : names) {
             if (!enabled.containsKey(n)) enabled.put(n, !isExperimentalModule(n));
