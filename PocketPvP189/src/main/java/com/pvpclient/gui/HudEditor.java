@@ -17,7 +17,7 @@ public class HudEditor extends GuiScreen {
         drawDefaultBackground();
         com.monsterclient.ui.RenderUtils.rect(0, 0, width, height, 0x88090710);
         com.monsterclient.ui.RenderUtils.panel(Math.max(4, width / 2 - 170), 4, Math.min(340, width - 8), 24);
-        drawCenteredString(fontRendererObj, "MONSTER CLIENT  |  HUD EDITOR - arraste os itens; ESC para sair", width / 2, 12, 0xFFB85CFF);
+        drawCenteredString(fontRendererObj, com.pvpclient.Brand.TITLE + "  |  HUD EDITOR - arraste os itens; ESC para sair", width / 2, 12, 0xFFB85CFF);
         for (String n : names) {
             int x = editorX(n);
             int y = ClientConfig.hudY.containsKey(n) ? ClientConfig.hudY.get(n) : 20;

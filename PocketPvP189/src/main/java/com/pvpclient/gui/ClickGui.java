@@ -34,7 +34,7 @@ public class ClickGui extends GuiScreen {
     }
     @Override public void drawScreen(int x, int y, float partial) {
         drawDefaultBackground();
-        drawCenteredString(fontRendererObj, "POCKET PvP 1.8.9  |  Right Shift", width / 2, 12, 0xAA55FF);
+        drawCenteredString(fontRendererObj, com.pvpclient.Brand.TITLE + " 1.8.9  |  Right Shift", width / 2, 12, 0xAA55FF);
         super.drawScreen(x, y, partial);
     }
     @Override protected void keyTyped(char c, int key) throws IOException {

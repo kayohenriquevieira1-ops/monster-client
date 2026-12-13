@@ -70,7 +70,7 @@ public class MonsterMainMenu extends GuiScreen {
         RenderUtils.roundedRect(13, 13, Math.min(205, width / 2.0F - 4), height - 26, 7, 0xB90D0B14);
         RenderUtils.border(13, 13, Math.min(205, width / 2.0F - 4), height - 26, 1, 0x887D35A5);
         RenderUtils.rect(22, 25, 3, 25, PURPLE);
-        fontRendererObj.drawStringWithShadow("MONSTER CLIENT", 32, 25, 0xFFF1E8FF);
+        fontRendererObj.drawStringWithShadow(com.pvpclient.Brand.TITLE, 32, 25, 0xFFF1E8FF);
         fontRendererObj.drawString("MAIN MENU  /  1.8.9", 32, 39, 0xFF9D83B5);
         fontRendererObj.drawString("SELECT A GAME MODE", 22, Math.max(20, height / 2 - 62), 0xFFBDA8D2);
 
@@ -90,7 +90,7 @@ public class MonsterMainMenu extends GuiScreen {
         fontRendererObj.drawStringWithShadow(title, 0, 0, 0xFFF3E8FF);
         GlStateManager.popMatrix();
 
-        String subtitle = "POCKET PVP  •  FORGE 1.8.9";
+        String subtitle = com.pvpclient.Brand.TITLE + "  •  FORGE 1.8.9";
         fontRendererObj.drawString(subtitle, centerX - fontRendererObj.getStringWidth(subtitle) / 2,
                 centerY + 31, 0xFFB58ACF);
         RenderUtils.rect(centerX - 52, centerY + 45, 104, 1, 0xAA9D00FF);

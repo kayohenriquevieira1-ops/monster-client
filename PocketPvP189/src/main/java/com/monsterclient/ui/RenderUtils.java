@@ -40,7 +40,10 @@ public final class RenderUtils {
             double a=Math.toRadians(180+k*90+i*15);
             wr.pos(c[k][0]+Math.cos(a)*r,c[k][1]+Math.sin(a)*r,0).endVertex();
         }
-        t.draw(); GlStateManager.enableTexture2D(); if(!blend)GlStateManager.disableBlend(); GlStateManager.color(1,1,1,1);
+        wr.pos(x,y+r,0).endVertex(); // close the fan on the left edge
+        // The perimeter runs clockwise on screen, which back-face culling would discard.
+        GlStateManager.disableCull(); t.draw(); GlStateManager.enableCull();
+        GlStateManager.enableTexture2D(); if(!blend)GlStateManager.disableBlend(); GlStateManager.color(1,1,1,1);
     }
     private static void setColor(int c) {
         GlStateManager.color(((c>>16)&255)/255F,((c>>8)&255)/255F,(c&255)/255F,((c>>>24)&255)/255F);

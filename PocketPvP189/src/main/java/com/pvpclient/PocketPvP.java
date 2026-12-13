@@ -12,7 +12,13 @@ import com.monsterclient.ui.GuiMonsterMainMenu;
 import com.monsterclient.ui.MonsterMultiplayer;
 import com.monsterclient.ui.RenderUtils;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiButton;
+import net.minecraft.client.gui.GuiIngameMenu;
 import net.minecraft.client.gui.GuiMainMenu;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.util.MovingObjectPosition;
+import net.minecraftforge.client.event.GuiScreenEvent;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraftforge.client.event.FOVUpdateEvent;
 import net.minecraftforge.client.event.GuiOpenEvent;
@@ -31,7 +37,7 @@ import net.minecraft.client.settings.KeyBinding;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 
-@Mod(modid = PocketPvP.MODID, name = "PocketPvP 1.8.9", version = "0.3.4", acceptedMinecraftVersions = "[1.8.9]")
+@Mod(modid = PocketPvP.MODID, name = Brand.NAME + " 1.8.9", version = "0.3.5", acceptedMinecraftVersions = "[1.8.9]")
 public class PocketPvP {
     public static final String MODID = "pocketpvp";
     private static KeyBinding clickGuiKey, hudEditorKey, sneakToggleKey;
@@ -45,6 +51,11 @@ public class PocketPvP {
     private static long timeChangerApplied = Long.MIN_VALUE;
     public static int comboCount = 0;
     public static double lastReach = 0.0D;
+    private static final int PAUSE_BUTTON_ID = 9701;
+    private static final int HIT_CONFIRM_TICKS = 20;
+    private static EntityLivingBase pendingTarget;
+    private static int pendingHurtTime, pendingTicks, ownHurtTime;
+    private static double pendingReach = -1.0D;
     private final HudRenderer hudRenderer = new HudRenderer();
     private final EntityCullingHandler entityCullingHandler = new EntityCullingHandler();
     private final CleanChatHandler cleanChatHandler = new CleanChatHandler();
@@ -56,9 +67,9 @@ public class PocketPvP {
 
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
-        clickGuiKey = new KeyBinding("PocketPvP: ClickGUI", Keyboard.KEY_RSHIFT, "PocketPvP");
-        hudEditorKey = new KeyBinding("PocketPvP: HUD Editor", Keyboard.KEY_RCONTROL, "PocketPvP");
-        sneakToggleKey = new KeyBinding("PocketPvP: Toggle Sneak", Keyboard.KEY_G, "PocketPvP");
+        clickGuiKey = new KeyBinding(Brand.NAME + ": ClickGUI", Keyboard.KEY_RSHIFT, Brand.NAME);
+        hudEditorKey = new KeyBinding(Brand.NAME + ": HUD Editor", Keyboard.KEY_RCONTROL, Brand.NAME);
+        sneakToggleKey = new KeyBinding(Brand.NAME + ": Toggle Sneak", Keyboard.KEY_G, Brand.NAME);
         ClientRegistry.registerKeyBinding(clickGuiKey);
         ClientRegistry.registerKeyBinding(hudEditorKey);
         ClientRegistry.registerKeyBinding(sneakToggleKey);
@@ -80,6 +91,21 @@ public class PocketPvP {
     @SubscribeEvent
     public void onGuiOpen(GuiOpenEvent event) {
         if (event.gui instanceof GuiMainMenu) event.gui = new GuiMonsterMainMenu();
+    }
+
+    /** Touch access to the ClickGUI. Top-right, away from the launcher's floating button. */
+    @SubscribeEvent
+    public void onPauseMenuInit(GuiScreenEvent.InitGuiEvent.Post event) {
+        if (event.gui instanceof GuiIngameMenu) {
+            event.buttonList.add(new GuiButton(PAUSE_BUTTON_ID, event.gui.width - 106, 6, 100, 20, Brand.NAME));
+        }
+    }
+
+    @SubscribeEvent
+    public void onPauseMenuClick(GuiScreenEvent.ActionPerformedEvent.Post event) {
+        if (event.gui instanceof GuiIngameMenu && event.button.id == PAUSE_BUTTON_ID) {
+            Minecraft.getMinecraft().displayGuiScreen(new ClickGuiScreen());
+        }
     }
 
     @SubscribeEvent
@@ -109,6 +135,9 @@ public class PocketPvP {
         FreeLookController.onTick(mc);
 
         if (mc.thePlayer == null) {
+            pendingTarget = null;
+            ownHurtTime = 0;
+            comboCount = 0;
             sneakToggled = false;
             setPhysicalSneakKey(mc);
             if (gammaCaptured) {
@@ -149,7 +178,7 @@ public class PocketPvP {
             timeChangerApplied = Long.MIN_VALUE;
         }
 
-        if (mc.thePlayer.hurtTime > 0) comboCount = 0;
+        updateCombat(mc);
     }
 
 
@@ -186,8 +215,8 @@ public class PocketPvP {
             return;
         }
         for (String module : ClientConfig.enabled.keySet()) {
-            // Freelook is hold-to-use, not a toggle hotkey.
-            if ("Freelook".equals(module)) continue;
+            // Freelook and Zoom are hold-to-use, not toggle hotkeys.
+            if ("Freelook".equals(module) || "Zoom".equals(module)) continue;
             int key = ClientConfig.getModuleKey(module);
             if (key <= 0) continue;
             boolean down = Keyboard.isKeyDown(key);
@@ -240,7 +269,9 @@ public class PocketPvP {
     public void onFOV(FOVUpdateEvent event) {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == null || event.entity != mc.thePlayer) return;
-        boolean zoomDown = ClientConfig.isEnabled("Zoom");
+        int zoomKey = ClientConfig.getModuleKey("Zoom");
+        boolean zoomDown = ClientConfig.isEnabled("Zoom") && mc.currentScreen == null
+                && zoomKey > 0 && Keyboard.isKeyDown(zoomKey);
         if (zoomDown) {
             if (!zoomWasDown) {
                 oldSmoothCamera = mc.gameSettings.smoothCamera;
@@ -296,13 +327,41 @@ public class PocketPvP {
         }
     }
 
+    /** Only remembers the attempt; it counts once the server reports damage on the target. */
     @SubscribeEvent
     public void onAttack(AttackEntityEvent event) {
         Minecraft mc = Minecraft.getMinecraft();
-        if (event.entityPlayer != mc.thePlayer || event.target == null || mc.thePlayer == null) return;
-        if (ClientConfig.isEnabled("Combo Counter")) comboCount++;
-        if (ClientConfig.isEnabled("Reach Display")) {
-            lastReach = mc.thePlayer.getDistanceToEntity(event.target);
+        if (mc.thePlayer == null || event.entityPlayer != mc.thePlayer
+                || !(event.target instanceof EntityLivingBase)) return;
+        EntityLivingBase target = (EntityLivingBase) event.target;
+        if (target != pendingTarget) {
+            pendingTarget = target;
+            pendingHurtTime = target.hurtTime;
         }
+        pendingTicks = HIT_CONFIRM_TICKS;
+        pendingReach = reachTo(mc, target);
+    }
+
+    /** Distance from the eyes to the point of the hitbox the crosshair is on, or -1 if unknown. */
+    private static double reachTo(Minecraft mc, Entity target) {
+        MovingObjectPosition hit = mc.objectMouseOver;
+        if (hit == null || hit.entityHit != target || hit.hitVec == null) return -1.0D;
+        return mc.thePlayer.getPositionEyes(1.0F).distanceTo(hit.hitVec);
+    }
+
+    private void updateCombat(Minecraft mc) {
+        // hurtTime only jumps up when new damage arrives.
+        if (mc.thePlayer.hurtTime > ownHurtTime) comboCount = 0;
+        ownHurtTime = mc.thePlayer.hurtTime;
+
+        if (pendingTarget == null) return;
+        if (pendingTarget.hurtTime > pendingHurtTime) {
+            if (ClientConfig.isEnabled("Combo Counter")) comboCount++;
+            if (ClientConfig.isEnabled("Reach Display") && pendingReach >= 0.0D) lastReach = pendingReach;
+            pendingTarget = null;
+            return;
+        }
+        pendingHurtTime = pendingTarget.hurtTime;
+        if (--pendingTicks <= 0) pendingTarget = null;
     }
 }

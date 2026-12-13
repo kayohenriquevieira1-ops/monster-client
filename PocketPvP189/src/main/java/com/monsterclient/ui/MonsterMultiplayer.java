@@ -38,7 +38,7 @@ public class MonsterMultiplayer extends GuiMultiplayer {
         RenderUtils.roundedRect(7, 7, width - 14, 34, 6, 0xE50B0812);
         RenderUtils.border(7, 7, width - 14, 34, 1, 0xAA9D7650);
         RenderUtils.rect(14, 14, 2, 18, 0xFFB84B55);
-        drawCenteredString(fontRendererObj, "MONSTER CLIENT  /  CHRISTMAS", width / 2, 12, 0xFFF2E5D0);
+        drawCenteredString(fontRendererObj, com.pvpclient.Brand.TITLE + "  /  CHRISTMAS", width / 2, 12, 0xFFF2E5D0);
         drawCenteredString(fontRendererObj, "ESCOLHA SEU SERVIDOR", width / 2, 25, 0xFFB9A9C5);
 
         // Snow stays inside the list viewport, never over the outer margins or side edges.

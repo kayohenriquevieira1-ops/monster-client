@@ -1,162 +1,78 @@
 package com.monsterclient.ui;
 
+import com.pvpclient.Brand;
 import net.minecraft.client.gui.*;
-import net.minecraft.client.gui.inventory.GuiInventory;
-import org.lwjgl.opengl.GL11;
+import net.minecraft.util.ResourceLocation;
 import org.lwjgl.Sys;
 
 import java.io.IOException;
 
 /**
- * PocketPvP neon main menu. Native GuiButtons preserve mouse/touch navigation.
+ * Christmas main menu. Native GuiButtons preserve mouse/touch navigation.
+ * Positions are written for a 585x270 screen and scaled to fit any other size.
  */
 public class GuiMonsterMainMenu extends GuiScreen {
     private static final String DISCORD = "https://discord.gg/Pf4BUM47rd";
+    private static final String SKIN_PAGE = "https://www.minecraft.net/msaprofile/mygames/editskin";
+    private static final ResourceLocation BACKGROUND = new ResourceLocation("monsterclient", "textures/menu/background.png");
+    private static final ResourceLocation LOGO = new ResourceLocation("monsterclient", "textures/menu/logo.png");
+
+    private float scale;
     private float yaw = -18.0F;
     private boolean dragging;
     private int lastX;
-    private int leftX, leftY, leftW, leftH;
-    private int heroX, heroY, heroW, heroH;
+    private int chipX, chipY, chipW, chipH;
+
+    /** Horizontal design position, measured from the center of the screen. */
+    private int cx(float designX) { return Math.round(width / 2.0F + (designX - 292.5F) * scale); }
+    private int cy(float designY) { return Math.round(height / 2.0F + (designY - 135.0F) * scale); }
+    private int s(float value) { return Math.round(value * scale); }
 
     @Override
     public void initGui() {
         buttonList.clear();
-        int margin = Math.max(12, Math.min(24, width / 40));
-        leftX = margin + 52; // Reserve the upper-left for FCL's floating control.
-        leftY = margin + 22;
-        leftW = Math.max(190, Math.min(270, (int)(width * 0.32F)));
-        leftW = Math.min(leftW, Math.max(180, width - 2 * margin - 100));
-        leftH = Math.max(190, height - leftY - margin - 18);
-        heroX = leftX + leftW + margin;
-        heroY = leftY;
-        heroW = Math.max(100, width - heroX - margin);
-        heroH = leftH;
+        scale = Math.min(width / 585.0F, height / 270.0F);
+        MenuAvatar.load();
 
-        int buttonX = leftX + 16;
-        int buttonW = leftW - 32;
-        int buttonH = Math.max(22, Math.min(29, height / 12));
-        int gap = Math.max(7, Math.min(11, height / 42));
-        int quitH = Math.max(17, buttonH - 7);
-        int total = buttonH * 4 + quitH + gap * 4 + 9;
-        int startY = Math.max(leftY + 118, leftY + (leftH - total) / 2 + 24);
-        if (startY + total > leftY + leftH - 48) startY = leftY + leftH - total - 48;
+        buttonList.add(new MenuButton(0, cx(217.5F), cy(111), s(150), s(22), "singleplayer", scale, false));
+        buttonList.add(new MenuButton(1, cx(217.5F), cy(137), s(150), s(22), "multiplayer", scale, true));
+        buttonList.add(new MenuButton(2, cx(217.5F), cy(163), s(150), s(22), "modules", scale, false));
+        buttonList.add(new MenuButton(3, cx(217.5F), cy(190), s(48), s(17), "options", scale, false));
+        buttonList.add(new MenuButton(6, cx(268.5F), cy(190), s(48), s(17), "discord", scale, false));
+        buttonList.add(new MenuButton(5, cx(319.5F), cy(190), s(48), s(17), "language", scale, false));
+        buttonList.add(new MenuButton(4, width - s(49), height - s(23), s(39), s(15), "quit", scale, false));
 
-        buttonList.add(new NeonButton(0, buttonX, startY, buttonW, buttonH, "[>] SINGLEPLAYER"));
-        buttonList.add(new NeonButton(1, buttonX - 3, startY + buttonH + gap, buttonW + 6, buttonH + 9, "* MULTIPLAYER"));
-        buttonList.add(new NeonButton(2, buttonX, startY + 2 * buttonH + gap * 2 + 9, buttonW, buttonH, "[+] CLIENT MODULES"));
-        buttonList.add(new NeonButton(3, buttonX, startY + 3 * buttonH + gap * 3 + 9, buttonW, buttonH, "[=] OPTIONS"));
-        buttonList.add(new NeonButton(4, buttonX + buttonW / 4, startY + 4 * buttonH + gap * 4 + 9, buttonW / 2, quitH, "QUIT"));
-
-        int smallW = 34;
-        int smallY = Math.max(7, margin / 2);
-        buttonList.add(new NeonButton(5, width - margin - 2 * smallW - 8, smallY, smallW, 23, "EN"));
-        buttonList.add(new NeonButton(6, width - margin - smallW, smallY, smallW, 23, "D"));
-
-        int centerX = heroX + heroW / 2;
-        int actionY = heroY + heroH - 31;
-        int actionW = Math.max(76, Math.min(112, (heroW - 42) / 2));
-        buttonList.add(new NeonButton(7, centerX - actionW - 4, actionY, actionW, 22, "CHANGE SKIN"));
-        buttonList.add(new NeonButton(8, centerX + 4, actionY, actionW, 22, "FAVORITES"));
-    }
-
-    private void drawBackground() {
-        drawGradientRect(0, 0, width, height, 0xFF10091B, 0xFF05040A);
-        // Soft violet ambient light, with no long decorative divider lines.
-        RenderUtils.roundedRect(width / 2 - 150, -90, 390, 220, 100, 0x147E28C8);
-        RenderUtils.roundedRect(width - 330, height - 180, 420, 230, 110, 0x126D20B8);
-        RenderUtils.rect(0, 0, width, 2, 0xFFB34DFF);
-        RenderUtils.rect(0, height - 2, width, 2, 0xFF7625C9);
+        // Account chip in the top-right corner; tapping it opens the skin page.
+        String name = mc.getSession().getUsername();
+        chipH = s(20);
+        chipW = s(31) + fontRendererObj.getStringWidth(name);
+        chipX = width - chipW - s(10);
+        chipY = s(9);
+        buttonList.add(new MenuButton(7, chipX, chipY, chipW, chipH, null, scale, false));
     }
 
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         drawBackground();
-        drawBrand();
-        drawLeftPanel();
-        drawHeroPanel();
-        drawAccountCard();
-        drawFooter();
+        MenuSnow.draw(width, height);
+        MenuRender.texture(LOGO, cx(164.5F), cy(34), s(256), s(64), 0, 0, 1, 1, 0xFFFFFFFF);
+
+        MenuAvatar.drawBody(cx(485), cy(238), 64.0F * scale, yaw);
         super.drawScreen(mouseX, mouseY, partialTicks);
+
+        float head = 13.0F * scale;
+        MenuAvatar.drawHead(chipX + 5.0F * scale, chipY + (chipH - head) / 2.0F, head);
+        fontRendererObj.drawStringWithShadow(mc.getSession().getUsername(), chipX + s(23), chipY + (chipH - 8) / 2 + 1, 0xFFFFFFFF);
+        fontRendererObj.drawString(Brand.NAME + " 0.3.5", 10, height - 14, 0xFF2E2560);
     }
 
-    private void drawBrand() {
-        RenderUtils.roundedRect(leftX, 7, 27, 27, 8, 0xFF28113B);
-        RenderUtils.roundedRect(leftX + 2, 9, 23, 23, 7, 0xFF8D35D8);
-        fontRendererObj.drawStringWithShadow("M", leftX + 9, 15, 0xFFFFFFFF);
-        fontRendererObj.drawStringWithShadow("POCKET", leftX + 36, 10, 0xFFF8F0FF);
-        fontRendererObj.drawString("P V P   /   1.8.9", leftX + 36, 22, 0xFFB68BD2);
-    }
-
-    private void drawLeftPanel() {
-        // Layered card with a violet ambient edge instead of a hard rectangular frame.
-        RenderUtils.roundedRect(leftX - 2, leftY - 2, leftW + 4, leftH + 4, 10, 0x287D2DAD);
-        RenderUtils.roundedRect(leftX, leftY, leftW, leftH, 9, 0xF20B0812);
-        RenderUtils.roundedRect(leftX + 1, leftY + 1, 3, 58, 2, 0xFFB34DFF);
-
-        fontRendererObj.drawStringWithShadow("WELCOME BACK", leftX + 17, leftY + 17, 0xFFF4E9FF);
-        fontRendererObj.drawString("Choose your destination", leftX + 17, leftY + 31, 0xFFC6B5D5);
-
-        int footerY = leftY + leftH - 35;
-        RenderUtils.roundedRect(leftX + 14, footerY - 8, leftW - 28, 25, 5, 0x661D1128);
-        fontRendererObj.drawString("POCKETPVP  /  FORGE", leftX + 23, footerY, 0xFFD8C2E9);
-        fontRendererObj.drawString("Built for competitive PvP", leftX + 23, footerY + 11, 0xFFB7A6C7);
-    }
-
-    private void drawHeroPanel() {
-        RenderUtils.roundedRect(heroX - 2, heroY - 2, heroW + 4, heroH + 4, 12, 0x287D2DAD);
-        RenderUtils.roundedRect(heroX, heroY, heroW, heroH, 10, 0xE9090711);
-        RenderUtils.roundedRect(heroX + 12, heroY + 12, 4, 40, 2, 0xFF9B43E8);
-
-        fontRendererObj.drawStringWithShadow("PLAYER PROFILE", heroX + 26, heroY + 16, 0xFFF6EDFF);
-        fontRendererObj.drawString("YOUR CHARACTER", heroX + 26, heroY + 30, 0xFFAA91BE);
-
-        int centerX = heroX + heroW / 2;
-        int previewTop = heroY + 50;
-        int previewBottom = heroY + heroH - 76;
-        int previewHeight = Math.max(55, previewBottom - previewTop);
-        int floorW = Math.min(180, heroW - 34);
-        int floorY = previewBottom - 2;
-
-        // Soft pedestal and glow behind the avatar.
-        RenderUtils.roundedRect(centerX - floorW / 2 - 18, previewTop + 4,
-                floorW + 36, Math.max(55, previewHeight - 5), 18, 0x181A0C27);
-        RenderUtils.roundedRect(centerX - floorW / 2, floorY,
-                floorW, 15, 7, 0xAA211332);
-        RenderUtils.roundedRect(centerX - floorW / 2, floorY,
-                floorW, 2, 1, 0xFF9C3BE8);
-
-        float scale = Math.min(66.0F, Math.max(34.0F, previewHeight / 2.85F));
-        float modelCenterY = previewTop + previewHeight * 0.56F;
-        if (mc.thePlayer != null) {
-            // Render the real local player entity so the preview uses their actual Minecraft skin.
-            GuiInventory.drawEntityOnScreen(centerX, floorY + 8, (int) scale,
-                    yaw, 0.0F, mc.thePlayer);
-        }
-
-        String username = mc.getSession() == null ? "Player" : mc.getSession().getUsername();
-        drawCenteredString(fontRendererObj, username, centerX, heroY + heroH - 61, 0xFFF1E4FC);
-        drawCenteredString(fontRendererObj, "DRAG TO ROTATE", centerX, heroY + heroH - 49, 0xFFC1ADD4);
-        // These controls are registered in initGui() so they are not duplicated every frame.
-    }
-
-    private void drawAccountCard() {
-        int margin = Math.max(12, Math.min(24, width / 40));
-        int cardW = Math.min(190, Math.max(120, width / 4));
-        int cardX = width - margin - cardW;
-        int cardY = Math.max(7, margin / 2);
-        RenderUtils.roundedRect(cardX - 1, cardY - 1, cardW + 2, 29, 7, 0x337D2DAD);
-        RenderUtils.roundedRect(cardX, cardY, cardW, 27, 6, 0xE90D0916);
-        String name = mc.getSession() == null ? "Player" : mc.getSession().getUsername();
-        fontRendererObj.drawString(name, cardX + 10, cardY + 5, 0xFFF0E5FA);
-        fontRendererObj.drawString("\u25CF ONLINE", cardX + 10, cardY + 16, 0xFF78E3A5);
-    }
-
-    private void drawFooter() {
-        String status = "POCKETPVP  /  READY";
-        fontRendererObj.drawString(status, 12, height - 13, 0xFF9E8BAE);
-        String version = "MINECRAFT 1.8.9";
-        fontRendererObj.drawString(version, width - fontRendererObj.getStringWidth(version) - 12,
-                height - 13, 0xFF897895);
+    /** Fills the screen with the 2:1 artwork, cropping the excess. */
+    private void drawBackground() {
+        float screen = width / (float) height;
+        float u = screen < 2.0F ? (1.0F - screen / 2.0F) / 2.0F : 0.0F;
+        float v = screen > 2.0F ? 1.0F - 2.0F / screen : 0.0F;
+        // Crop only the sky on wide screens, so the snow ground stays visible.
+        MenuRender.texture(BACKGROUND, 0, 0, width, height, u, v, 1.0F - u, 1.0F, 0xFFFFFFFF);
     }
 
     @Override
@@ -182,12 +98,8 @@ public class GuiMonsterMainMenu extends GuiScreen {
                 }
                 break;
             case 7:
-                try { Sys.openURL("https://www.minecraft.net/msaprofile/mygames/editskin"); }
+                try { Sys.openURL(SKIN_PAGE); }
                 catch (Throwable ignored) { mc.displayGuiScreen(new GuiOptions(this, mc.gameSettings)); }
-                break;
-            case 8:
-                // Opens the saved multiplayer server list, including favorites.
-                mc.displayGuiScreen(new GuiMultiplayer(this));
                 break;
             default: break;
         }
@@ -195,14 +107,12 @@ public class GuiMonsterMainMenu extends GuiScreen {
 
     @Override
     protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
-        if (mouseButton == 0 && mouseX >= heroX && mouseX <= heroX + heroW
-                && mouseY >= heroY + 45 && mouseY <= heroY + heroH - 8) {
+        if (mouseButton == 0 && mouseX >= cx(440) && mouseX <= cx(530) && mouseY >= cy(100) && mouseY <= cy(245)) {
             dragging = true;
             lastX = mouseX;
         }
         super.mouseClicked(mouseX, mouseY, mouseButton);
     }
-
     @Override
     protected void mouseClickMove(int mouseX, int mouseY, int button, long elapsed) {
         if (dragging) { yaw += (mouseX - lastX) * 0.75F; lastX = mouseX; }

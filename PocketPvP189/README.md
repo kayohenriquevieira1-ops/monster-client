@@ -62,3 +62,12 @@ Consulte [TESTERS.md](TESTERS.md) para requisitos, instalação no FCL/Pojav/For
 - O menu principal passa a ter uma única implementação ativa (`GuiMonsterMainMenu`). O botão CLIENT MODULES abre a ClickGUI; o botão Discord fica desativado enquanto não houver convite configurado.
 - **Freelook:** mantenha `V` pressionado para olhar ao redor; solte para restaurar a câmera. Não é um botão de alternância.
 - O Time Changer altera o relógio do mundo local do cliente e pode não permanecer aplicado em servidores que sincronizam o horário.
+
+
+## Mudanças 0.3.5 (ainda não testadas em jogo)
+- Zoom funciona só enquanto a tecla é segurada (padrão: C; troque na configuração do módulo).
+- Combo conta apenas quando o alvo atacado toma dano.
+- Reach mede dos olhos até o ponto da hitbox na mira.
+- Botão "PocketPvP" no menu de pausa abre a ClickGUI.
+- Nome nas telas: Monster Client (definido em `Brand.java`; o logo é a imagem `textures/menu/logo.png`).
+- Novo menu principal de Natal com cenário, neve caindo e a skin da conta.

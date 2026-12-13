@@ -72,7 +72,7 @@ public class GuiMonsterVideoSubMenu extends GuiScreen {
         String title = category == Category.DETAILS ? "Details" : category == Category.ANIMATIONS ? "Animations" : "Performance";
         drawCenteredString(fontRendererObj, title, width / 2, 20, 0xFFFFFF);
         if (category == Category.PERFORMANCE)
-            drawCenteredString(fontRendererObj, "These switches change active PocketPvP modules", width / 2, 34, 0xFFBCA7D5);
+            drawCenteredString(fontRendererObj, "These switches change active " + com.pvpclient.Brand.NAME + " modules", width / 2, 34, 0xFFBCA7D5);
         super.drawScreen(mouseX, mouseY, partialTicks);
     }
 

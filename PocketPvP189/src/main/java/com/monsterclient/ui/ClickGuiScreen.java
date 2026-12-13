@@ -132,7 +132,7 @@ public class ClickGuiScreen extends GuiScreen {
         RenderUtils.rect(px + sideW, py + 12, 1, ph - 24, 0x553F2852);
         drawString(fontRendererObj, "MONSTER", px + 12, py + 14, 0xFFCE72FF);
         drawString(fontRendererObj, "CLIENT", px + 12, py + 27, 0xFF8F4BC2);
-        drawString(fontRendererObj, "POCKET PvP  /  1.8.9", px + 12, py + 48, 0xFF777181);
+        drawString(fontRendererObj, com.pvpclient.Brand.NAME + "  /  1.8.9", px + 12, py + 48, 0xFF777181);
 
         int sy = py + 68;
         for (int i = 0; i < TABS.length; i++) {

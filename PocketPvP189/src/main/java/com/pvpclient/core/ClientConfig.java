@@ -54,6 +54,7 @@ public final class ClientConfig {
         }
         // Each 1.7 animation switch is stored as an integer (0=OFF, 1=ON)
         // inside moduleSettings, preserving compatibility with existing JSON files.
+        ensureSetting("Zoom", "Atalho", org.lwjgl.input.Keyboard.KEY_C);
         ensureSetting("1.7 Animations", "blockHit", 0);
         ensureSetting("1.7 Animations", "eatAndDrink", 0);
         ensureSetting("1.7 Animations", "bow", 0);
