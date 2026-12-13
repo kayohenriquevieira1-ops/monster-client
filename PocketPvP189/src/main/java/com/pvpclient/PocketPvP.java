@@ -328,6 +328,11 @@ public class PocketPvP {
 
     @SubscribeEvent
     public void onRenderPre(RenderGameOverlayEvent.Pre event) {
+        // HELMET is the pumpkin blur drawn over the whole screen.
+        if (event.type == RenderGameOverlayEvent.ElementType.HELMET && ClientConfig.isEnabled("No Pumpkin")) {
+            event.setCanceled(true);
+            return;
+        }
         if (event.type != RenderGameOverlayEvent.ElementType.CROSSHAIRS
                 || !ClientConfig.isEnabled("Custom Crosshair")) return;
 

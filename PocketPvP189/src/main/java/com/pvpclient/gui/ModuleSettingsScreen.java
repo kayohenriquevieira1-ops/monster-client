@@ -79,6 +79,12 @@ public class ModuleSettingsScreen extends GuiScreen {
         } else if ("Zoom".equals(module)) {
             choice("ZOOM", "Nível de Zoom", "Aproximação", 1, "2x", "4x", "6x");
             toggle("ZOOM", "Câmera Suave", "Câmera suave", 0);
+        } else if ("Item Lock".equals(module)) {
+            toggle("NÃO DROPAR", "Espada", "Espada", 0);
+            toggle("NÃO DROPAR", "Arco", "Arco", 0);
+            toggle("NÃO DROPAR", "Ferramentas", "Ferramentas", 0);
+            toggle("NÃO DROPAR", "Vara", "Vara de pesca", 0);
+            toggle("NÃO DROPAR", "Maçã dourada", "Maçã dourada", 0);
         } else if ("Hit Color".equals(module)) {
             choice("COR", "Cor", "Cor do dano", 0, "Vermelho", "Laranja", "Roxo", "Ciano", "Verde", "Branco");
         } else if ("1.7 Animations".equals(module)) {

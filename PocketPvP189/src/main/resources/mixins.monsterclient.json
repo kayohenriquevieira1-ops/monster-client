@@ -22,7 +22,8 @@
     "MixinRendererLivingEntityHitColor",
     "MixinRendererLivingEntity",
     "MixinGuiPlayerTabOverlay",
-    "MixinRenderPlayer"
+    "MixinRenderPlayer",
+    "MixinEntityPlayerSPItemLock"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -100,6 +100,8 @@ public class ClickGuiScreen extends GuiScreen {
         if (n.equals("1.7 Animations")) return "Animações antigas da espada, itens e corpo";
         if (n.equals("Hit Color")) return "Destaca entidades durante o dano";
         if (n.equals("Clean Chat")) return "Oculta mensagens repetidas em sequencia";
+        if (n.equals("No Pumpkin")) return "Tira a abóbora da frente da tela";
+        if (n.equals("Item Lock")) return "Não deixa dropar itens importantes";
         return "Ative ou configure este recurso";
     }
 
