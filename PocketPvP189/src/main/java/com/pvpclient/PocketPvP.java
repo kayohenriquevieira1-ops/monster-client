@@ -19,6 +19,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraftforge.client.event.GuiScreenEvent;
+import net.minecraftforge.client.event.MouseEvent;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraftforge.client.event.FOVUpdateEvent;
 import net.minecraftforge.client.event.GuiOpenEvent;
@@ -56,6 +57,7 @@ public class PocketPvP {
     private static EntityLivingBase pendingTarget;
     private static int pendingHurtTime, pendingTicks, ownHurtTime;
     private static double pendingReach = -1.0D;
+    private static boolean attackClicked;
     private final HudRenderer hudRenderer = new HudRenderer();
     private final EntityCullingHandler entityCullingHandler = new EntityCullingHandler();
     private final CleanChatHandler cleanChatHandler = new CleanChatHandler();
@@ -91,6 +93,31 @@ public class PocketPvP {
     @SubscribeEvent
     public void onGuiOpen(GuiOpenEvent event) {
         if (event.gui instanceof GuiMainMenu) event.gui = new GuiMonsterMainMenu();
+    }
+
+    /** Remembers quick taps that start and end between two client ticks. */
+    @SubscribeEvent
+    public void onMouseClick(MouseEvent event) {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (event.buttonstate && mc.currentScreen == null
+                && event.button - 100 == mc.gameSettings.keyBindAttack.getKeyCode()) attackClicked = true;
+    }
+
+    /**
+     * 1.7 block hit: 1.8 ignores attack while an item is in use, so the arm never swings.
+     * This only plays the animation on this client: no packet is sent and nothing is attacked.
+     */
+    private void updateBlockHit(Minecraft mc) {
+        boolean attack = attackClicked || mc.gameSettings.keyBindAttack.isKeyDown();
+        attackClicked = false;
+        if (!attack || mc.currentScreen != null || !mc.thePlayer.isBlocking()
+                || !ClientConfig.isEnabled("1.7 Animations")
+                || !ClientConfig.isAnimationEnabled("blockHit")) return;
+        if (!mc.thePlayer.isSwingInProgress || mc.thePlayer.swingProgressInt >= 3
+                || mc.thePlayer.swingProgressInt < 0) {
+            mc.thePlayer.swingProgressInt = -1;
+            mc.thePlayer.isSwingInProgress = true;
+        }
     }
 
     /** Touch access to the ClickGUI. Top-right, away from the launcher's floating button. */
@@ -178,6 +205,7 @@ public class PocketPvP {
             timeChangerApplied = Long.MIN_VALUE;
         }
 
+        updateBlockHit(mc);
         updateCombat(mc);
     }
 
