@@ -20,6 +20,8 @@
     "MixinLayerArmorBaseRed",
     "MixinEntityPlayerSmoothSneak",
     "MixinRendererLivingEntityHitColor",
+    "MixinRendererLivingEntity",
+    "MixinGuiPlayerTabOverlay",
     "MixinRenderPlayer"
   ],
   "injectors": {
