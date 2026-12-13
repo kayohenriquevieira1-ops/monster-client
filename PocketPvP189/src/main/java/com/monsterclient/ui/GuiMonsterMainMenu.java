@@ -1,6 +1,7 @@
 package com.monsterclient.ui;
 
 import net.minecraft.client.gui.*;
+import net.minecraft.client.gui.inventory.GuiInventory;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.Sys;
 
@@ -126,20 +127,11 @@ public class GuiMonsterMainMenu extends GuiScreen {
 
         float scale = Math.min(66.0F, Math.max(34.0F, previewHeight / 2.85F));
         float modelCenterY = previewTop + previewHeight * 0.56F;
-        GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT
-                | GL11.GL_CURRENT_BIT | GL11.GL_TRANSFORM_BIT);
-        GL11.glEnable(GL11.GL_DEPTH_TEST);
-        GL11.glDepthMask(true);
-        GL11.glDisable(GL11.GL_TEXTURE_2D);
-        GL11.glDisable(GL11.GL_CULL_FACE);
-        GL11.glPushMatrix();
-        GL11.glTranslatef(centerX, modelCenterY, 0.0F);
-        GL11.glScalef(scale, -scale, scale); // Flip the GUI Y axis so the avatar stands upright.
-        DummyPlayer.render(yaw, true, true, true);
-        GL11.glPopMatrix();
-        GL11.glEnable(GL11.GL_TEXTURE_2D);
-        GL11.glDisable(GL11.GL_DEPTH_TEST);
-        GL11.glPopAttrib();
+        if (mc.thePlayer != null) {
+            // Render the real local player entity so the preview uses their actual Minecraft skin.
+            GuiInventory.drawEntityOnScreen(centerX, floorY + 8, (int) scale,
+                    yaw, 0.0F, mc.thePlayer);
+        }
 
         String username = mc.getSession() == null ? "Player" : mc.getSession().getUsername();
         drawCenteredString(fontRendererObj, username, centerX, heroY + heroH - 61, 0xFFF1E4FC);
