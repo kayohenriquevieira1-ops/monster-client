@@ -70,9 +70,8 @@ public final class ClientBadgeRenderer {
             net.minecraft.client.gui.Gui.drawModalRectWithCustomSizedTexture(
                     x, y, 0F, 0F, size, size, 16F, 16F);
         } finally {
-            GlStateManager.color(1F, 1F, 1F, 1F);
-            GlStateManager.disableBlend();
-            GlStateManager.enableLighting();
+            // Blend/lighting are restored by each caller: the TAB list and the
+            // world nametag need different states afterwards.
             GlStateManager.popMatrix();
         }
     }
