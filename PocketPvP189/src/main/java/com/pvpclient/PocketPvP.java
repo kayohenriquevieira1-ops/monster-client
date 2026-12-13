@@ -39,7 +39,7 @@ import net.minecraft.client.settings.KeyBinding;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 
-@Mod(modid = PocketPvP.MODID, name = Brand.NAME + " 1.8.9", version = "0.3.5", acceptedMinecraftVersions = "[1.8.9]")
+@Mod(modid = PocketPvP.MODID, name = Brand.NAME + " 1.8.9", version = "0.3.6", acceptedMinecraftVersions = "[1.8.9]")
 public class PocketPvP {
     public static final String MODID = "pocketpvp";
     private static KeyBinding clickGuiKey, hudEditorKey, sneakToggleKey;

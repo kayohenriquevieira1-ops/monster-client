@@ -13,9 +13,9 @@ buildscript {
 apply plugin: 'net.minecraftforge.gradle.forge'
 apply plugin: 'org.spongepowered.mixin'
 
-version = "0.3.5"
+version = "0.3.6"
 group = "com.monsterclient"
-archivesBaseName = "PocketPvP189"
+archivesBaseName = "MonsterClient"
 sourceCompatibility = targetCompatibility = '1.8'
 
 configurations {
