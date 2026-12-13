@@ -24,7 +24,7 @@ public final class ModuleCatalog {
             "1.7 Animations", "Combo Counter", "Reach Display"
     };
     private static final String[] VISUAL_MODULES = {
-            "Fullbright", "Custom Crosshair", "Time Changer", "Hit Color", "No Camera Shake"
+            "Fullbright", "Custom Crosshair", "Time Changer", "Hit Color", "No Camera Shake", "Client Badge"
     };
     private static final String[] OPTIMIZATION_MODULES = {
             "FPS Boost", "Entity Culling", "No Lag Particles", "Reduzir Partículas",
