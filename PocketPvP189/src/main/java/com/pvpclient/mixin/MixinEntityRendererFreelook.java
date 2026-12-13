@@ -24,4 +24,20 @@ public abstract class MixinEntityRendererFreelook {
     private float pocketpvp$cameraPitch(Entity entity) {
         return FreeLookController.cameraPitch(entity, entity.rotationPitch);
     }
+
+    // The camera blends the previous and current angles every frame. Both must come from the
+    // freelook camera, otherwise it shakes and snaps back towards the player's direction.
+    @Redirect(method = "orientCamera(F)V",
+            at = @At(value = "FIELD", target = "Lnet/minecraft/entity/Entity;prevRotationYaw:F", opcode = Opcodes.GETFIELD),
+            require = 0)
+    private float pocketpvp$previousCameraYaw(Entity entity) {
+        return FreeLookController.cameraYaw(entity, entity.prevRotationYaw);
+    }
+
+    @Redirect(method = "orientCamera(F)V",
+            at = @At(value = "FIELD", target = "Lnet/minecraft/entity/Entity;prevRotationPitch:F", opcode = Opcodes.GETFIELD),
+            require = 0)
+    private float pocketpvp$previousCameraPitch(Entity entity) {
+        return FreeLookController.cameraPitch(entity, entity.prevRotationPitch);
+    }
 }
