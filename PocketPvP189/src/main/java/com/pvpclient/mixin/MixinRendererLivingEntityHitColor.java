@@ -1,31 +1,37 @@
 package com.pvpclient.mixin;
 
 import com.pvpclient.core.ClientConfig;
-import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.client.renderer.entity.RendererLivingEntity;
+import net.minecraft.entity.EntityLivingBase;
+import org.lwjgl.opengl.GL11;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.Redirect;
+import java.nio.FloatBuffer;
 
-/** Configurable hurt tint using the renderer's native color-multiplier hook. */
+/**
+ * Hit Color. While an entity is hurt, vanilla always writes red into the overlay buffer and
+ * ignores getColorMultiplier, so the color is replaced right before it is sent to OpenGL.
+ */
 @Mixin(RendererLivingEntity.class)
 public abstract class MixinRendererLivingEntityHitColor {
-    @Inject(method = "getColorMultiplier", at = @At("HEAD"), cancellable = true, require = 0)
-    private void pocketpvp$editableHitColor(EntityLivingBase entity, float brightness, float partialTicks,
-            CallbackInfoReturnable<Integer> cir) {
-        if (!ClientConfig.isEnabled("Hit Color") || entity == null || entity.hurtTime <= 0) return;
+    private static final int[] COLORS = {0xFF3B3B, 0xFF9B35, 0xB44CFF, 0x35D9FF, 0x35E879, 0xFFFFFF};
 
-        int choice = ClientConfig.getSetting("Hit Color", "Cor", 0);
-        int rgb;
-        switch (choice) {
-            case 1: rgb = 0xFF9B35; break;
-            case 2: rgb = 0xB44CFF; break;
-            case 3: rgb = 0x35D9FF; break;
-            case 4: rgb = 0x35E879; break;
-            case 5: rgb = 0xFFFFFF; break;
-            default: rgb = 0xFF3B3B; break;
+    @Redirect(method = "setBrightness",
+            at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL11;glTexEnv(IILjava/nio/FloatBuffer;)V",
+                    remap = false),
+            require = 0)
+    private void monster$hitColor(int target, int name, FloatBuffer buffer,
+            EntityLivingBase entity, float partialTicks, boolean combineTextures) {
+        if (ClientConfig.isEnabled("Hit Color") && (entity.hurtTime > 0 || entity.deathTime > 0)) {
+            int choice = ClientConfig.getSetting("Hit Color", "Cor", 0);
+            int rgb = COLORS[Math.max(0, Math.min(COLORS.length - 1, choice))];
+            int position = buffer.position();
+            buffer.put(position, ((rgb >> 16) & 255) / 255.0F);
+            buffer.put(position + 1, ((rgb >> 8) & 255) / 255.0F);
+            buffer.put(position + 2, (rgb & 255) / 255.0F);
+            buffer.put(position + 3, 0.45F);
         }
-        cir.setReturnValue(0x66000000 | rgb);
+        GL11.glTexEnv(target, name, buffer);
     }
 }
