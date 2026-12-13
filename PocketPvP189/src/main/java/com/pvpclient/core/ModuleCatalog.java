@@ -27,7 +27,7 @@ public final class ModuleCatalog {
             "Fullbright", "Custom Crosshair", "Time Changer", "Hit Color", "No Camera Shake", "Client Badge", "No Pumpkin"
     };
     private static final String[] OPTIMIZATION_MODULES = {
-            "FPS Boost", "Entity Culling", "No Lag Particles", "Reduzir Partículas",
+            "FPS Boost", "Render Boost", "Entity Culling", "No Lag Particles", "Reduzir Partículas",
             "Otimizar Nuvens", "Otimizar Sombras"
     };
 

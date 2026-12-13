@@ -63,7 +63,7 @@ public class GuiMonsterMainMenu extends GuiScreen {
         float head = 13.0F * scale;
         MenuAvatar.drawHead(chipX + 5.0F * scale, chipY + (chipH - head) / 2.0F, head);
         fontRendererObj.drawStringWithShadow(mc.getSession().getUsername(), chipX + s(23), chipY + (chipH - 8) / 2 + 1, 0xFFFFFFFF);
-        fontRendererObj.drawString(Brand.NAME + " 0.3.6", 10, height - 14, 0xFF2E2560);
+        fontRendererObj.drawString(Brand.NAME + " 0.3.7", 10, height - 14, 0xFF2E2560);
     }
 
     /** Fills the screen with the 2:1 artwork, cropping the excess. */

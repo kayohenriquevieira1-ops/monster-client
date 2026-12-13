@@ -45,7 +45,7 @@ public final class ClientConfig {
                 "Otimizar Nuvens", "Otimizar Sombras", "Custom Crosshair",
                 "Combo Counter", "Reach Display", "Zoom", "Time Changer", "Freelook",
                 "1.7 Animations", "Hit Color", "Clean Chat", "No Camera Shake", "Client Badge",
-                "No Pumpkin", "Item Lock"};
+                "No Pumpkin", "Item Lock", "Render Boost"};
         int index = 0;
         for (String n : names) {
             if (!enabled.containsKey(n)) enabled.put(n, !isExperimentalModule(n));
@@ -90,7 +90,8 @@ public final class ClientConfig {
                 || "No Lag Particles".equals(n)
                 || "Hit Color".equals(n) || "Clean Chat".equals(n) || "No Camera Shake".equals(n)
                 || "ToggleSneak".equals(n)
-                || "No Pumpkin".equals(n) || "Item Lock".equals(n);
+                || "No Pumpkin".equals(n) || "Item Lock".equals(n)
+                || "Render Boost".equals(n);
     }
     public static boolean isEnabled(String n) {
         return Boolean.TRUE.equals(enabled.get(n)) && ServerProfileManager.isModuleAllowed(Minecraft.getMinecraft(), n);

@@ -101,6 +101,7 @@ public class ClickGuiScreen extends GuiScreen {
         if (n.equals("Hit Color")) return "Destaca entidades durante o dano";
         if (n.equals("Clean Chat")) return "Oculta mensagens repetidas em sequencia";
         if (n.equals("No Pumpkin")) return "Tira a abóbora da frente da tela";
+        if (n.equals("Render Boost")) return "Desenha menos coisas pra ganhar FPS";
         if (n.equals("Item Lock")) return "Não deixa dropar itens importantes";
         return "Ative ou configure este recurso";
     }

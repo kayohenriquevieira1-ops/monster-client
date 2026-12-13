@@ -23,7 +23,10 @@
     "MixinRendererLivingEntity",
     "MixinGuiPlayerTabOverlay",
     "MixinRenderPlayer",
-    "MixinEntityPlayerSPItemLock"
+    "MixinEntityPlayerSPItemLock",
+    "MixinTextureMapBoost",
+    "MixinRenderManagerBoost",
+    "MixinTileEntityDispatcherBoost"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -79,6 +79,10 @@ public class ModuleSettingsScreen extends GuiScreen {
         } else if ("Zoom".equals(module)) {
             choice("ZOOM", "Nível de Zoom", "Aproximação", 1, "2x", "4x", "6x");
             toggle("ZOOM", "Câmera Suave", "Câmera suave", 0);
+        } else if ("Render Boost".equals(module)) {
+            toggle("GANHAR FPS", "Animacoes", "Parar água e lava", 0);
+            toggle("GANHAR FPS", "Itens", "Ocultar itens longe", 0);
+            toggle("GANHAR FPS", "Blocos", "Ocultar baús longe", 0);
         } else if ("Item Lock".equals(module)) {
             toggle("NÃO DROPAR", "Espada", "Espada", 0);
             toggle("NÃO DROPAR", "Arco", "Arco", 0);
