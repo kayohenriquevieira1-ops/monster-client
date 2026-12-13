@@ -50,6 +50,12 @@ public class GuiMonsterMainMenu extends GuiScreen {
         int smallY = Math.max(7, margin / 2);
         buttonList.add(new NeonButton(5, width - margin - 2 * smallW - 8, smallY, smallW, 23, "EN"));
         buttonList.add(new NeonButton(6, width - margin - smallW, smallY, smallW, 23, "D"));
+
+        int centerX = heroX + heroW / 2;
+        int actionY = heroY + heroH - 31;
+        int actionW = Math.max(76, Math.min(112, (heroW - 42) / 2));
+        buttonList.add(new NeonButton(7, centerX - actionW - 4, actionY, actionW, 22, "CHANGE SKIN"));
+        buttonList.add(new NeonButton(8, centerX + 4, actionY, actionW, 22, "FAVORITES"));
     }
 
     private void drawBackground() {
@@ -138,10 +144,7 @@ public class GuiMonsterMainMenu extends GuiScreen {
         String username = mc.getSession() == null ? "Player" : mc.getSession().getUsername();
         drawCenteredString(fontRendererObj, username, centerX, heroY + heroH - 61, 0xFFF1E4FC);
         drawCenteredString(fontRendererObj, "DRAG TO ROTATE", centerX, heroY + heroH - 49, 0xFFC1ADD4);
-        int actionY = heroY + heroH - 31;
-        int actionW = Math.max(76, Math.min(112, (heroW - 42) / 2));
-        buttonList.add(new NeonButton(7, centerX - actionW - 4, actionY, actionW, 22, "CHANGE SKIN"));
-        buttonList.add(new NeonButton(8, centerX + 4, actionY, actionW, 22, "FAVORITES"));
+        // These controls are registered in initGui() so they are not duplicated every frame.
     }
 
     private void drawAccountCard() {
