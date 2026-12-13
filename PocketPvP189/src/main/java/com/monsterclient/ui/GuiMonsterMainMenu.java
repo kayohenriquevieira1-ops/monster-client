@@ -21,7 +21,7 @@ public class GuiMonsterMainMenu extends GuiScreen {
     public void initGui() {
         buttonList.clear();
         int margin = Math.max(12, Math.min(24, width / 40));
-        leftX = margin;
+        leftX = margin + 52; // Reserve the upper-left for FCL's floating control.
         leftY = margin + 22;
         leftW = Math.max(190, Math.min(270, (int)(width * 0.32F)));
         leftW = Math.min(leftW, Math.max(180, width - 2 * margin - 100));
@@ -33,22 +33,23 @@ public class GuiMonsterMainMenu extends GuiScreen {
 
         int buttonX = leftX + 16;
         int buttonW = leftW - 32;
-        int buttonH = Math.max(23, Math.min(31, height / 11));
+        int buttonH = Math.max(22, Math.min(29, height / 12));
         int gap = Math.max(7, Math.min(11, height / 42));
-        int total = buttonH * 5 + gap * 4;
+        int quitH = Math.max(17, buttonH - 7);
+        int total = buttonH * 4 + quitH + gap * 4 + 9;
         int startY = Math.max(leftY + 118, leftY + (leftH - total) / 2 + 24);
         if (startY + total > leftY + leftH - 48) startY = leftY + leftH - total - 48;
 
-        buttonList.add(new NeonButton(0, buttonX, startY, buttonW, buttonH, "SINGLEPLAYER"));
-        buttonList.add(new NeonButton(1, buttonX, startY + buttonH + gap, buttonW, buttonH, "MULTIPLAYER"));
-        buttonList.add(new NeonButton(2, buttonX, startY + 2 * (buttonH + gap), buttonW, buttonH, "CLIENT MODULES"));
-        buttonList.add(new NeonButton(3, buttonX, startY + 3 * (buttonH + gap), buttonW, buttonH, "OPTIONS"));
-        buttonList.add(new NeonButton(4, buttonX, startY + 4 * (buttonH + gap), buttonW, buttonH, "QUIT GAME"));
+        buttonList.add(new NeonButton(0, buttonX, startY, buttonW, buttonH, "[>] SINGLEPLAYER"));
+        buttonList.add(new NeonButton(1, buttonX - 3, startY + buttonH + gap, buttonW + 6, buttonH + 9, "* MULTIPLAYER"));
+        buttonList.add(new NeonButton(2, buttonX, startY + 2 * buttonH + gap * 2 + 9, buttonW, buttonH, "[+] CLIENT MODULES"));
+        buttonList.add(new NeonButton(3, buttonX, startY + 3 * buttonH + gap * 3 + 9, buttonW, buttonH, "[=] OPTIONS"));
+        buttonList.add(new NeonButton(4, buttonX + buttonW / 4, startY + 4 * buttonH + gap * 4 + 9, buttonW / 2, quitH, "QUIT"));
 
         int smallW = 34;
         int smallY = Math.max(7, margin / 2);
         buttonList.add(new NeonButton(5, width - margin - 2 * smallW - 8, smallY, smallW, 23, "EN"));
-        buttonList.add(new NeonButton(6, width - margin - smallW, smallY, smallW, 23, "DC"));
+        buttonList.add(new NeonButton(6, width - margin - smallW, smallY, smallW, 23, "D"));
     }
 
     private void drawBackground() {
@@ -86,13 +87,12 @@ public class GuiMonsterMainMenu extends GuiScreen {
         RenderUtils.roundedRect(leftX + 1, leftY + 1, 3, 58, 2, 0xFFB34DFF);
 
         fontRendererObj.drawStringWithShadow("WELCOME BACK", leftX + 17, leftY + 17, 0xFFF4E9FF);
-        fontRendererObj.drawString("Choose your destination", leftX + 17, leftY + 31, 0xFF9C88AA);
-        fontRendererObj.drawString("PLAY", leftX + 17, leftY + 69, 0xFFCA8BFF);
+        fontRendererObj.drawString("Choose your destination", leftX + 17, leftY + 31, 0xFFC6B5D5);
 
         int footerY = leftY + leftH - 35;
         RenderUtils.roundedRect(leftX + 14, footerY - 8, leftW - 28, 25, 5, 0x661D1128);
         fontRendererObj.drawString("POCKETPVP  /  FORGE", leftX + 23, footerY, 0xFFD8C2E9);
-        fontRendererObj.drawString("Built for competitive PvP", leftX + 23, footerY + 11, 0xFF897A98);
+        fontRendererObj.drawString("Built for competitive PvP", leftX + 23, footerY + 11, 0xFFB7A6C7);
     }
 
     private void drawHeroPanel() {
@@ -105,7 +105,7 @@ public class GuiMonsterMainMenu extends GuiScreen {
 
         int centerX = heroX + heroW / 2;
         int previewTop = heroY + 50;
-        int previewBottom = heroY + heroH - 43;
+        int previewBottom = heroY + heroH - 76;
         int previewHeight = Math.max(55, previewBottom - previewTop);
         int floorW = Math.min(180, heroW - 34);
         int floorY = previewBottom - 2;
@@ -118,7 +118,7 @@ public class GuiMonsterMainMenu extends GuiScreen {
         RenderUtils.roundedRect(centerX - floorW / 2, floorY,
                 floorW, 2, 1, 0xFF9C3BE8);
 
-        float scale = Math.min(48.0F, Math.max(25.0F, previewHeight / 3.65F));
+        float scale = Math.min(66.0F, Math.max(34.0F, previewHeight / 2.85F));
         float modelCenterY = previewTop + previewHeight * 0.56F;
         GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT
                 | GL11.GL_CURRENT_BIT | GL11.GL_TRANSFORM_BIT);
@@ -128,7 +128,7 @@ public class GuiMonsterMainMenu extends GuiScreen {
         GL11.glDisable(GL11.GL_CULL_FACE);
         GL11.glPushMatrix();
         GL11.glTranslatef(centerX, modelCenterY, 0.0F);
-        GL11.glScalef(scale, scale, scale);
+        GL11.glScalef(scale, -scale, scale); // Flip the GUI Y axis so the avatar stands upright.
         DummyPlayer.render(yaw, true, true, true);
         GL11.glPopMatrix();
         GL11.glEnable(GL11.GL_TEXTURE_2D);
@@ -136,8 +136,12 @@ public class GuiMonsterMainMenu extends GuiScreen {
         GL11.glPopAttrib();
 
         String username = mc.getSession() == null ? "Player" : mc.getSession().getUsername();
-        drawCenteredString(fontRendererObj, username, centerX, heroY + heroH - 27, 0xFFF1E4FC);
-        drawCenteredString(fontRendererObj, "DRAG TO ROTATE", centerX, heroY + heroH - 15, 0xFF9A83AD);
+        drawCenteredString(fontRendererObj, username, centerX, heroY + heroH - 61, 0xFFF1E4FC);
+        drawCenteredString(fontRendererObj, "DRAG TO ROTATE", centerX, heroY + heroH - 49, 0xFFC1ADD4);
+        int actionY = heroY + heroH - 31;
+        int actionW = Math.max(76, Math.min(112, (heroW - 42) / 2));
+        buttonList.add(new NeonButton(7, centerX - actionW - 4, actionY, actionW, 22, "CHANGE SKIN"));
+        buttonList.add(new NeonButton(8, centerX + 4, actionY, actionW, 22, "FAVORITES"));
     }
 
     private void drawAccountCard() {
@@ -181,6 +185,14 @@ public class GuiMonsterMainMenu extends GuiScreen {
                         }
                     });
                 }
+                break;
+            case 7:
+                try { Sys.openURL("https://www.minecraft.net/msaprofile/mygames/editskin"); }
+                catch (Throwable ignored) { mc.displayGuiScreen(new GuiOptions(this, mc.gameSettings)); }
+                break;
+            case 8:
+                // Opens the saved multiplayer server list, including favorites.
+                mc.displayGuiScreen(new GuiMultiplayer(this));
                 break;
             default: break;
         }
