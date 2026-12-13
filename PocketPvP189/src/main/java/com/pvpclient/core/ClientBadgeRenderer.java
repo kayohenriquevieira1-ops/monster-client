@@ -1,14 +1,36 @@
 package com.pvpclient.core;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.util.ResourceLocation;
 import java.awt.image.BufferedImage;
 
-/** Pixel-art Monster Client badge generated at runtime to avoid a binary asset dependency. */
+/** Pixel-art 16x16 badge, based on the supplied Monster Client artwork. */
 public final class ClientBadgeRenderer {
     private static ResourceLocation texture;
     private static boolean attempted;
+
+    // 0 transparent, 1 outline, 2 deep purple, 3 neon purple, 4 lilac highlight.
+    private static final int[][] ICON_PIXELS = {
+        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+        {0,1,1,1,0,0,0,0,0,0,0,0,0,1,1,1},
+        {1,2,4,3,1,0,0,0,0,0,0,1,3,4,2,1},
+        {1,2,3,4,3,1,0,0,0,0,1,3,4,3,2,1},
+        {1,2,3,3,4,3,1,0,0,1,3,4,3,3,2,1},
+        {1,2,3,2,3,4,3,1,1,3,4,3,2,3,2,1},
+        {1,2,3,2,2,3,4,3,3,4,3,2,2,3,2,1},
+        {1,2,3,2,1,2,3,4,4,3,2,1,2,3,2,1},
+        {1,2,3,2,1,1,2,3,3,2,1,1,2,3,2,1},
+        {1,2,3,2,1,0,1,2,2,1,0,1,2,3,2,1},
+        {1,2,3,2,1,0,0,1,1,0,0,1,2,3,2,1},
+        {1,2,3,2,1,0,0,0,0,0,0,1,2,3,2,1},
+        {1,2,3,2,1,0,0,0,0,0,0,1,2,3,2,1},
+        {1,2,2,2,1,0,0,0,0,0,0,1,2,2,2,1},
+        {0,1,1,1,0,0,0,0,0,0,0,0,1,1,1,0},
+        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}
+    };
+
     private ClientBadgeRenderer() {}
 
     private static void ensureTexture() {
@@ -16,49 +38,42 @@ public final class ClientBadgeRenderer {
         attempted = true;
         try {
             BufferedImage image = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
-            int dark = 0xFF1E1B4B;
-            int purple = 0xFFA855F7;
-            int glow = 0xFFD8B4FE;
-            int[][] pixels = {
-                {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
-                {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
-                {0,0,0,dark,dark,0,0,0,0,0,dark,dark,0,0,0,0},
-                {0,0,dark,purple,purple,dark,0,0,0,dark,purple,purple,dark,0,0,0},
-                {0,0,dark,purple,glow,purple,dark,0,dark,purple,glow,purple,dark,0,0,0},
-                {0,0,dark,purple,purple,purple,dark,0,dark,purple,purple,purple,dark,0,0,0},
-                {0,0,dark,purple,purple,purple,dark,0,dark,purple,purple,purple,dark,0,0,0},
-                {0,0,dark,purple,purple,purple,dark,0,dark,purple,purple,purple,dark,0,0,0},
-                {0,0,dark,purple,purple,purple,dark,dark,dark,purple,purple,purple,dark,0,0,0},
-                {0,0,dark,purple,purple,purple,purple,dark,purple,purple,purple,purple,dark,0,0,0},
-                {0,0,dark,purple,purple,purple,purple,dark,purple,purple,purple,purple,dark,0,0,0},
-                {0,0,dark,purple,purple,purple,dark,0,dark,purple,purple,purple,dark,0,0,0},
-                {0,0,dark,purple,purple,dark,0,0,0,dark,purple,purple,dark,0,0,0},
-                {0,0,0,dark,dark,0,0,0,0,0,dark,dark,0,0,0,0},
-                {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
-                {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}
+            final int[] colors = {
+                0x00000000, 0xFF1E1B4B, 0xFF7E22CE, 0xFFA855F7, 0xFFD8B4FE
             };
-            for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
-                int value = pixels[y][x];
-                if (value != 0) image.setRGB(x, y, value);
+            for (int y = 0; y < 16; y++) {
+                for (int x = 0; x < 16; x++) {
+                    image.setRGB(x, y, colors[ICON_PIXELS[y][x]]);
+                }
             }
             texture = Minecraft.getMinecraft().getTextureManager()
-                    .getDynamicTextureLocation("pocketpvp_client_badge", new DynamicTexture(image));
+                    .getDynamicTextureLocation("monster_badge", new DynamicTexture(image));
         } catch (Throwable error) {
             attempted = false;
-            System.err.println("[POCKETPVP] Nao foi possivel criar o Client Badge: " + error.getMessage());
+            System.err.println("[POCKETPVP] Failed to create Client Badge texture: " + error.getMessage());
         }
     }
 
+    /** Draws the badge at the requested GUI/nametag coordinates. */
     public static void draw(int x, int y, int size) {
         ensureTexture();
         if (texture == null) return;
         Minecraft mc = Minecraft.getMinecraft();
-        net.minecraft.client.renderer.GlStateManager.disableLighting();
-        net.minecraft.client.renderer.GlStateManager.enableBlend();
-        net.minecraft.client.renderer.GlStateManager.color(1F, 1F, 1F, 1F);
-        mc.getTextureManager().bindTexture(texture);
-        net.minecraft.client.gui.Gui.drawModalRectWithCustomSizedTexture(x, y, 0F, 0F, size, size, 16F, 16F);
-        net.minecraft.client.renderer.GlStateManager.color(1F, 1F, 1F, 1F);
-        net.minecraft.client.renderer.GlStateManager.disableBlend();
+        GlStateManager.pushMatrix();
+        try {
+            GlStateManager.enableTexture2D();
+            GlStateManager.enableBlend();
+            GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
+            GlStateManager.disableLighting();
+            GlStateManager.color(1F, 1F, 1F, 1F);
+            mc.getTextureManager().bindTexture(texture);
+            net.minecraft.client.gui.Gui.drawModalRectWithCustomSizedTexture(
+                    x, y, 0F, 0F, size, size, 16F, 16F);
+        } finally {
+            GlStateManager.color(1F, 1F, 1F, 1F);
+            GlStateManager.disableBlend();
+            GlStateManager.enableLighting();
+            GlStateManager.popMatrix();
+        }
     }
 }
