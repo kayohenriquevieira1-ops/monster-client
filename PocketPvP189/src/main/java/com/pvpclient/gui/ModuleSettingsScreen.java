@@ -1,94 +1,323 @@
 package com.pvpclient.gui;
 
 import com.monsterclient.ui.ClickGuiScreen;
-import com.pvpclient.core.ClientConfig;
-import com.monsterclient.ui.NeonButton;
 import com.monsterclient.ui.RenderUtils;
-import net.minecraft.client.gui.GuiButton;
+import com.pvpclient.core.ClientConfig;
+import com.pvpclient.core.ServerProfileManager;
 import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.gui.ScaledResolution;
+import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
+import org.lwjgl.opengl.GL11;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import org.lwjgl.input.Mouse;
-import org.lwjgl.input.Keyboard;
 
+/** Settings of one module: header with on/off switch, grouped rows and a fixed footer. */
 public class ModuleSettingsScreen extends GuiScreen {
+    private static final int HEADER_H = 44, FOOTER_H = 32, ROW_H = 24, GAP = 4, SECTION_H = 15;
+
     private final String module;
     private final GuiScreen parent;
     private final List<Setting> settings = new ArrayList<Setting>();
-    private int panelX, panelY, panelW = 280, panelH, scroll;
+    private int panelX, panelY, panelW, panelH, scroll, columns;
     private boolean waitingForKey;
+    private boolean pressed, dragging;
+    private int pressX, pressY, pressScroll;
+
     private static final class Setting {
-        final String name; final String[] choices; final int min,max; final boolean slider;
-        Setting(String n,String... c){name=n;choices=c;min=0;max=c.length-1;slider=false;}
-        Setting(String n,int lo,int hi){name=n;choices=null;min=lo;max=hi;slider=true;}
+        final String section, key, label;
+        final String[] choices;
+        final int min, max, def;
+
+        /** List of options; "ON","OFF" is drawn as a switch. */
+        Setting(String section, String key, String label, int def, String... choices) {
+            this.section = section; this.key = key; this.label = label; this.def = def;
+            this.choices = choices; this.min = 0; this.max = choices.length - 1;
+        }
+
+        /** Number with - and + buttons. */
+        Setting(String section, String key, String label, int def, int min, int max) {
+            this.section = section; this.key = key; this.label = label; this.def = def;
+            this.choices = null; this.min = min; this.max = max;
+        }
+
+        boolean isSwitch() {
+            return choices != null && choices.length == 2 && "ON".equals(choices[0]);
+        }
     }
-    public ModuleSettingsScreen(String module){this(module,new ClickGuiScreen());}
-    public ModuleSettingsScreen(String module,GuiScreen parent){this.module=module;this.parent=parent==null?new ClickGuiScreen():parent;buildSettings();}
-    private int value(Setting s){
-        int d=0;
-        if("Horário".equals(s.name))d=2;
-        else if("Nível de Zoom".equals(s.name))d=1;
-        else if("Tamanho".equals(s.name))d=8;
-        else if("Espessura".equals(s.name))d=2;
-        else if("Forca".equals(s.name))d=8;
-        else if("Escala".equals(s.name))d=1;
-        else if("Distância de Renderização".equals(s.name))d=8;
-        else if("Partículas".equals(s.name))d=2;
-        else if("Sombras de Entidades".equals(s.name))d=1;
-        else if("VBO".equals(s.name))d=0;
-        return ClientConfig.getSetting(module,s.name,d);
+
+    public ModuleSettingsScreen(String module) { this(module, new ClickGuiScreen()); }
+
+    public ModuleSettingsScreen(String module, GuiScreen parent) {
+        this.module = module;
+        this.parent = parent == null ? new ClickGuiScreen() : parent;
+        buildSettings();
     }
-    private void buildSettings(){
+
+    private void toggle(String section, String key, String label, int def) {
+        settings.add(new Setting(section, key, label, def, "ON", "OFF"));
+    }
+
+    private void choice(String section, String key, String label, int def, String... choices) {
+        settings.add(new Setting(section, key, label, def, choices));
+    }
+
+    private void number(String section, String key, String label, int def, int min, int max) {
+        settings.add(new Setting(section, key, label, def, min, max));
+    }
+
+    private void buildSettings() {
         settings.clear();
-        if("Time Changer".equals(module))settings.add(new Setting("Horário","Dia (1000)","Pôr do Sol (12500)","Noite (18000)"));
-        else if("Custom Crosshair".equals(module)){settings.add(new Setting("Estilo","Cruz","Ponto","Círculo"));settings.add(new Setting("Tamanho",2,20));settings.add(new Setting("Espessura",1,8));settings.add(new Setting("Cor","Roxo Neon","Branco","Vermelho","Ciano"));}
-        else if("Zoom".equals(module)){settings.add(new Setting("Nível de Zoom","2x","4x","6x"));settings.add(new Setting("Câmera Suave","ON","OFF"));}
-        else if("Hit Color".equals(module)){settings.add(new Setting("Cor","Vermelho","Laranja","Roxo","Ciano","Verde","Branco"));}
-        else if("1.7 Animations".equals(module)){settings.add(new Setting("blockHit","ON","OFF"));settings.add(new Setting("eatAndDrink","ON","OFF"));settings.add(new Setting("bow","ON","OFF"));settings.add(new Setting("redArmor","ON","OFF"));settings.add(new Setting("thirdPersonBlock","ON","OFF"));settings.add(new Setting("smoothSneak","ON","OFF"));settings.add(new Setting("Estilo","1.7 Classico","1.7 Suave"));settings.add(new Setting("Forca",1,10));}
-        else if("Keys".equals(module)){settings.add(new Setting("Mostrar Título","ON","OFF"));settings.add(new Setting("Mostrar SPACE","ON","OFF"));settings.add(new Setting("Estilo","Neon","Minimal","Clássico"));settings.add(new Setting("Escala","Pequena","Normal","Grande"));}
-        else if("CPS".equals(module)){settings.add(new Setting("Exibir Esquerdo","ON","OFF"));settings.add(new Setting("Exibir Direito","ON","OFF"));settings.add(new Setting("Mostrar Fundo","ON","OFF"));settings.add(new Setting("Formato","Completo","Compacto"));settings.add(new Setting("Escala","Pequena","Normal","Grande"));}
-        else if("FPS Boost".equals(module)){settings.add(new Setting("Distância de Renderização",2,16));settings.add(new Setting("Partículas","Todas","Reduzidas","Mínimas"));settings.add(new Setting("Nuvens","Desligadas","Rápidas","Detalhadas"));settings.add(new Setting("Iluminação Suave","Desligada","Mínima","Máxima"));settings.add(new Setting("Sombras de Entidades","ON","OFF"));settings.add(new Setting("VBO","ON","OFF"));settings.add(new Setting("Mipmaps",0,4));}
-        panelH=116+settings.size()*31+42;
-    }
-    private void returnToParent(){mc.displayGuiScreen(parent);}
-    @Override public void initGui(){
-        buttonList.clear();panelW=Math.min(340,Math.max(250,width-16));panelH=Math.min(height-16,116+settings.size()*31+42);
-        panelX=(width-panelW)/2;panelY=(height-panelH)/2;
-        int maxScroll=Math.max(0,settings.size()*31-(panelH-112));scroll=Math.max(0,Math.min(scroll,maxScroll));
-        for(int i=0;i<settings.size();i++){int y=panelY+63+i*31-scroll;if(y<panelY+54||y>panelY+panelH-57)continue;Setting s=settings.get(i);if(s.slider){buttonList.add(new NeonButton(i*2+1,panelX+14,y,34,22,"-"));buttonList.add(new NeonButton(i*2+2,panelX+panelW-48,y,34,22,"+"));}else buttonList.add(new NeonButton(i+100,panelX+14,y,panelW-28,22,label(s)));}
-        buttonList.add(new NeonButton(800,panelX+14,panelY+panelH-58,panelW-28,22,keyLabel()));
-        buttonList.add(new NeonButton(900,panelX+14,panelY+panelH-31,panelW-28,22,"VOLTAR PARA MODULOS"));
-    }
-    private String keyLabel(){int key=ClientConfig.getModuleKey(module);return waitingForKey?"PRESSIONE UMA TECLA...":("Freelook".equals(module)||"Zoom".equals(module)?"TECLA (SEGURAR): ":"ATALHO: ")+(key==0?"NENHUM":Keyboard.getKeyName(key));}
-    private String label(Setting s){int v=value(s);String name=s.name; if("blockHit".equals(name))name="Bater defendendo";else if("eatAndDrink".equals(name))name="Swing ao comer/beber";else if("bow".equals(name))name="Swing ao puxar arco";else if("redArmor".equals(name))name="Armadura vermelha";else if("thirdPersonBlock".equals(name))name="Bloqueio em 3ª pessoa";else if("smoothSneak".equals(name))name="Agachar suave";return name+": "+(s.choices==null?String.valueOf(v):s.choices[Math.max(0,Math.min(v,s.choices.length-1))]);}
-    @Override protected void actionPerformed(GuiButton b){
-        if(b.id==900){returnToParent();return;}
-        if(b.id==800){waitingForKey=true;initGui();return;}
-        for(int i=0;i<settings.size();i++){Setting s=settings.get(i);int v=value(s);
-            if(s.slider&&(b.id==i*2+1||b.id==i*2+2)){ClientConfig.setSetting(module,s.name,Math.max(s.min,Math.min(s.max,v+(b.id==i*2+1?-1:1))));initGui();return;}
-            if(!s.slider&&b.id==i+100){ClientConfig.setSetting(module,s.name,(v+1)%s.choices.length);initGui();return;}
+        if ("Time Changer".equals(module)) {
+            choice("MUNDO", "Horário", "Horário", 2, "Dia", "Pôr do sol", "Noite");
+        } else if ("Custom Crosshair".equals(module)) {
+            choice("MIRA", "Estilo", "Formato", 0, "Cruz", "Ponto", "Círculo");
+            choice("MIRA", "Cor", "Cor", 0, "Roxo neon", "Branco", "Vermelho", "Ciano");
+            number("TAMANHO", "Tamanho", "Tamanho", 8, 2, 20);
+            number("TAMANHO", "Espessura", "Espessura", 2, 1, 8);
+        } else if ("Zoom".equals(module)) {
+            choice("ZOOM", "Nível de Zoom", "Aproximação", 1, "2x", "4x", "6x");
+            toggle("ZOOM", "Câmera Suave", "Câmera suave", 0);
+        } else if ("Hit Color".equals(module)) {
+            choice("COR", "Cor", "Cor do dano", 0, "Vermelho", "Laranja", "Roxo", "Ciano", "Verde", "Branco");
+        } else if ("1.7 Animations".equals(module)) {
+            toggle("ESPADA E ITENS", "blockHit", "Bater defendendo", 0);
+            toggle("ESPADA E ITENS", "eatAndDrink", "Bater comendo", 0);
+            toggle("ESPADA E ITENS", "bow", "Bater com arco", 0);
+            toggle("ESPADA E ITENS", "thirdPersonBlock", "Bloqueio em F5", 0);
+            toggle("CORPO", "redArmor", "Armadura vermelha", 0);
+            toggle("CORPO", "smoothSneak", "Agachar suave", 0);
+            choice("ESTILO", "Estilo", "Estilo", 0, "Clássico", "Suave");
+            number("ESTILO", "Forca", "Força (Suave)", 8, 1, 10);
+        } else if ("Keys".equals(module)) {
+            toggle("EXIBIR", "Mostrar Título", "Título", 0);
+            toggle("EXIBIR", "Mostrar SPACE", "Barra de espaço", 0);
+            choice("APARÊNCIA", "Estilo", "Estilo", 0, "Neon", "Minimal", "Clássico");
+            choice("APARÊNCIA", "Escala", "Tamanho", 1, "Pequeno", "Normal", "Grande");
+        } else if ("CPS".equals(module)) {
+            toggle("EXIBIR", "Exibir Esquerdo", "Botão esquerdo", 0);
+            toggle("EXIBIR", "Exibir Direito", "Botão direito", 0);
+            toggle("EXIBIR", "Mostrar Fundo", "Fundo", 0);
+            choice("APARÊNCIA", "Formato", "Formato", 0, "Completo", "Compacto");
+            choice("APARÊNCIA", "Escala", "Tamanho", 1, "Pequeno", "Normal", "Grande");
+        } else if ("FPS Boost".equals(module)) {
+            number("VÍDEO", "Distância de Renderização", "Distância", 8, 2, 16);
+            number("VÍDEO", "Mipmaps", "Mipmaps", 0, 0, 4);
+            choice("EFEITOS", "Partículas", "Partículas", 2, "Todas", "Reduzidas", "Mínimas");
+            choice("EFEITOS", "Nuvens", "Nuvens", 0, "Desligadas", "Rápidas", "Detalhadas");
+            choice("EFEITOS", "Iluminação Suave", "Luz suave", 0, "Desligada", "Mínima", "Máxima");
+            toggle("EFEITOS", "Sombras de Entidades", "Sombras", 1);
+            toggle("EFEITOS", "VBO", "VBO", 0);
         }
     }
-    @Override public void drawScreen(int mx,int my,float partial){
-        drawDefaultBackground();RenderUtils.roundedRect(panelX-3,panelY-3,panelW+6,panelH+6,9,0x55200035);RenderUtils.panel(panelX,panelY,panelW,panelH);
-        drawString(fontRendererObj,com.pvpclient.Brand.TITLE + "  /  CONFIGURACAO",panelX+14,panelY+13,0xFFB85CFF);
-        drawString(fontRendererObj,module,panelX+14,panelY+31,0xFFFFFFFF);drawString(fontRendererObj,waitingForKey?"Pressione a tecla desejada":"As alteracoes sao salvas automaticamente",panelX+14,panelY+45,0xFF91899C);
-        for(int i=0;i<settings.size();i++){Setting s=settings.get(i);if(s.slider)drawCenteredString(fontRendererObj,s.name+": "+value(s),width/2,panelY+68+i*31-scroll,0xFFE6D8F2);}
-        if(settings.isEmpty()) {
-            drawCenteredString(fontRendererObj,"Este modulo nao possui ajustes extras",width/2,panelY+78,0xFFB8A9C6);
-            drawCenteredString(fontRendererObj,"Voce ainda pode definir um atalho abaixo.",width/2,panelY+92,0xFF91899C);
-        }
-        if ("Freelook".equals(module)) drawCenteredString(fontRendererObj,"Segure a tecla escolhida para mover somente a camera.",width/2,panelY+106,0xFFB96CFF);
-        super.drawScreen(mx,my,partial);
+
+    private int value(Setting s) {
+        int v = ClientConfig.getSetting(module, s.key, s.def);
+        return Math.max(s.min, Math.min(s.max, v));
     }
+
+    private void returnToParent() { mc.displayGuiScreen(parent); }
+
+    /** Row rectangles relative to the top of the scrolling body: {x, y, width, settingIndex or -1}. */
+    private List<int[]> layout() {
+        List<int[]> rows = new ArrayList<int[]>();
+        int inner = panelW - 20;
+        int colW = columns == 2 ? (inner - GAP) / 2 : inner;
+        int y = 4, col = 0;
+        String section = null;
+        for (int i = 0; i < settings.size(); i++) {
+            Setting s = settings.get(i);
+            if (!s.section.equals(section)) {
+                if (col != 0) { y += ROW_H + GAP; col = 0; }
+                section = s.section;
+                rows.add(new int[]{panelX + 10, y, inner, -1 - i});
+                y += SECTION_H;
+            }
+            rows.add(new int[]{panelX + 10 + col * (colW + GAP), y, colW, i});
+            if (++col >= columns) { col = 0; y += ROW_H + GAP; }
+        }
+        return rows;
+    }
+
+    private int bodyHeight() {
+        int bottom = 0;
+        for (int[] r : layout()) bottom = Math.max(bottom, r[1] + (r[3] < 0 ? SECTION_H : ROW_H));
+        return settings.isEmpty() ? 46 : bottom + 4;
+    }
+
+    private void clampScroll() {
+        int max = Math.max(0, bodyHeight() - (panelH - HEADER_H - FOOTER_H));
+        scroll = Math.max(0, Math.min(scroll, max));
+    }
+
+    @Override public void initGui() {
+        panelW = Math.min(440, Math.max(250, width - 16));
+        columns = panelW >= 400 && settings.size() >= 4 ? 2 : 1;
+        panelH = Math.min(height - 12, HEADER_H + FOOTER_H + bodyHeight());
+        panelX = (width - panelW) / 2;
+        panelY = (height - panelH) / 2;
+        clampScroll();
+    }
+
+    private String trim(String text, int maxWidth) {
+        if (fontRendererObj.getStringWidth(text) <= maxWidth) return text;
+        return fontRendererObj.trimStringToWidth(text, maxWidth - fontRendererObj.getStringWidth("...")) + "...";
+    }
+
+    private void drawSwitch(int x, int y, boolean on) {
+        RenderUtils.roundedRect(x, y, 26, 12, 6, on ? 0xFF8E35D6 : 0xFF3A3645);
+        RenderUtils.roundedRect(on ? x + 15 : x + 1, y + 1, 10, 10, 5, 0xFFFFFFFF);
+    }
+
+    private void drawRow(Setting s, int x, int y, int w, int mx, int my) {
+        boolean hover = mx >= x && mx < x + w && my >= y && my < y + ROW_H;
+        RenderUtils.roundedRect(x, y, w, ROW_H, 5, hover ? 0xF0221A2E : 0xE5171420);
+        int textY = y + (ROW_H - 8) / 2;
+        int controlW = s.isSwitch() ? 26 : (s.choices == null ? 66 : 92);
+        int cx = x + w - controlW - 7;
+        fontRendererObj.drawString(trim(s.label, w - controlW - 20), x + 8, textY, 0xFFE6E0EE);
+        int v = value(s);
+        if (s.isSwitch()) {
+            drawSwitch(cx, y + 6, v == 0);
+            return;
+        }
+        RenderUtils.roundedRect(cx, y + 4, controlW, ROW_H - 8, 5, 0xFF2A2236);
+        String left = s.choices == null ? "-" : "<";
+        String right = s.choices == null ? "+" : ">";
+        fontRendererObj.drawString(left, cx + 5, textY, v > s.min || s.choices != null ? 0xFFCE72FF : 0xFF5E5769);
+        fontRendererObj.drawString(right, cx + controlW - 10, textY, v < s.max || s.choices != null ? 0xFFCE72FF : 0xFF5E5769);
+        String shown = s.choices == null ? String.valueOf(v) : trim(s.choices[v], controlW - 28);
+        drawCenteredString(fontRendererObj, shown, cx + controlW / 2, textY, 0xFFFFFFFF);
+    }
+
+    private String keyLabel() {
+        if (waitingForKey) return "APERTE UMA TECLA...";
+        int key = ClientConfig.getModuleKey(module);
+        boolean hold = "Freelook".equals(module) || "Zoom".equals(module);
+        return (hold ? "Segurar: " : "Atalho: ") + (key == 0 ? "nenhum" : Keyboard.getKeyName(key));
+    }
+
+    private void drawFooterButton(int x, int y, int w, String text, int mx, int my) {
+        boolean hover = mx >= x && mx < x + w && my >= y && my < y + 20;
+        RenderUtils.roundedRect(x, y, w, 20, 5, hover ? 0xFF4A2268 : 0xFF2A2236);
+        drawCenteredString(fontRendererObj, trim(text, w - 8), x + w / 2, y + 6, 0xFFF0E4FA);
+    }
+
+    @Override public void drawScreen(int mx, int my, float partial) {
+        drawDefaultBackground();
+        RenderUtils.roundedRect(panelX - 3, panelY - 3, panelW + 6, panelH + 6, 10, 0x55200035);
+        RenderUtils.roundedRect(panelX, panelY, panelW, panelH, 8, 0xF20D0B13);
+        RenderUtils.rect(panelX + 10, panelY + HEADER_H - 1, panelW - 20, 1, 0x88703A99);
+
+        boolean allowed = ServerProfileManager.isModuleAllowed(mc, module);
+        fontRendererObj.drawString(module, panelX + 12, panelY + 11, 0xFFFFFFFF);
+        String subtitle = allowed ? ClickGuiScreen.description(module) : "Bloqueado neste servidor";
+        fontRendererObj.drawString(trim(subtitle, panelW - 66), panelX + 12, panelY + 26,
+                allowed ? 0xFF9891A4 : 0xFFFF7070);
+        drawSwitch(panelX + panelW - 38, panelY + 15, ClientConfig.isEnabled(module));
+
+        int bodyTop = panelY + HEADER_H;
+        int bodyH = panelH - HEADER_H - FOOTER_H;
+        int scale = new ScaledResolution(mc).getScaleFactor();
+        GL11.glEnable(GL11.GL_SCISSOR_TEST);
+        GL11.glScissor(panelX * scale, mc.displayHeight - (bodyTop + bodyH) * scale, panelW * scale, bodyH * scale);
+        boolean inBody = my >= bodyTop && my < bodyTop + bodyH;
+        for (int[] r : layout()) {
+            int y = bodyTop + r[1] - scroll;
+            if (r[3] < 0) fontRendererObj.drawString(settings.get(-1 - r[3]).section, r[0] + 2, y + 3, 0xFFB96CFF);
+            else drawRow(settings.get(r[3]), r[0], y, r[2], mx, inBody ? my : -1);
+        }
+        if (settings.isEmpty()) {
+            drawCenteredString(fontRendererObj, "Sem ajustes extras", width / 2, bodyTop + 12, 0xFFB8A9C6);
+            drawCenteredString(fontRendererObj, "Voce pode definir um atalho abaixo", width / 2, bodyTop + 26, 0xFF91899C);
+        }
+        GL11.glDisable(GL11.GL_SCISSOR_TEST);
+
+        int footerY = panelY + panelH - FOOTER_H + 6;
+        int half = (panelW - 26) / 2;
+        drawFooterButton(panelX + 10, footerY, half, keyLabel(), mx, my);
+        drawFooterButton(panelX + 16 + half, footerY, half, "Voltar", mx, my);
+    }
+
+    /** Acts on release, so dragging the list on a touch screen does not change options. */
+    private void click(int mx, int my) {
+        int footerY = panelY + panelH - FOOTER_H + 6;
+        int half = (panelW - 26) / 2;
+        if (my >= footerY && my < footerY + 20) {
+            if (mx >= panelX + 10 && mx < panelX + 10 + half) waitingForKey = true;
+            else if (mx >= panelX + 16 + half && mx < panelX + 16 + half * 2) returnToParent();
+            return;
+        }
+        if (mx >= panelX + panelW - 44 && mx < panelX + panelW - 6 && my >= panelY + 9 && my < panelY + 33) {
+            ClientConfig.toggle(module);
+            return;
+        }
+        int bodyTop = panelY + HEADER_H;
+        if (my < bodyTop || my >= panelY + panelH - FOOTER_H) return;
+        for (int[] r : layout()) {
+            if (r[3] < 0) continue;
+            int y = bodyTop + r[1] - scroll;
+            if (mx < r[0] || mx >= r[0] + r[2] || my < y || my >= y + ROW_H) continue;
+            Setting s = settings.get(r[3]);
+            int v = value(s);
+            if (s.isSwitch()) {
+                ClientConfig.setSetting(module, s.key, 1 - v);
+            } else {
+                int controlW = s.choices == null ? 66 : 92;
+                int cx = r[0] + r[2] - controlW - 7;
+                if (mx < cx) return;
+                int step = mx < cx + controlW / 2 ? -1 : 1;
+                int next = s.choices == null ? Math.max(s.min, Math.min(s.max, v + step))
+                        : (v + step + s.choices.length) % s.choices.length;
+                ClientConfig.setSetting(module, s.key, next);
+            }
+            return;
+        }
+    }
+
+    @Override protected void mouseClicked(int mx, int my, int button) throws IOException {
+        if (button != 0) return;
+        pressed = true;
+        dragging = false;
+        pressX = mx;
+        pressY = my;
+        pressScroll = scroll;
+    }
+
+    @Override protected void mouseClickMove(int mx, int my, int button, long elapsed) {
+        if (!pressed) return;
+        if (Math.abs(my - pressY) > 5) dragging = true;
+        if (dragging) {
+            scroll = pressScroll + pressY - my;
+            clampScroll();
+        }
+    }
+
+    @Override protected void mouseReleased(int mx, int my, int state) {
+        if (state != 0 || !pressed) return;
+        pressed = false;
+        if (!dragging) click(pressX, pressY);
+    }
+
     @Override public void handleMouseInput() throws IOException {
         super.handleMouseInput();
-        int wheel=Mouse.getEventDWheel();
-        if(wheel!=0&&Mouse.getX()>=panelX&&Mouse.getX()<=panelX+panelW){
-            scroll=Math.max(0,scroll+(wheel>0?-31:31));initGui();
+        int wheel = Mouse.getEventDWheel();
+        if (wheel != 0) {
+            scroll += wheel > 0 ? -28 : 28;
+            clampScroll();
         }
     }
-    @Override protected void keyTyped(char c,int key)throws IOException{if(waitingForKey){ClientConfig.setModuleKey(module,key==1?0:key);waitingForKey=false;initGui();return;}if(key==1)returnToParent();else super.keyTyped(c,key);}
-    @Override public boolean doesGuiPauseGame(){return false;}
+
+    @Override protected void keyTyped(char c, int key) throws IOException {
+        if (waitingForKey) {
+            ClientConfig.setModuleKey(module, key == 1 ? 0 : key);
+            waitingForKey = false;
+            return;
+        }
+        if (key == 1) returnToParent();
+        else super.keyTyped(c, key);
+    }
+
+    @Override public boolean doesGuiPauseGame() { return false; }
 }

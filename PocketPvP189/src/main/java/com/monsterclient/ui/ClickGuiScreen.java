@@ -71,7 +71,7 @@ public class ClickGuiScreen extends GuiScreen {
         scroll = Math.max(0, Math.min(scroll, max));
     }
 
-    private String description(String n) {
+    public static String description(String n) {
         if (n.equals("Time Changer")) return "Altera o horário visual do mundo local";
         if (n.equals("No Camera Shake")) return "Remove a tremida da câmera ao receber dano";
         if (n.equals("Reduzir Partículas") || n.equals("No Lag Particles")) return "Reduz efeitos de partículas para aliviar o render";
@@ -97,7 +97,7 @@ public class ClickGuiScreen extends GuiScreen {
         if (n.equals("FPS Boost")) return "Aplica ajustes de desempenho";
         if (n.equals("Entity Culling")) return "Reduz renderizacao de mobs distantes";
         if (n.equals("Freelook")) return "Mova a camera sem alterar sua mira";
-        if (n.equals("1.7 Animations")) return "Swing classico ao bloquear com espada";
+        if (n.equals("1.7 Animations")) return "Animações antigas da espada, itens e corpo";
         if (n.equals("Hit Color")) return "Destaca entidades durante o dano";
         if (n.equals("Clean Chat")) return "Oculta mensagens repetidas em sequencia";
         return "Ative ou configure este recurso";

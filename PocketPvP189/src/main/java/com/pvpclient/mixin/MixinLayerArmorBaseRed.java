@@ -19,4 +19,10 @@ public abstract class MixinLayerArmorBaseRed {
             cir.setReturnValue(true);
         }
     }
+
+    /** Same hook by its SRG name, in case the refmap misses this interface method. */
+    @Inject(method = "func_177142_b()Z", at = @At("HEAD"), cancellable = true, require = 0, remap = false)
+    private void pocketpvp$redArmorSrg(CallbackInfoReturnable<Boolean> cir) {
+        pocketpvp$redArmor(cir);
+    }
 }

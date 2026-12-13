@@ -17,6 +17,7 @@ import net.minecraft.client.gui.GuiIngameMenu;
 import net.minecraft.client.gui.GuiMainMenu;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.item.EnumAction;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraftforge.client.event.GuiScreenEvent;
 import net.minecraftforge.client.event.MouseEvent;
@@ -104,15 +105,25 @@ public class PocketPvP {
     }
 
     /**
-     * 1.7 block hit: 1.8 ignores attack while an item is in use, so the arm never swings.
-     * This only plays the animation on this client: no packet is sent and nothing is attacked.
+     * 1.7 swing while using an item (sword block, food, bow). 1.8 ignores attack in that
+     * state, so the arm never moves. Like the old game, it only swings when aiming at a
+     * block or an entity. Visual only: no packet is sent and nothing is attacked.
      */
-    private void updateBlockHit(Minecraft mc) {
+    private void updateUseSwing(Minecraft mc) {
         boolean attack = attackClicked || mc.gameSettings.keyBindAttack.isKeyDown();
         attackClicked = false;
-        if (!attack || mc.currentScreen != null || !mc.thePlayer.isBlocking()
-                || !ClientConfig.isEnabled("1.7 Animations")
-                || !ClientConfig.isAnimationEnabled("blockHit")) return;
+        if (!attack || mc.currentScreen != null || !mc.thePlayer.isUsingItem()
+                || mc.thePlayer.getItemInUse() == null
+                || !ClientConfig.isEnabled("1.7 Animations")) return;
+        MovingObjectPosition aim = mc.objectMouseOver;
+        if (aim == null || aim.typeOfHit == MovingObjectPosition.MovingObjectType.MISS) return;
+
+        EnumAction action = mc.thePlayer.getItemInUse().getItemUseAction();
+        String option = action == EnumAction.BLOCK ? "blockHit"
+                : action == EnumAction.EAT || action == EnumAction.DRINK ? "eatAndDrink"
+                : action == EnumAction.BOW ? "bow" : null;
+        if (option == null || !ClientConfig.isAnimationEnabled(option)) return;
+
         if (!mc.thePlayer.isSwingInProgress || mc.thePlayer.swingProgressInt >= 3
                 || mc.thePlayer.swingProgressInt < 0) {
             mc.thePlayer.swingProgressInt = -1;
@@ -205,7 +216,7 @@ public class PocketPvP {
             timeChangerApplied = Long.MIN_VALUE;
         }
 
-        updateBlockHit(mc);
+        updateUseSwing(mc);
         updateCombat(mc);
     }
 

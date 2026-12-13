@@ -1,6 +1,7 @@
 package com.pvpclient.mixin;
 
 import com.pvpclient.core.ClientConfig;
+import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -16,7 +17,9 @@ public abstract class MixinEntityPlayerSmoothSneak {
     @Inject(method = "getEyeHeight()F", at = @At("HEAD"), cancellable = true, require = 0)
     private void pocketpvp$smoothEyeHeight(CallbackInfoReturnable<Float> cir) {
         EntityPlayer player = (EntityPlayer) (Object) this;
-        if (!ClientConfig.isEnabled("1.7 Animations")
+        // Only the local camera: other players and sleeping keep the vanilla height.
+        if (player != Minecraft.getMinecraft().thePlayer || player.isPlayerSleeping()
+                || !ClientConfig.isEnabled("1.7 Animations")
                 || !ClientConfig.isAnimationEnabled("smoothSneak")) return;
 
         float target = player.isSneaking() ? 1.54F : 1.62F;
