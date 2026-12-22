@@ -19,7 +19,7 @@ import java.util.concurrent.Executors;
 
 public class CosmeticManager {
 
-    private static final String API_URL = "https://vercel.app/api/cosmetics?username=";
+    private static final String API_URL = "";
     private static final Map<String, PlayerCosmetics> CACHE = new ConcurrentHashMap<String, PlayerCosmetics>();
     private static final Set<String> LOADING = ConcurrentHashMap.newKeySet();
     private static final ExecutorService EXECUTOR = Executors.newFixedThreadPool(2);
@@ -73,6 +73,7 @@ public class CosmeticManager {
      * Faz a requisicao HTTP GET em uma thread separada para nao travar o jogo.
      */
     public static void fetchAsync(final String username) {
+        if (API_URL.isEmpty()) return; // sem servidor de cosmeticos configurado
         final String key = username.toLowerCase();
         if (!LOADING.add(key)) {
             return;

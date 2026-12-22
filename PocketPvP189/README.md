@@ -48,7 +48,7 @@ Consulte [TESTERS.md](TESTERS.md) para requisitos, instalação no FCL/Pojav/For
 
 ## Perfis de servidor e regras (12/12/2026)
 - **Mush:** perfil automático pelo endereço do servidor. Mantém somente os módulos das categorias informadas como permitidas pelo usuário: HUD, performance/gráficos, ToggleSprint, FreeLook confirmado, Time Changer, Crosshair e animações visuais.
-- **Kaizen:** perfil automático pelo endereço do servidor; ToggleSneak permanece bloqueado e os demais módulos ficam disponíveis conforme a configuração do usuário.
+- **Kaizen:** perfil automático pelo endereço do servidor; os módulos ficam disponíveis conforme a configuração do usuário.
 - **ToggleSneak:** desativado globalmente por padrão e bloqueado nos perfis Mush e Kaizen.
 - Os perfis são filtros locais de módulos; não representam aprovação oficial do PocketPvP como client. Confirme com a equipe do servidor qualquer módulo ou client próprio que não esteja explicitamente listado.
 
@@ -71,3 +71,16 @@ Consulte [TESTERS.md](TESTERS.md) para requisitos, instalação no FCL/Pojav/For
 - Botão "PocketPvP" no menu de pausa abre a ClickGUI.
 - Nome nas telas: Monster Client (definido em `Brand.java`; o logo é a imagem `textures/menu/logo.png`).
 - Novo menu principal de Natal com cenário, neve caindo e a skin da conta.
+
+
+## Mudanças 0.4.0 (ainda não testadas em jogo)
+- Consultas de badge e cosméticos desligadas até existir uma URL própria (`API_URL` em `ClientUserManager` e `CosmeticManager`). Com isso, só a badge do próprio jogador aparece e cosméticos remotos não carregam.
+- Opções de vídeo carregam ao abrir o jogo. "Fog OFF" mantém a névoa de água, lava e cegueira.
+- FPS Boost aplica os ajustes só quando algo muda; valores originais e brilho ficam salvos em disco. Novo ajuste "Aparelho": Fraco, Médio, Forte.
+- Scoreboard: esconde o original, com título, ordem correta e até 15 linhas.
+- HUD: ícones e durabilidade da armadura, nomes traduzidos das poções, oculto com F3.
+- Time Changer mantém o horário. Combo zera após 3 s sem acerto.
+- Entity Culling não esconde armor stands, chefes nem mobs com nome; distância ajustável.
+- Render Boost não congela mais bússola e relógio.
+- Config gravada com arquivo temporário e cópia `.bak`.
+- Removidos: ToggleSneak, "No Lag Particles" (unido a "Reduzir Partículas") e telas sem uso.

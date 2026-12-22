@@ -13,7 +13,7 @@ buildscript {
 apply plugin: 'net.minecraftforge.gradle.forge'
 apply plugin: 'org.spongepowered.mixin'
 
-version = "0.3.7"
+version = "0.4.0"
 group = "com.monsterclient"
 archivesBaseName = "MonsterClient"
 sourceCompatibility = targetCompatibility = '1.8'

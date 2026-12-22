@@ -83,6 +83,8 @@ public class ModuleSettingsScreen extends GuiScreen {
             toggle("GANHAR FPS", "Animacoes", "Parar água e lava", 0);
             toggle("GANHAR FPS", "Itens", "Ocultar itens longe", 0);
             toggle("GANHAR FPS", "Blocos", "Ocultar baús longe", 0);
+        } else if ("Entity Culling".equals(module)) {
+            choice("MOBS", "Distancia", "Esconder além de", 1, "32 blocos", "48 blocos", "64 blocos");
         } else if ("Item Lock".equals(module)) {
             toggle("NÃO DROPAR", "Espada", "Espada", 0);
             toggle("NÃO DROPAR", "Arco", "Arco", 0);
@@ -112,6 +114,7 @@ public class ModuleSettingsScreen extends GuiScreen {
             choice("APARÊNCIA", "Formato", "Formato", 0, "Completo", "Compacto");
             choice("APARÊNCIA", "Escala", "Tamanho", 1, "Pequeno", "Normal", "Grande");
         } else if ("FPS Boost".equals(module)) {
+            choice("PERFIL", "Perfil", "Aparelho", 0, "Manual", "Fraco", "Médio", "Forte");
             number("VÍDEO", "Distância de Renderização", "Distância", 8, 2, 16);
             number("VÍDEO", "Mipmaps", "Mipmaps", 0, 0, 4);
             choice("EFEITOS", "Partículas", "Partículas", 2, "Todas", "Reduzidas", "Mínimas");
@@ -273,6 +276,7 @@ public class ModuleSettingsScreen extends GuiScreen {
             int v = value(s);
             if (s.isSwitch()) {
                 ClientConfig.setSetting(module, s.key, 1 - v);
+                if ("FPS Boost".equals(module)) ClientConfig.setSetting(module, "Perfil", 0);
             } else {
                 int controlW = s.choices == null ? 66 : 92;
                 int cx = r[0] + r[2] - controlW - 7;
@@ -281,9 +285,26 @@ public class ModuleSettingsScreen extends GuiScreen {
                 int next = s.choices == null ? Math.max(s.min, Math.min(s.max, v + step))
                         : (v + step + s.choices.length) % s.choices.length;
                 ClientConfig.setSetting(module, s.key, next);
+                if ("FPS Boost".equals(module)) {
+                    if ("Perfil".equals(s.key)) applyProfile(next);
+                    else ClientConfig.setSetting(module, "Perfil", 0);
+                }
             }
             return;
         }
+    }
+
+    /** Fills the FPS Boost values for a device class. */
+    private void applyProfile(int profile) {
+        if (profile == 0) return;
+        int[][] values = {
+                // distance, particles, clouds, smooth light, shadows (0=ON), mipmaps
+                {4, 2, 0, 0, 1, 0},
+                {8, 1, 0, 0, 1, 0},
+                {12, 0, 1, 1, 0, 2}};
+        String[] keys = {"Distância de Renderização", "Partículas", "Nuvens", "Iluminação Suave",
+                "Sombras de Entidades", "Mipmaps"};
+        for (int i = 0; i < keys.length; i++) ClientConfig.setSetting(module, keys[i], values[profile - 1][i]);
     }
 
     @Override protected void mouseClicked(int mx, int my, int button) throws IOException {

@@ -9,7 +9,7 @@ import com.pvpclient.gui.HudEditor;
 import com.pvpclient.hud.HudRenderer;
 import com.monsterclient.ui.ClickGuiScreen;
 import com.monsterclient.ui.GuiMonsterMainMenu;
-import com.monsterclient.ui.MonsterMultiplayer;
+import com.monsterclient.video.MonsterVideoConfig;
 import com.monsterclient.ui.RenderUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
@@ -39,18 +39,15 @@ import net.minecraft.client.settings.KeyBinding;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 
-@Mod(modid = PocketPvP.MODID, name = Brand.NAME + " 1.8.9", version = "0.3.7", acceptedMinecraftVersions = "[1.8.9]")
+@Mod(modid = PocketPvP.MODID, name = Brand.NAME + " 1.8.9", version = "0.4.0", acceptedMinecraftVersions = "[1.8.9]")
 public class PocketPvP {
     public static final String MODID = "pocketpvp";
-    private static KeyBinding clickGuiKey, hudEditorKey, sneakToggleKey;
-    private static boolean sneakToggled;
-    private static float oldGamma = 1.0F;
-    private static boolean gammaCaptured;
+    private static KeyBinding clickGuiKey, hudEditorKey;
     private static boolean zoomWasDown;
     private static final java.util.Set<String> moduleHotkeysDown = new java.util.HashSet<String>();
     private static boolean oldSmoothCamera;
-    private static net.minecraft.world.World timeChangerWorld;
-    private static long timeChangerApplied = Long.MIN_VALUE;
+    private static final long COMBO_TIMEOUT_MS = 3000L;
+    private static long lastComboHit;
     public static int comboCount = 0;
     public static double lastReach = 0.0D;
     private static final int PAUSE_BUTTON_ID = 9701;
@@ -66,16 +63,16 @@ public class PocketPvP {
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
         ClientConfig.load(event.getModConfigurationDirectory());
+        // config/ fica dentro da pasta do jogo; antes so carregava ao abrir Video Settings.
+        MonsterVideoConfig.load(event.getModConfigurationDirectory().getAbsoluteFile().getParentFile());
     }
 
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
         clickGuiKey = new KeyBinding(Brand.NAME + ": ClickGUI", Keyboard.KEY_RSHIFT, Brand.NAME);
         hudEditorKey = new KeyBinding(Brand.NAME + ": HUD Editor", Keyboard.KEY_RCONTROL, Brand.NAME);
-        sneakToggleKey = new KeyBinding(Brand.NAME + ": Toggle Sneak", Keyboard.KEY_G, Brand.NAME);
         ClientRegistry.registerKeyBinding(clickGuiKey);
         ClientRegistry.registerKeyBinding(hudEditorKey);
-        ClientRegistry.registerKeyBinding(sneakToggleKey);
 
         // Forge bus: GUI, FOV, attack and overlay events.
         MinecraftForge.EVENT_BUS.register(this);
@@ -151,7 +148,6 @@ public class PocketPvP {
         Minecraft mc = Minecraft.getMinecraft();
         if (clickGuiKey.isPressed()) mc.displayGuiScreen(new ClickGuiScreen());
         if (hudEditorKey.isPressed()) mc.displayGuiScreen(new HudEditor());
-        if (sneakToggleKey.isPressed() && ClientConfig.isEnabled("ToggleSneak") && mc.currentScreen == null && mc.thePlayer != null) sneakToggled = !sneakToggled;
         // Freelook is hold-to-use; key state is sampled every client tick.
     }
 
@@ -165,6 +161,7 @@ public class PocketPvP {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc == null || mc.gameSettings == null) return;
         updateModuleHotkeys(mc);
+        updateFullbright(mc);
 
         int freelookKey = ClientConfig.getModuleKey("Freelook");
         boolean freelookDown = freelookKey > 0 && Keyboard.isKeyDown(freelookKey);
@@ -176,12 +173,6 @@ public class PocketPvP {
             pendingTarget = null;
             ownHurtTime = 0;
             comboCount = 0;
-            sneakToggled = false;
-            setPhysicalSneakKey(mc);
-            if (gammaCaptured) {
-                mc.gameSettings.gammaSetting = oldGamma;
-                gammaCaptured = false;
-            }
             if (zoomWasDown) {
                 mc.gameSettings.smoothCamera = oldSmoothCamera;
                 zoomWasDown = false;
@@ -189,31 +180,9 @@ public class PocketPvP {
             return;
         }
 
-        if (ClientConfig.isEnabled("Fullbright")) {
-            if (!gammaCaptured) {
-                oldGamma = mc.gameSettings.gammaSetting;
-                gammaCaptured = true;
-            }
-            mc.gameSettings.gammaSetting = 100.0F;
-        } else if (gammaCaptured) {
-            mc.gameSettings.gammaSetting = oldGamma;
-            gammaCaptured = false;
-        }
-
-        updateToggleSneak(mc);
-
         if (ClientConfig.isEnabled("Time Changer") && mc.theWorld != null) {
-            // A changed setting is applied immediately on the next client tick.
-            int mode = ClientConfig.getSetting("Time Changer", "Horário", 2);
-            long targetTime = mode == 0 ? 1000L : (mode == 1 ? 12500L : 18000L);
-            if (timeChangerWorld != mc.theWorld || timeChangerApplied != targetTime) {
-                mc.theWorld.setWorldTime(targetTime);
-                timeChangerWorld = mc.theWorld;
-                timeChangerApplied = targetTime;
-            }
-        } else {
-            timeChangerWorld = null;
-            timeChangerApplied = Long.MIN_VALUE;
+            // Todo tick: o cliente avanca a hora sozinho.
+            mc.theWorld.setWorldTime(timeChangerTarget());
         }
 
         updateUseSwing(mc);
@@ -221,31 +190,28 @@ public class PocketPvP {
     }
 
 
-    private void updateToggleSneak(Minecraft mc) {
-        int sneakKey = mc.gameSettings.keyBindSneak.getKeyCode();
-        boolean physicalSneak = isPhysicalKeyDown(sneakKey);
-        if (mc.currentScreen != null || mc.thePlayer.isSprinting()) {
-            sneakToggled = false;
-            KeyBinding.setKeyBindState(sneakKey, false);
-            return;
-        }
-        if (!ClientConfig.isEnabled("ToggleSneak")) {
-            sneakToggled = false;
-            KeyBinding.setKeyBindState(sneakKey, physicalSneak);
-            return;
-        }
-        KeyBinding.setKeyBindState(sneakKey, sneakToggled || physicalSneak);
+    public static long timeChangerTarget() {
+        int mode = ClientConfig.getSetting("Time Changer", "Horário", 2);
+        return mode == 0 ? 1000L : (mode == 1 ? 12500L : 18000L);
     }
 
-    private void setPhysicalSneakKey(Minecraft mc) {
-        if (mc == null || mc.gameSettings == null) return;
-        int key = mc.gameSettings.keyBindSneak.getKeyCode();
-        KeyBinding.setKeyBindState(key, mc.currentScreen == null && isPhysicalKeyDown(key));
-    }
-
-    private boolean isPhysicalKeyDown(int keyCode) {
-        if (keyCode == 0) return false;
-        return keyCode < 0 ? Mouse.isButtonDown(keyCode + 100) : Keyboard.isKeyDown(keyCode);
+    /** O brilho original fica salvo em disco, para nao ficar preso em 100. */
+    private void updateFullbright(Minecraft mc) {
+        java.util.Map<String, Integer> original = ClientConfig.getBackup("gamma");
+        if (ClientConfig.isEnabled("Fullbright")) {
+            if (original == null) {
+                float current = mc.gameSettings.gammaSetting;
+                original = new java.util.LinkedHashMap<String, Integer>();
+                original.put("value", Math.round((current > 1.0F ? 1.0F : current) * 1000.0F));
+                ClientConfig.setBackup("gamma", original);
+            }
+            mc.gameSettings.gammaSetting = 100.0F;
+        } else if (original != null) {
+            Integer saved = original.get("value");
+            mc.gameSettings.gammaSetting = saved == null ? 1.0F : saved / 1000.0F;
+            mc.gameSettings.saveOptions();
+            ClientConfig.setBackup("gamma", null);
+        }
     }
 
     private void updateModuleHotkeys(Minecraft mc) {
@@ -397,10 +363,14 @@ public class PocketPvP {
         // hurtTime only jumps up when new damage arrives.
         if (mc.thePlayer.hurtTime > ownHurtTime) comboCount = 0;
         ownHurtTime = mc.thePlayer.hurtTime;
+        if (comboCount > 0 && System.currentTimeMillis() - lastComboHit > COMBO_TIMEOUT_MS) comboCount = 0;
 
         if (pendingTarget == null) return;
         if (pendingTarget.hurtTime > pendingHurtTime) {
-            if (ClientConfig.isEnabled("Combo Counter")) comboCount++;
+            if (ClientConfig.isEnabled("Combo Counter")) {
+                comboCount++;
+                lastComboHit = System.currentTimeMillis();
+            }
             if (ClientConfig.isEnabled("Reach Display") && pendingReach >= 0.0D) lastReach = pendingReach;
             pendingTarget = null;
             return;

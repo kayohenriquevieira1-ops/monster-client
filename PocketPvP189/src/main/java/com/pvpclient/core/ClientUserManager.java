@@ -20,7 +20,8 @@ import java.util.regex.Pattern;
 
 /** Async in-memory membership lookup. Never performs network work on the render thread. */
 public final class ClientUserManager {
-    private static final String API_URL = "https://vercel.app/api/client-users?username=";
+    // Vazio = consulta desligada. Coloque aqui a URL do SEU projeto, terminando em "?username=".
+    private static final String API_URL = "";
     private static final long OK_TTL_MS = 5 * 60 * 1000L;
     private static final long ERROR_TTL_MS = 60 * 1000L;
     private static final Pattern VALID_NAME = Pattern.compile("^[a-zA-Z0-9_]{3,16}$");
@@ -51,7 +52,7 @@ public final class ClientUserManager {
         if (mc != null && mc.thePlayer != null && username.equalsIgnoreCase(mc.thePlayer.getName())) return true;
         String key = username.toLowerCase(Locale.ROOT);
         // NPCs and fake TAB entries do not have real Minecraft names.
-        if (!VALID_NAME.matcher(username).matches()) return false;
+        if (API_URL.isEmpty() || !VALID_NAME.matcher(username).matches()) return false;
         Entry cached = CACHE.get(key);
         if (cached == null || cached.expiresAt < System.currentTimeMillis()) fetchAsync(username);
         return cached != null && cached.active;

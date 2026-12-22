@@ -20,14 +20,14 @@ public final class ModuleCatalog {
             "Armor", "Potions", "Scoreboard", "Clean Chat"
     };
     private static final String[] PVP_MODULES = {
-            "ToggleSprint", "ToggleSneak", "Freelook", "Zoom",
+            "ToggleSprint", "Freelook", "Zoom",
             "1.7 Animations", "Combo Counter", "Reach Display", "Item Lock"
     };
     private static final String[] VISUAL_MODULES = {
             "Fullbright", "Custom Crosshair", "Time Changer", "Hit Color", "No Camera Shake", "Client Badge", "No Pumpkin"
     };
     private static final String[] OPTIMIZATION_MODULES = {
-            "FPS Boost", "Render Boost", "Entity Culling", "No Lag Particles", "Reduzir Partículas",
+            "FPS Boost", "Render Boost", "Entity Culling", "Reduzir Partículas",
             "Otimizar Nuvens", "Otimizar Sombras"
     };
 

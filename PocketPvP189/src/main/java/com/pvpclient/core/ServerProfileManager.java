@@ -15,10 +15,14 @@ public final class ServerProfileManager {
     private static final Set<String> MUSH_ALLOWED = new HashSet<String>(Arrays.asList(
             "FPS", "Ping", "CPS", "Keys", "Coords", "Biome", "Direction",
             "Armor", "Potions", "Scoreboard", "ToggleSprint", "FPS Boost",
-            "No Lag Particles", "Reduzir Partículas", "Otimizar Nuvens",
+            "Reduzir Partículas", "Otimizar Nuvens",
             "Otimizar Sombras", "Custom Crosshair", "Freelook",
             "Time Changer", "1.7 Animations"
     ));
+
+    // isEnabled() roda varias vezes por quadro: so reprocessa quando o endereco muda.
+    private static String cachedAddress;
+    private static String cachedProfile = "UNKNOWN";
 
     private ServerProfileManager() {}
 
@@ -26,7 +30,15 @@ public final class ServerProfileManager {
         if (mc == null) return "UNKNOWN";
         ServerData data = mc.getCurrentServerData();
         if (data == null || data.serverIP == null) return "UNKNOWN";
-        String host = data.serverIP.toLowerCase(Locale.ROOT).trim();
+        if (!data.serverIP.equals(cachedAddress)) {
+            cachedProfile = profileOf(data.serverIP);
+            cachedAddress = data.serverIP;
+        }
+        return cachedProfile;
+    }
+
+    private static String profileOf(String address) {
+        String host = address.toLowerCase(Locale.ROOT).trim();
         int portSeparator = host.indexOf(':');
         if (portSeparator >= 0) host = host.substring(0, portSeparator);
         if (isHost(host, "mush.com.br")) return "MUSH";

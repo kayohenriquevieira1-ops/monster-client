@@ -74,7 +74,7 @@ public class ClickGuiScreen extends GuiScreen {
     public static String description(String n) {
         if (n.equals("Time Changer")) return "Altera o horário visual do mundo local";
         if (n.equals("No Camera Shake")) return "Remove a tremida da câmera ao receber dano";
-        if (n.equals("Reduzir Partículas") || n.equals("No Lag Particles")) return "Reduz efeitos de partículas para aliviar o render";
+        if (n.equals("Reduzir Partículas")) return "Reduz efeitos de partículas para aliviar o render";
         if (n.equals("Otimizar Nuvens")) return "Desativa nuvens para reduzir trabalho gráfico";
         if (n.equals("Otimizar Sombras")) return "Desativa sombras de entidades";
         if (n.equals("Combo Counter")) return "Conta acertos registrados durante o combate";
@@ -93,9 +93,8 @@ public class ClickGuiScreen extends GuiScreen {
         if (n.equals("Ping")) return "Mostra sua latencia no servidor";
         if (n.equals("Fullbright")) return "Aumenta a iluminacao do jogo";
         if (n.equals("ToggleSprint")) return "Mantem a corrida automaticamente";
-        if (n.equals("ToggleSneak")) return "Alterna o modo furtivo";
         if (n.equals("FPS Boost")) return "Aplica ajustes de desempenho";
-        if (n.equals("Entity Culling")) return "Reduz renderizacao de mobs distantes";
+        if (n.equals("Entity Culling")) return "Esconde mobs distantes";
         if (n.equals("Freelook")) return "Mova a camera sem alterar sua mira";
         if (n.equals("1.7 Animations")) return "Animações antigas da espada, itens e corpo";
         if (n.equals("Hit Color")) return "Destaca entidades durante o dano";

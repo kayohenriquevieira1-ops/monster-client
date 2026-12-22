@@ -1,7 +1,13 @@
 package com.pvpclient.mixin;
 
 import com.monsterclient.video.MonsterVideoConfig;
+import net.minecraft.block.material.Material;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.EntityRenderer;
+import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.potion.Potion;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -15,12 +21,15 @@ public abstract class MixinEntityRendererVideo {
         if (!MonsterVideoConfig.weather) ci.cancel();
     }
 
-    /** Vanilla setupFog has the same descriptor in 1.8.9 MCP and SRG mappings. */
+    /** Removes distance fog only. Water, lava and blindness keep their vanilla fog. */
     @Inject(method = "setupFog", at = @At("HEAD"), cancellable = true, require = 0)
     private void monsterclient$disableFog(int mode, float partialTicks, CallbackInfo ci) {
-        if (!MonsterVideoConfig.fog) {
-            org.lwjgl.opengl.GL11.glDisable(org.lwjgl.opengl.GL11.GL_FOG);
-            ci.cancel();
-        }
+        if (MonsterVideoConfig.fog) return;
+        Entity view = Minecraft.getMinecraft().getRenderViewEntity();
+        if (view == null || view.isInsideOfMaterial(Material.water) || view.isInsideOfMaterial(Material.lava)
+                || view instanceof EntityLivingBase && ((EntityLivingBase) view).isPotionActive(Potion.blindness)) return;
+        // GlStateManager keeps its cache in sync, so fog comes back when needed.
+        GlStateManager.disableFog();
+        ci.cancel();
     }
 }

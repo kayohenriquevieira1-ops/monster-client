@@ -35,7 +35,7 @@ public class GuiMonsterVideoSubMenu extends GuiScreen {
             addToggle(1, x + half + 8, y, half, "Entity Culling", ClientConfig.isEnabled("Entity Culling"));
             addToggle(2, x, y + 26, half, "Optimize Clouds", ClientConfig.isEnabled("Otimizar Nuvens"));
             addToggle(3, x + half + 8, y + 26, half, "Optimize Shadows", ClientConfig.isEnabled("Otimizar Sombras"));
-            addToggle(4, x, y + 52, w, "No Lag Particles", ClientConfig.isEnabled("No Lag Particles"));
+            addToggle(4, x, y + 52, w, "Reduce Particles", ClientConfig.isEnabled("Reduzir Partículas"));
         }
         buttonList.add(new GuiButton(200, width / 2 - 100, height - 28, 200, 20, "Done"));
     }
@@ -62,7 +62,7 @@ public class GuiMonsterVideoSubMenu extends GuiScreen {
             if (button.id == 1) ClientConfig.toggle("Entity Culling");
             if (button.id == 2) ClientConfig.toggle("Otimizar Nuvens");
             if (button.id == 3) ClientConfig.toggle("Otimizar Sombras");
-            if (button.id == 4) ClientConfig.toggle("No Lag Particles");
+            if (button.id == 4) ClientConfig.toggle("Reduzir Partículas");
         }
         initGui();
     }

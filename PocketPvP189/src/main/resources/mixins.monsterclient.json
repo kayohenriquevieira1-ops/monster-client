@@ -22,6 +22,7 @@
     "MixinRendererLivingEntityHitColor",
     "MixinRendererLivingEntity",
     "MixinGuiPlayerTabOverlay",
+    "MixinGuiIngameScoreboard",
     "MixinRenderPlayer",
     "MixinEntityPlayerSPItemLock",
     "MixinTextureMapBoost",

@@ -10,7 +10,7 @@ public final class MonsterVideoConfig {
     public enum ParticleMode { ALL, DECREASED, MINIMAL, OFF }
     private static final Properties VALUES = new Properties();
     private static File file;
-    public static ParticleMode renderParticles = ParticleMode.DECREASED;
+    public static ParticleMode renderParticles = ParticleMode.ALL;
     public static boolean weather = true;
     public static boolean fog = true;
     public static boolean sky = true;
@@ -31,7 +31,7 @@ public final class MonsterVideoConfig {
         fog = getBoolean("fog", fog);
         sky = getBoolean("sky", sky);
         try { renderParticles = ParticleMode.valueOf(VALUES.getProperty("renderParticles", renderParticles.name())); }
-        catch (IllegalArgumentException ignored) { renderParticles = ParticleMode.DECREASED; }
+        catch (IllegalArgumentException ignored) { renderParticles = ParticleMode.ALL; }
         save();
     }
 

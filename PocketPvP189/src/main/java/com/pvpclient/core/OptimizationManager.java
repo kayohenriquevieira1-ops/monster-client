@@ -1,19 +1,19 @@
 package com.pvpclient.core;
 
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.GameSettings;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 
 /**
- * Reversible graphics profile for Forge 1.8.9 / FCL / Pojav.
- * A single baseline snapshot prevents optimization modules from overwriting
- * one another's restore values when users enable or disable them in any order.
+ * Perfil grafico reversivel. Aplica uma vez quando um modulo ou ajuste muda (depois o
+ * jogador pode mexer nas opcoes do jogo) e guarda os valores originais em disco.
  */
 public final class OptimizationManager {
-    private static boolean captured;
-    private static int oldParticles, oldClouds, oldRenderDistance, oldAmbientOcclusion, oldMipmaps;
-    private static boolean oldEntityShadows, oldUseVbo;
+    private static final String BACKUP = "video";
 
     @SubscribeEvent
     public void onClientTick(TickEvent.ClientTickEvent event) {
@@ -21,62 +21,90 @@ public final class OptimizationManager {
     }
 
     public static void tick(Minecraft mc) {
-        if (mc == null || mc.gameSettings == null) return;
-        GameSettings s = mc.gameSettings;
-
+        if (mc == null || mc.gameSettings == null || mc.renderGlobal == null) return;
         boolean boost = ClientConfig.isEnabled("FPS Boost");
-        boolean particles = ClientConfig.isEnabled("Reduzir Partículas")
-                || ClientConfig.isEnabled("No Lag Particles");
+        boolean particles = ClientConfig.isEnabled("Reduzir Partículas");
         boolean clouds = ClientConfig.isEnabled("Otimizar Nuvens");
         boolean shadows = ClientConfig.isEnabled("Otimizar Sombras");
-        boolean any = boost || particles || clouds || shadows;
+        Map<String, Integer> original = ClientConfig.getBackup(BACKUP);
 
-        if (!any) {
-            restore(mc);
+        if (!(boost || particles || clouds || shadows)) {
+            if (original != null) {
+                apply(mc, original);
+                ClientConfig.setBackup(BACKUP, null);
+            }
             return;
         }
 
-        // Capture the user's real settings only once, before any module changes them.
-        if (!captured) {
-            oldParticles = s.particleSetting;
-            oldClouds = s.clouds;
-            oldRenderDistance = s.renderDistanceChunks;
-            oldAmbientOcclusion = s.ambientOcclusion;
-            oldMipmaps = s.mipmapLevels;
-            oldEntityShadows = s.entityShadows;
-            oldUseVbo = s.useVbo;
-            captured = true;
-        }
+        int[] wanted = {boost ? 1 : 0, particles ? 1 : 0, clouds ? 1 : 0, shadows ? 1 : 0,
+                option("Distância de Renderização", 8), option("Partículas", 2), option("Nuvens", 0),
+                option("Iluminação Suave", 0), option("Sombras de Entidades", 1), option("VBO", 0),
+                option("Mipmaps", 0)};
+        int signature = Arrays.hashCode(wanted);
+        if (original != null && Integer.valueOf(signature).equals(original.get("signature"))) return;
 
+        if (original == null) original = snapshot(mc.gameSettings);
+        else original = new LinkedHashMap<String, Integer>(original);
+
+        // Parte sempre dos valores originais, para desligar um modulo devolver o ajuste dele.
+        Map<String, Integer> target = new LinkedHashMap<String, Integer>(original);
         if (boost) {
-            s.renderDistanceChunks = clamp(ClientConfig.getSetting("FPS Boost",
-                    "Distância de Renderização", 8), 2, 16);
-            s.particleSetting = clamp(ClientConfig.getSetting("FPS Boost", "Partículas", 2), 0, 2);
-            s.clouds = clamp(ClientConfig.getSetting("FPS Boost", "Nuvens", 0), 0, 2);
-            s.ambientOcclusion = clamp(ClientConfig.getSetting("FPS Boost",
-                    "Iluminação Suave", 0), 0, 2);
-            s.entityShadows = ClientConfig.getSetting("FPS Boost", "Sombras de Entidades", 1) == 0;
-            s.useVbo = ClientConfig.getSetting("FPS Boost", "VBO", 0) == 0;
-            s.mipmapLevels = clamp(ClientConfig.getSetting("FPS Boost", "Mipmaps", 0), 0, 4);
+            target.put("distance", clamp(wanted[4], 2, 16));
+            target.put("particles", clamp(wanted[5], 0, 2));
+            target.put("clouds", clamp(wanted[6], 0, 2));
+            target.put("ao", clamp(wanted[7], 0, 2));
+            target.put("shadows", wanted[8] == 0 ? 1 : 0);
+            target.put("vbo", wanted[9] == 0 ? 1 : 0);
+            target.put("mipmaps", clamp(wanted[10], 0, 4));
         }
+        if (particles) target.put("particles", 2);
+        if (clouds) target.put("clouds", 0);
+        if (shadows) target.put("shadows", 0);
 
-        // Standalone optimizers layer on top of FPS Boost without losing the baseline.
-        if (particles) s.particleSetting = 2;
-        if (clouds) s.clouds = 0;
-        if (shadows) s.entityShadows = false;
+        original.put("signature", signature);
+        ClientConfig.setBackup(BACKUP, original);
+        apply(mc, target);
     }
 
-    public static void restore(Minecraft mc) {
-        if (!captured || mc == null || mc.gameSettings == null) return;
+    private static int option(String key, int fallback) {
+        return ClientConfig.getSetting("FPS Boost", key, fallback);
+    }
+
+    private static Map<String, Integer> snapshot(GameSettings s) {
+        Map<String, Integer> values = new LinkedHashMap<String, Integer>();
+        values.put("distance", s.renderDistanceChunks);
+        values.put("particles", s.particleSetting);
+        values.put("clouds", s.clouds);
+        values.put("ao", s.ambientOcclusion);
+        values.put("shadows", s.entityShadows ? 1 : 0);
+        values.put("vbo", s.useVbo ? 1 : 0);
+        values.put("mipmaps", s.mipmapLevels);
+        return values;
+    }
+
+    private static void apply(Minecraft mc, Map<String, Integer> v) {
         GameSettings s = mc.gameSettings;
-        s.particleSetting = oldParticles;
-        s.clouds = oldClouds;
-        s.renderDistanceChunks = oldRenderDistance;
-        s.ambientOcclusion = oldAmbientOcclusion;
-        s.mipmapLevels = oldMipmaps;
-        s.entityShadows = oldEntityShadows;
-        s.useVbo = oldUseVbo;
-        captured = false;
+        Map<String, Integer> now = snapshot(s);
+        s.renderDistanceChunks = get(v, "distance", now);
+        s.particleSetting = get(v, "particles", now);
+        s.clouds = get(v, "clouds", now);
+        s.ambientOcclusion = get(v, "ao", now);
+        s.entityShadows = get(v, "shadows", now) == 1;
+        s.useVbo = get(v, "vbo", now) == 1;
+        s.mipmapLevels = get(v, "mipmaps", now);
+        s.saveOptions();
+        if (s.mipmapLevels != now.get("mipmaps")) {
+            mc.getTextureMapBlocks().setMipmapLevels(s.mipmapLevels);
+            mc.scheduleResourcesRefresh();
+        }
+        if (mc.theWorld != null && (s.ambientOcclusion != now.get("ao") || (s.useVbo ? 1 : 0) != now.get("vbo"))) {
+            mc.renderGlobal.loadRenderers();
+        }
+    }
+
+    private static int get(Map<String, Integer> values, String key, Map<String, Integer> fallback) {
+        Integer value = values.get(key);
+        return value != null ? value : fallback.get(key);
     }
 
     private static int clamp(int value, int min, int max) {

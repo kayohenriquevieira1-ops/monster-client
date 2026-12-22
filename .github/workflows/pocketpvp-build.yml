@@ -2,7 +2,7 @@ name: PocketPvP 1.8.9 Build
 
 on:
   push:
-    branches: [pocketpvp-first-jar]
+    branches: [pocketpvp-first-jar, claude/pocketpvp-0.4.0]
     paths:
       - 'PocketPvP189/**'
       - '.github/workflows/pocketpvp-build.yml'

@@ -5,6 +5,11 @@ import com.pvpclient.core.ClientConfig;
 import com.monsterclient.ui.RenderUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
+import net.minecraft.client.gui.Gui;
+import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.client.renderer.RenderHelper;
+import net.minecraft.client.resources.I18n;
+import net.minecraft.item.ItemStack;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.scoreboard.Score;
 import net.minecraft.scoreboard.ScoreObjective;
@@ -17,7 +22,8 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.InputEvent;
 import org.lwjgl.input.Mouse;
 import java.util.ArrayDeque;
-import java.util.Collection;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Deque;
 import java.util.Locale;
 
@@ -43,7 +49,7 @@ public class HudRenderer {
     /** Called from the Forge overlay Text event; all HUD elements honor their module toggles. */
     public void render() {
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.thePlayer == null || mc.theWorld == null) return;
+        if (mc.thePlayer == null || mc.theWorld == null || mc.gameSettings.showDebugInfo) return;
         long now = System.currentTimeMillis();
         while (!leftClicks.isEmpty() && now - leftClicks.peekFirst() > 1000L) leftClicks.removeFirst();
         while (!rightClicks.isEmpty() && now - rightClicks.peekFirst() > 1000L) rightClicks.removeFirst();
@@ -71,23 +77,17 @@ public class HudRenderer {
                 drawModule(f, "Biome", "Biome: " + mc.theWorld.getBiomeGenForCoords(mc.thePlayer.getPosition()).biomeName, 65);
             if (ClientConfig.isEnabled("Direction"))
                 drawModule(f, "Direction", "Facing: " + mc.thePlayer.getHorizontalFacing().getName().toUpperCase(Locale.US), 77);
-            if (ClientConfig.isEnabled("Armor")) {
-                StringBuilder armor = new StringBuilder("Armor: ");
-                for (int i = 3; i >= 0; i--) {
-                    net.minecraft.item.ItemStack stack = mc.thePlayer.getCurrentArmor(i);
-                    armor.append(stack == null ? "[ ] " : "[" + stack.getDisplayName() + "] ");
-                }
-                drawModule(f, "Armor", armor.toString(), 89);
-            }
+            if (ClientConfig.isEnabled("Armor")) drawArmor(mc, f);
             if (ClientConfig.isEnabled("Potions")) {
                 int y = 101;
                 for (Object obj : mc.thePlayer.getActivePotionEffects()) {
                     PotionEffect effect = (PotionEffect) obj;
                     Potion potion = Potion.potionTypes[effect.getPotionID()];
                     if (potion != null) {
-                        String name = potion.getName().replace("potion.", "");
-                        drawModuleAt(f, "Potions", name + " " + (effect.getAmplifier() + 1)
-                                + " (" + (effect.getDuration() / 20) + "s)", y);
+                        int seconds = effect.getDuration() / 20;
+                        String level = effect.getAmplifier() > 0 ? " " + (effect.getAmplifier() + 1) : "";
+                        drawModuleAt(f, "Potions", I18n.format(potion.getName()) + level + "  "
+                                + (seconds / 60) + ":" + (seconds % 60 < 10 ? "0" : "") + (seconds % 60), y);
                         y += 12;
                     }
                 }
@@ -171,25 +171,70 @@ public class HudRenderer {
         f.drawStringWithShadow(value, x, y, 0xFFFFFF);
     }
 
+    /** Armor icons with the vanilla durability bar and the remaining percentage. */
+    private void drawArmor(Minecraft mc, FontRenderer f) {
+        int x = ClientConfig.hudX.containsKey("Armor") ? ClientConfig.hudX.get("Armor") : 5;
+        int y = ClientConfig.hudY.containsKey("Armor") ? ClientConfig.hudY.get("Armor") : 89;
+        for (int i = 3; i >= 0; i--) {
+            ItemStack stack = mc.thePlayer.getCurrentArmor(i);
+            if (stack == null) continue;
+            GlStateManager.enableRescaleNormal();
+            RenderHelper.enableGUIStandardItemLighting();
+            mc.getRenderItem().renderItemAndEffectIntoGUI(stack, x, y);
+            mc.getRenderItem().renderItemOverlays(f, stack, x, y);
+            RenderHelper.disableStandardItemLighting();
+            GlStateManager.disableRescaleNormal();
+            GlStateManager.disableLighting();
+            if (stack.getMaxDamage() > 0) {
+                int percent = 100 * (stack.getMaxDamage() - stack.getItemDamage()) / stack.getMaxDamage();
+                f.drawStringWithShadow(percent + "%", x + 18, y + 4, percent <= 15 ? 0xFF5555 : 0xFFFFFF);
+            }
+            x += 46;
+        }
+    }
+
+    /** Same content and order as the vanilla sidebar, at the position chosen in the editor. */
     private void drawScoreboard(Minecraft mc, FontRenderer f) {
         Scoreboard board = mc.theWorld.getScoreboard();
         ScoreObjective objective = board.getObjectiveInDisplaySlot(1);
+        ScorePlayerTeam own = board.getPlayersTeam(mc.thePlayer.getName());
+        if (own != null) {
+            // Team-specific sidebar (slots 3 to 18), used by some minigames.
+            int color = own.getChatFormat().getColorIndex();
+            if (color >= 0 && board.getObjectiveInDisplaySlot(3 + color) != null)
+                objective = board.getObjectiveInDisplaySlot(3 + color);
+        }
         if (objective == null) return;
-        Collection collection = board.getSortedScores(objective);
-        ScaledResolution resolution = new ScaledResolution(mc);
-        int screenWidth = resolution.getScaledWidth();
+
+        List<Score> scores = new ArrayList<Score>();
+        for (Object value : board.getSortedScores(objective)) {
+            Score score = (Score) value;
+            if (score.getPlayerName() != null && !score.getPlayerName().startsWith("#")) scores.add(score);
+        }
+        if (scores.size() > 15) scores = scores.subList(scores.size() - 15, scores.size());
+
+        String title = objective.getDisplayName();
+        List<String> names = new ArrayList<String>();
+        int width = f.getStringWidth(title);
+        for (Score score : scores) {
+            String name = ScorePlayerTeam.formatPlayerName(board.getPlayersTeam(score.getPlayerName()), score.getPlayerName());
+            names.add(name);
+            width = Math.max(width, f.getStringWidth(name + ": " + score.getScorePoints()));
+        }
+
+        int screenWidth = new ScaledResolution(mc).getScaledWidth();
         int x = ClientConfig.hudX.containsKey("Scoreboard") ? ClientConfig.hudX.get("Scoreboard") : -1;
         int y = ClientConfig.hudY.containsKey("Scoreboard") ? ClientConfig.hudY.get("Scoreboard") : 5;
-        int shown = 0;
-        for (Object value : collection) {
-            Score score = (Score) value;
-            if (score.getPlayerName().startsWith("#") || shown >= 8) continue;
-            String name = ScorePlayerTeam.formatPlayerName(board.getPlayersTeam(score.getPlayerName()), score.getPlayerName());
-            String line = name + ": " + score.getScorePoints();
-            int drawX = x < 0 ? Math.max(5, screenWidth - f.getStringWidth(line) - 5) : x;
-            f.drawStringWithShadow(line, drawX, y, 0xFFFFFF);
+        if (x < 0) x = Math.max(5, screenWidth - width - 5);
+
+        Gui.drawRect(x - 2, y - 2, x + width + 2, y + 10 * (scores.size() + 1), 0x50000000);
+        f.drawString(title, x + (width - f.getStringWidth(title)) / 2, y, 0xFFFFFF);
+        // getSortedScores is ascending; the sidebar shows the highest first.
+        for (int i = scores.size() - 1; i >= 0; i--) {
             y += 10;
-            shown++;
+            String points = String.valueOf(scores.get(i).getScorePoints());
+            f.drawString(names.get(i), x, y, 0xFFFFFF);
+            f.drawString(points, x + width - f.getStringWidth(points), y, 0xFF5555);
         }
     }
 }
