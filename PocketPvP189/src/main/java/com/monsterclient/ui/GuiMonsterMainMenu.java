@@ -1,128 +1,174 @@
 package com.monsterclient.ui;
 
-import com.pvpclient.Brand;
+import com.monsterclient.ui.lobby.LobbyRenderer;
 import net.minecraft.client.gui.*;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraftforge.fml.client.FMLClientHandler;
 import org.lwjgl.Sys;
 
 import java.io.IOException;
 
-/**
- * Christmas main menu. Native GuiButtons preserve mouse/touch navigation.
- * Positions are written for a 585x270 screen and scaled to fit any other size.
- */
+/** Main menu: 3D lobby with the account's character, a top bar and the play panel. */
 public class GuiMonsterMainMenu extends GuiScreen {
     private static final String DISCORD = "https://discord.gg/Pf4BUM47rd";
     private static final String SKIN_PAGE = "https://www.minecraft.net/msaprofile/mygames/editskin";
-    private static final ResourceLocation BACKGROUND = new ResourceLocation("monsterclient", "textures/menu/background.png");
-    private static final ResourceLocation LOGO = new ResourceLocation("monsterclient", "textures/menu/logo.png");
+    private static final int BAR = 24, PANEL_HEIGHT = 102;
+    private static final int MODULES = 1, OPTIONS = 2, LANGUAGE = 3, CHAT = 4, QUIT = 5,
+            PROFILE = 6, SINGLE = 7, MULTI = 8, PREVIOUS = 9, NEXT = 10, LIST = 11, PLAY = 12;
 
-    private float scale;
-    private float yaw = -18.0F;
-    private boolean dragging;
-    private int lastX;
-    private int chipX, chipY, chipW, chipH;
-
-    /** Horizontal design position, measured from the center of the screen. */
-    private int cx(float designX) { return Math.round(width / 2.0F + (designX - 292.5F) * scale); }
-    private int cy(float designY) { return Math.round(height / 2.0F + (designY - 135.0F) * scale); }
-    private int s(float value) { return Math.round(value * scale); }
+    private final LobbyRenderer lobby = new LobbyRenderer();
+    private final MenuServers servers = new MenuServers();
+    private boolean multiplayer;
+    private int panelX, panelY, panelWidth, logoWidth, worlds;
 
     @Override
     public void initGui() {
         buttonList.clear();
-        scale = Math.min(width / 585.0F, height / 270.0F);
-        MenuAvatar.load();
+        // Needed before FMLClientHandler.connectToServer when the server list was never opened.
+        FMLClientHandler.instance().setupServerList();
+        multiplayer = MenuServers.multiplayerMode();
+        servers.load();
+        worlds = countWorlds();
 
-        buttonList.add(new MenuButton(0, cx(217.5F), cy(111), s(150), s(22), "singleplayer", scale, false));
-        buttonList.add(new MenuButton(1, cx(217.5F), cy(137), s(150), s(22), "multiplayer", scale, true));
-        buttonList.add(new MenuButton(2, cx(217.5F), cy(163), s(150), s(22), "modules", scale, false));
-        buttonList.add(new MenuButton(3, cx(217.5F), cy(190), s(48), s(17), "options", scale, false));
-        buttonList.add(new MenuButton(6, cx(268.5F), cy(190), s(48), s(17), "discord", scale, false));
-        buttonList.add(new MenuButton(5, cx(319.5F), cy(190), s(48), s(17), "language", scale, false));
-        buttonList.add(new MenuButton(4, width - s(49), height - s(23), s(39), s(15), "quit", scale, false));
+        panelWidth = Math.max(150, Math.min(204, Math.round(width * 0.36F)));
+        panelX = width - panelWidth - 8;
+        panelY = height - PANEL_HEIGHT - 8;
 
-        // Account chip in the top-right corner; tapping it opens the skin page.
+        logoWidth = Math.round(MenuFont.width("POCKETPVP", 11)) + 14;
         String name = mc.getSession().getUsername();
-        chipH = s(20);
-        chipW = s(31) + fontRendererObj.getStringWidth(name);
-        chipX = width - chipW - s(10);
-        chipY = s(9);
-        buttonList.add(new MenuButton(7, chipX, chipY, chipW, chipH, null, scale, false));
+        int chip = Math.round(MenuFont.width(name, 8)) + 28;
+
+        String[] labels = {"Módulos", "Opções", "Idioma", "Discord", "Sair"};
+        String[] icons = {"puzzle", "gear", "list", "swords", "close"};
+        float labelled = 0;
+        for (String label : labels) labelled += MenuFont.width(label, 8) + 20;
+        boolean showLabels = logoWidth + labelled + chip + 12 < width;
+        float x = logoWidth;
+        for (int i = 0; i < labels.length; i++) {
+            float w = showLabels ? MenuFont.width(labels[i], 8) + 20 : 18;
+            buttonList.add(new MenuButton(MODULES + i, x, 4, w, 16, showLabels ? labels[i] : "", icons[i], MenuButton.GHOST));
+            x += w;
+        }
+        buttonList.add(new MenuButton(PROFILE, width - chip - 4, 4, chip, 16, "", null, MenuButton.GHOST));
+
+        float tab = (panelWidth - 16) / 2.0F;
+        addPanelButton(SINGLE, 6, 6, tab, 16, "Singleplayer", MenuButton.TAB);
+        addPanelButton(MULTI, 10 + tab, 6, tab, 16, "Multiplayer", MenuButton.TAB);
+        addPanelButton(PREVIOUS, panelWidth - 34, 52, 13, 13, "<", MenuButton.TAB);
+        addPanelButton(NEXT, panelWidth - 20, 52, 13, 13, ">", MenuButton.TAB);
+        addPanelButton(PLAY, 6, 74, panelWidth - 76, 22, "PLAY", MenuButton.PRIMARY);
+        addPanelButton(LIST, panelWidth - 66, 74, 60, 22, "Lista", MenuButton.TAB);
+        updateButtons();
+    }
+
+    private void addPanelButton(int id, float x, float y, float w, float h, String text, int style) {
+        buttonList.add(new MenuButton(id, panelX + x, panelY + y, w, h, text, null, style));
+    }
+
+    private int countWorlds() {
+        try { return mc.getSaveLoader().getSaveList().size(); }
+        catch (Exception e) { return 0; }
+    }
+
+    private void updateButtons() {
+        for (GuiButton raw : buttonList) {
+            MenuButton button = (MenuButton) raw;
+            if (button.id == SINGLE) button.selected = !multiplayer;
+            if (button.id == MULTI) button.selected = multiplayer;
+            if (button.id == PREVIOUS || button.id == NEXT) button.visible = multiplayer && servers.count() > 1;
+            if (button.id == PLAY) button.enabled = !multiplayer || servers.selected() != null;
+        }
+    }
+
+    @Override
+    public void updateScreen() { servers.tick(); }
+
+    @Override
+    public void onGuiClosed() {
+        servers.close();
+        lobby.release();
     }
 
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-        drawBackground();
-        MenuSnow.draw(width, height);
-        MenuRender.texture(LOGO, cx(164.5F), cy(34), s(256), s(64), 0, 0, 1, 1, 0xFFFFFFFF);
+        // The character stands left of the panel, in the lower right part of the screen.
+        float half = height * 0.15F;
+        float characterX = Math.max(width * 0.3F, Math.min(width * 0.62F, panelX - half - 6));
+        lobby.render(width, height, characterX, height * 0.63F);
 
-        MenuAvatar.drawBody(cx(485), cy(238), 64.0F * scale, yaw);
+        drawRect(0, 0, width, BAR, 0xB0050308);
+        MenuFont.draw("POCKET", 7, 5, 11, 0xFFFFFFFF);
+        MenuFont.draw("PVP", 7 + MenuFont.width("POCKET", 11), 5, 11, 0xFFA855F7);
+        RenderUtils.roundedRect(panelX, panelY, panelWidth, PANEL_HEIGHT, 7, 0xC008050D);
+        drawCard();
+        updateButtons();
         super.drawScreen(mouseX, mouseY, partialTicks);
 
-        float head = 13.0F * scale;
-        MenuAvatar.drawHead(chipX + 5.0F * scale, chipY + (chipH - head) / 2.0F, head);
-        fontRendererObj.drawStringWithShadow(mc.getSession().getUsername(), chipX + s(23), chipY + (chipH - 8) / 2 + 1, 0xFFFFFFFF);
-        fontRendererObj.drawString(Brand.NAME + " 0.3.7", 10, height - 14, 0xFF2E2560);
+        String name = mc.getSession().getUsername();
+        float chipX = width - MenuFont.width(name, 8) - 32;
+        lobby.character().drawHead(chipX + 5, 6, 12);
+        MenuFont.draw(name, chipX + 22, 7, 8, 0xFFFFFFFF);
+        MenuFont.draw("PocketPvP 0.5.0", 6, height - 12, 7, 0x80FFFFFF);
     }
 
-    /** Fills the screen with the 2:1 artwork, cropping the excess. */
-    private void drawBackground() {
-        float screen = width / (float) height;
-        float u = screen < 2.0F ? (1.0F - screen / 2.0F) / 2.0F : 0.0F;
-        float v = screen > 2.0F ? 1.0F - 2.0F / screen : 0.0F;
-        // Crop only the sky on wide screens, so the snow ground stays visible.
-        MenuRender.texture(BACKGROUND, 0, 0, width, height, u, v, 1.0F - u, 1.0F, 0xFFFFFFFF);
+    private void drawCard() {
+        float x = panelX + 6, y = panelY + 27, w = panelWidth - 12;
+        RenderUtils.roundedRect(x, y, w, 42, 4, 0x70140D1F);
+        ServerData server = servers.selected();
+        if (multiplayer && server != null) {
+            MenuRender.texture(servers.icon(), x + 5, y + 5, 32, 32, 0, 0, 1, 1, 0xFFFFFFFF);
+            float textWidth = w - 46;
+            MenuFont.draw(MenuFont.trim(server.serverName, 8.5F, textWidth), x + 42, y + 4, 8.5F, 0xFFFFFFFF);
+            MenuFont.draw(MenuFont.trim(server.serverIP, 7, textWidth), x + 42, y + 16, 7, 0xFFB7AEC6);
+            MenuFont.draw(MenuFont.trim(servers.status(), 7, textWidth - 30), x + 42, y + 28, 7, 0xFFC99BFA);
+        } else if (multiplayer) {
+            MenuFont.draw("Nenhum servidor salvo", x + 8, y + 9, 8.5F, 0xFFFFFFFF);
+            MenuFont.draw("Adicione um pela Lista.", x + 8, y + 24, 7, 0xFFB7AEC6);
+        } else {
+            MenuFont.draw("Singleplayer", x + 8, y + 9, 8.5F, 0xFFFFFFFF);
+            MenuFont.draw("Mundos salvos: " + worlds, x + 8, y + 24, 7, 0xFFB7AEC6);
+        }
     }
 
     @Override
     protected void actionPerformed(GuiButton button) throws IOException {
         switch (button.id) {
-            case 0: mc.displayGuiScreen(new GuiSelectWorld(this)); break;
-            case 1: mc.displayGuiScreen(new GuiMultiplayer(this)); break;
-            case 2: mc.displayGuiScreen(new ClickGuiScreen()); break;
-            case 3: mc.displayGuiScreen(new GuiOptions(this, mc.gameSettings)); break;
-            case 4: mc.shutdown(); break;
-            case 5: mc.displayGuiScreen(new GuiLanguage(this, mc.gameSettings, mc.getLanguageManager())); break;
-            case 6:
-                try { Sys.openURL(DISCORD); }
-                catch (Throwable ignored) {
-                    mc.displayGuiScreen(new GuiScreen() {
-                        @Override public void drawScreen(int x, int y, float partialTicks) {
-                            drawDefaultBackground();
-                            drawCenteredString(fontRendererObj, "Discord: " + DISCORD,
-                                    width / 2, height / 2, 0xFFFFFFFF);
-                            super.drawScreen(x, y, partialTicks);
-                        }
-                    });
-                }
+            case MODULES: mc.displayGuiScreen(new ClickGuiScreen()); break;
+            case OPTIONS: mc.displayGuiScreen(new GuiOptions(this, mc.gameSettings)); break;
+            case LANGUAGE: mc.displayGuiScreen(new GuiLanguage(this, mc.gameSettings, mc.getLanguageManager())); break;
+            case CHAT: open(DISCORD); break;
+            case QUIT: mc.shutdown(); break;
+            case PROFILE: open(SKIN_PAGE); break;
+            case SINGLE:
+            case MULTI:
+                multiplayer = button.id == MULTI;
+                MenuServers.saveMode(multiplayer);
                 break;
-            case 7:
-                try { Sys.openURL(SKIN_PAGE); }
-                catch (Throwable ignored) { mc.displayGuiScreen(new GuiOptions(this, mc.gameSettings)); }
+            case PREVIOUS: servers.cycle(-1); break;
+            case NEXT: servers.cycle(1); break;
+            case LIST:
+                mc.displayGuiScreen(multiplayer ? new GuiMultiplayer(this) : new GuiSelectWorld(this));
+                break;
+            case PLAY:
+                if (!multiplayer) mc.displayGuiScreen(new GuiSelectWorld(this));
+                else if (servers.selected() != null) {
+                    ServerData data = servers.selected();
+                    MenuServers.remember(data.serverIP);
+                    // A fresh entry from the saved list keeps the resource pack preference.
+                    net.minecraft.client.multiplayer.ServerList list = new net.minecraft.client.multiplayer.ServerList(mc);
+                    for (int i = 0; i < list.countServers(); i++) {
+                        if (list.getServerData(i).serverIP.equals(data.serverIP)) data = list.getServerData(i);
+                    }
+                    FMLClientHandler.instance().connectToServer(this, data);
+                }
                 break;
             default: break;
         }
     }
 
-    @Override
-    protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
-        if (mouseButton == 0 && mouseX >= cx(440) && mouseX <= cx(530) && mouseY >= cy(100) && mouseY <= cy(245)) {
-            dragging = true;
-            lastX = mouseX;
-        }
-        super.mouseClicked(mouseX, mouseY, mouseButton);
-    }
-    @Override
-    protected void mouseClickMove(int mouseX, int mouseY, int button, long elapsed) {
-        if (dragging) { yaw += (mouseX - lastX) * 0.75F; lastX = mouseX; }
-        super.mouseClickMove(mouseX, mouseY, button, elapsed);
-    }
-
-    @Override
-    protected void mouseReleased(int mouseX, int mouseY, int state) {
-        dragging = false;
-        super.mouseReleased(mouseX, mouseY, state);
+    private void open(String url) {
+        try { Sys.openURL(url); }
+        catch (Throwable e) { System.err.println("[POCKETPVP] Nao foi possivel abrir " + url + ": " + e); }
     }
 
     @Override

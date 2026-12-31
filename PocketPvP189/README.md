@@ -84,3 +84,10 @@ Consulte [TESTERS.md](TESTERS.md) para requisitos, instalação no FCL/Pojav/For
 - Render Boost não congela mais bússola e relógio.
 - Config gravada com arquivo temporário e cópia `.bak`.
 - Removidos: ToggleSneak, "No Lag Particles" (unido a "Reduzir Partículas") e telas sem uso.
+
+
+## Menu 3D (0.5.0, ainda não testado em jogo)
+- Lobby local de blocos do 1.8.9 (`ui/lobby`), sem mundo nem servidor, com câmera em órbita suave e skin/capa da conta.
+- Desfoque só no fundo; desliga sozinho em caso de erro de OpenGL ou FPS baixo.
+- Painel com Singleplayer/Multiplayer, ping real do servidor e último servidor lembrado em `config/pocketpvp-menu.txt`.
+- Fonte do menu: Inter (SIL Open Font License).

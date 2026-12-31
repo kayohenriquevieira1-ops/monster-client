@@ -39,7 +39,7 @@ import net.minecraft.client.settings.KeyBinding;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 
-@Mod(modid = PocketPvP.MODID, name = Brand.NAME + " 1.8.9", version = "0.4.0", acceptedMinecraftVersions = "[1.8.9]")
+@Mod(modid = PocketPvP.MODID, name = Brand.NAME + " 1.8.9", version = "0.5.0", acceptedMinecraftVersions = "[1.8.9]")
 public class PocketPvP {
     public static final String MODID = "pocketpvp";
     private static KeyBinding clickGuiKey, hudEditorKey;
@@ -91,6 +91,11 @@ public class PocketPvP {
     @SubscribeEvent
     public void onGuiOpen(GuiOpenEvent event) {
         if (event.gui instanceof GuiMainMenu) event.gui = new GuiMonsterMainMenu();
+        // GuiConnecting already set the server data, whichever screen started the connection.
+        if (event.gui instanceof net.minecraft.client.multiplayer.GuiConnecting
+                && Minecraft.getMinecraft().getCurrentServerData() != null) {
+            com.monsterclient.ui.MenuServers.remember(Minecraft.getMinecraft().getCurrentServerData().serverIP);
+        }
     }
 
     /** Remembers quick taps that start and end between two client ticks. */

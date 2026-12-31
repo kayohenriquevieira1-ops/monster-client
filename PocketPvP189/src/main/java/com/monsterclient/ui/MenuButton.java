@@ -4,39 +4,55 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.util.ResourceLocation;
 
-/** Translucent main menu button whose label is a texture (smooth font). */
-public class MenuButton extends GuiButton {
-    private final ResourceLocation label;
-    private final float scale;
-    private final boolean primary;
-    private float hover;
+/** Flat menu button with an optional icon and a short hover fade. */
+final class MenuButton extends GuiButton {
+    static final int GHOST = 0, TAB = 1, PRIMARY = 2;
 
-    public MenuButton(int id, int x, int y, int w, int h, String labelName, float scale, boolean primary) {
-        super(id, x, y, w, h, "");
-        this.label = labelName == null ? null
-                : new ResourceLocation("monsterclient", "textures/menu/label_" + labelName + ".png");
-        this.scale = scale;
-        this.primary = primary;
+    private final ResourceLocation icon;
+    private final int style;
+    private float hover;
+    boolean selected;
+
+    MenuButton(int id, float x, float y, float w, float h, String text, String iconName, int style) {
+        super(id, Math.round(x), Math.round(y), Math.round(w), Math.round(h), text);
+        this.icon = iconName == null ? null
+                : new ResourceLocation("monsterclient", "textures/menu/icons/" + iconName + ".png");
+        this.style = style;
     }
 
     @Override
     public void drawButton(Minecraft mc, int mouseX, int mouseY) {
         if (!visible) return;
-        hovered = mouseX >= xPosition && mouseY >= yPosition
+        hovered = enabled && mouseX >= xPosition && mouseY >= yPosition
                 && mouseX < xPosition + width && mouseY < yPosition + height;
-        hover += ((hovered ? 1.0F : 0.0F) - hover) * 0.3F;
-        float radius = 4.0F * scale;
-        RenderUtils.roundedRect(xPosition, yPosition, width, height, radius, primary ? 0x99D9A0FF : 0x33FFFFFF);
-        RenderUtils.roundedRect(xPosition + 0.5F, yPosition + 0.5F, width - 1, height - 1, radius - 0.5F,
-                primary ? 0xF29238DC : 0xB0100A1C);
-        if (hover > 0.02F) {
-            RenderUtils.roundedRect(xPosition, yPosition, width, height, radius, ((int) (0x40 * hover) << 24) | 0xC27BFF);
+        hover += ((hovered ? 1.0F : 0.0F) - hover) * 0.25F;
+
+        if (style == PRIMARY) {
+            RenderUtils.roundedRect(xPosition, yPosition, width, height, 5, enabled ? 0xFF7E22CE : 0x80333340);
+            if (enabled) RenderUtils.roundedRect(xPosition, yPosition, width, height, 5, alpha(hover, 0xA855F7));
+        } else if (style == TAB) {
+            RenderUtils.roundedRect(xPosition, yPosition, width, height, 4, selected ? 0xCC7E22CE : 0x28FFFFFF);
         }
-        if (label != null) {
-            // Label textures are 512x64 and represent 128x16 design units.
-            float w = 128.0F * scale, h = 16.0F * scale;
-            MenuRender.texture(label, xPosition + (width - w) / 2.0F, yPosition + (height - h) / 2.0F,
-                    w, h, 0, 0, 1, 1, 0xFFFFFFFF);
+        if (style != PRIMARY && hover > 0.02F) {
+            RenderUtils.roundedRect(xPosition, yPosition, width, height, 4, alpha(hover * 0.3F, 0xA855F7));
         }
+
+        float size = style == PRIMARY ? 10.0F : 8.0F;
+        int color = enabled ? 0xFFF4F0FA : 0xFF8A8694;
+        float textWidth = displayString.isEmpty() ? 0 : MenuFont.width(displayString, size);
+        float iconSize = icon == null ? 0 : 9.0F;
+        float gap = icon != null && textWidth > 0 ? 3.0F : 0.0F;
+        float x = xPosition + (width - textWidth - iconSize - gap) / 2.0F;
+        if (icon != null) {
+            MenuRender.texture(icon, x, yPosition + (height - iconSize) / 2.0F, iconSize, iconSize, 0, 0, 1, 1,
+                    hovered ? 0xFFA855F7 : color);
+        }
+        if (textWidth > 0) {
+            MenuFont.draw(displayString, x + iconSize + gap, yPosition + (height - size * 1.3F) / 2.0F, size, color);
+        }
+    }
+
+    private static int alpha(float amount, int rgb) {
+        return ((int) (255 * Math.max(0, Math.min(1, amount))) << 24) | rgb;
     }
 }
