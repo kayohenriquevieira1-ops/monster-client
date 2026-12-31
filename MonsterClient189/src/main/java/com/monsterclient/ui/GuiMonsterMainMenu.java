@@ -40,7 +40,7 @@ public class GuiMonsterMainMenu extends GuiScreen {
         int chip = Math.round(MenuFont.width(name, 8)) + 28;
 
         String[] labels = {"Módulos", "Opções", "Idioma", "Discord", "OptiFine", "Sair"};
-        String[] icons = {"puzzle", "gear", "list", "swords", "download", "close"};
+        String[] icons = {"puzzle", "gear", "list", "swords", "gear", "close"};
         int[] ids = {MODULES, OPTIONS, LANGUAGE, CHAT, OPTIFINE, QUIT};
         float labelled = 0;
         for (String label : labels) labelled += MenuFont.width(label, 8) + 20;
