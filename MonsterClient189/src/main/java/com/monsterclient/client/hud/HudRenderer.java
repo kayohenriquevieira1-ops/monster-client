@@ -68,7 +68,9 @@ public class HudRenderer {
         if (mc.theWorld != cachedWorld || mc.thePlayer.ticksExisted != cachedTick) {
             cachedWorld = mc.theWorld;
             cachedTick = mc.thePlayer.ticksExisted;
-            coords = biome = potions = null;
+            coords = null;
+            biome = null;
+            potions = null;
             board = null;
         }
 
