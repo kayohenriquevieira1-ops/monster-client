@@ -96,3 +96,16 @@ processResources {
         exclude 'mcmod.info'
     }
 }
+
+// In-game test (CI only): gradle runClient -Psmoke. Nothing here reaches the released JAR.
+if (project.hasProperty('smoke')) {
+    sourceSets.main.java.srcDir 'src/smoke/java'
+    // ForgeGradle 2.1 finds mod assets in development only next to the classes.
+    sourceSets.main.output.resourcesDir = sourceSets.main.output.classesDir
+    afterEvaluate {
+        runClient {
+            jvmArgs '-Dfml.coreMods.load=com.monsterclient.core.MonsterCoreMod', '-Dmixin.env.disableRefMap=true', '-Dmixin.debug.verbose=false'
+            args '--tweakClass', 'org.spongepowered.asm.launch.MixinTweaker', '--width', '1754', '--height', '810'
+        }
+    }
+}
