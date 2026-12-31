@@ -2,6 +2,7 @@ package com.monsterclient.ui;
 
 import com.pvpclient.Brand;
 import net.minecraft.client.gui.*;
+import net.minecraft.client.multiplayer.GuiConnecting;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.util.ResourceLocation;
 import org.lwjgl.Sys;
