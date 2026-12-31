@@ -37,10 +37,9 @@ public class GuiMonsterMainMenu extends GuiScreen {
         sideW = s(126);
         sideH = Math.min(height - sideY - s(8), s(210));
 
-        String[] names = {"Configuracoes", "Cosmeticos", "Replays", "Loja Pocket", "Skins",
-                "Texture Studio", "Passe de Batalha", "Missoes", "Novidades", "Redes Sociais"};
+        String[] names = {"Configuracoes", "OptiFine", "Discord", "Novidades"};
         for (int i = 0; i < names.length; i++) {
-            int rowH = Math.max(s(18), sideH / names.length);
+            int rowH = Math.max(s(22), Math.min(s(30), (sideH - s(8)) / names.length));
             buttonList.add(new SideButton(10 + i, sideX + s(4), sideY + s(4) + i * rowH,
                     sideW - s(8), rowH - s(2), names[i], scale));
         }
@@ -52,6 +51,7 @@ public class GuiMonsterMainMenu extends GuiScreen {
         buttonList.add(new MenuButton(0, centerX - buttonW / 2, startY, buttonW, buttonH, "singleplayer", scale, false));
         buttonList.add(new MenuButton(1, centerX - buttonW / 2, startY + s(28), buttonW, buttonH, "multiplayer", scale, true));
         buttonList.add(new MenuButton(2, centerX - buttonW / 2, startY + s(56), buttonW, buttonH, "options", scale, false));
+        buttonList.add(new MenuButton(3, centerX - buttonW / 2, startY + s(84), buttonW, buttonH, "OPTIFINE 1.8.9", scale, false));
 
         String name = mc.getSession().getUsername();
         chipH = s(21);
@@ -105,20 +105,21 @@ public class GuiMonsterMainMenu extends GuiScreen {
                 break;
             case 31: showInfo("PocketPvP", "Edicao especial de Natal"); break;
             case 10: mc.displayGuiScreen(new ClickGuiScreen()); break;
-            case 11: mc.displayGuiScreen(new CosmeticsScreen()); break;
-            case 12: showInfo("Replays", "O sistema de replays ainda nao esta disponivel nesta versao."); break;
-            case 13: showInfo("Loja Pocket", "A loja sera conectada quando o servico estiver disponivel."); break;
-            case 14:
-                try { Sys.openURL(SKIN_PAGE); } catch (Throwable ignored) { showInfo("Skins", "Abra o perfil Minecraft para alterar sua skin."); }
-                break;
-            case 15: showInfo("Texture Studio", "O editor de texturas ainda nao esta disponivel nesta versao."); break;
-            case 16: showInfo("Passe de Batalha", "O passe de batalha ainda nao esta disponivel nesta versao."); break;
-            case 17: showInfo("Missoes", "As missoes ainda nao estao disponiveis nesta versao."); break;
-            case 18: showInfo("Novidades", "Acompanhe as atualizacoes do PocketPvP no Discord."); break;
-            case 19:
+            case 11: openOptiFine(); break;
+            case 12:
                 try { Sys.openURL(DISCORD); } catch (Throwable ignored) { showInfo("Discord", DISCORD); }
                 break;
+            case 13: showInfo("Novidades", "Acompanhe as atualizacoes do PocketPvP no Discord."); break;
+            case 3: openOptiFine(); break;
             default: break;
+        }
+    }
+
+    private void openOptiFine() {
+        try {
+            Sys.openURL("https://optifine.net/downloads");
+        } catch (Throwable ignored) {
+            showInfo("OptiFine 1.8.9", "Acesse https://optifine.net/downloads e selecione Minecraft 1.8.9.");
         }
     }
 
