@@ -15,7 +15,7 @@ public class GuiMonsterMainMenu extends GuiScreen {
     private static final String SKIN_PAGE = "https://www.minecraft.net/msaprofile/mygames/editskin";
     private static final int BAR = 24, PANEL_HEIGHT = 102;
     private static final int MODULES = 1, OPTIONS = 2, LANGUAGE = 3, CHAT = 4, QUIT = 5,
-            PROFILE = 6, SINGLE = 7, MULTI = 8, PREVIOUS = 9, NEXT = 10, LIST = 11, PLAY = 12;
+            PROFILE = 6, SINGLE = 7, MULTI = 8, PREVIOUS = 9, NEXT = 10, LIST = 11, PLAY = 12, OPTIFINE = 13;
 
     private final LobbyRenderer lobby = new LobbyRenderer();
     private final MenuServers servers = new MenuServers();
@@ -39,15 +39,16 @@ public class GuiMonsterMainMenu extends GuiScreen {
         String name = mc.getSession().getUsername();
         int chip = Math.round(MenuFont.width(name, 8)) + 28;
 
-        String[] labels = {"Módulos", "Opções", "Idioma", "Discord", "Sair"};
-        String[] icons = {"puzzle", "gear", "list", "swords", "close"};
+        String[] labels = {"Módulos", "Opções", "Idioma", "Discord", "OptiFine", "Sair"};
+        String[] icons = {"puzzle", "gear", "list", "swords", "download", "close"};
+        int[] ids = {MODULES, OPTIONS, LANGUAGE, CHAT, OPTIFINE, QUIT};
         float labelled = 0;
         for (String label : labels) labelled += MenuFont.width(label, 8) + 20;
         boolean showLabels = logoWidth + labelled + chip + 12 < width;
         float x = logoWidth;
         for (int i = 0; i < labels.length; i++) {
             float w = showLabels ? MenuFont.width(labels[i], 8) + 20 : 18;
-            buttonList.add(new MenuButton(MODULES + i, x, 4, w, 16, showLabels ? labels[i] : "", icons[i], MenuButton.GHOST));
+            buttonList.add(new MenuButton(ids[i], x, 4, w, 16, showLabels ? labels[i] : "", icons[i], MenuButton.GHOST));
             x += w;
         }
         buttonList.add(new MenuButton(PROFILE, width - chip - 4, 4, chip, 16, "", null, MenuButton.GHOST));
@@ -138,6 +139,7 @@ public class GuiMonsterMainMenu extends GuiScreen {
             case OPTIONS: mc.displayGuiScreen(new GuiOptions(this, mc.gameSettings)); break;
             case LANGUAGE: mc.displayGuiScreen(new GuiLanguage(this, mc.gameSettings, mc.getLanguageManager())); break;
             case CHAT: open(DISCORD); break;
+            case OPTIFINE: open("https://optifine.net/downloads"); break;
             case QUIT: mc.shutdown(); break;
             case PROFILE: open(SKIN_PAGE); break;
             case SINGLE:
