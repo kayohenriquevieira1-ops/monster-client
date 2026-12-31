@@ -102,6 +102,12 @@ if (project.hasProperty('smoke')) {
     sourceSets.main.java.srcDir 'src/smoke/java'
     // ForgeGradle 2.1 finds mod assets in development only next to the classes.
     sourceSets.main.output.resourcesDir = sourceSets.main.output.classesDir
+    // This mixin also targets a production-only (SRG) name, which does not exist in development.
+    processResources {
+        filesMatching('mixins.monsterclient.json') {
+            filter { line -> line.contains('MixinLayerArmorBaseRed') ? '' : line }
+        }
+    }
     afterEvaluate {
         runClient {
             jvmArgs '-Dfml.coreMods.load=com.monsterclient.core.MonsterCoreMod', '-Dmixin.env.disableRefMap=true', '-Dmixin.debug.verbose=false'
