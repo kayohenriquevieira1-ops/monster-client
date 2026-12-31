@@ -1,0 +1,35 @@
+{
+  "required": true,
+  "minVersion": "0.7.11",
+  "compatibilityLevel": "JAVA_8",
+  "package": "com.monsterclient.client.mixin",
+  "refmap": "mixins.monsterclient.refmap.json",
+  "client": [
+    "MixinMinecraft",
+    "MixinNetHandlerPlayClient",
+    "MixinGuiVideoSettings",
+    "MixinEntityRendererVideo",
+    "MixinEntityRendererNoCameraShake",
+    "MixinRenderGlobalVideo",
+    "MixinEffectRendererVideo",
+    "MixinEntityFreelook",
+    "MixinEntityRendererFreelook",
+    "MixinItemRendererAnimations",
+    "MixinModelBipedAnimations",
+    "MixinLayerHeldItemAnimations",
+    "MixinLayerArmorBaseRed",
+    "MixinEntityPlayerSmoothSneak",
+    "MixinRendererLivingEntityHitColor",
+    "MixinRendererLivingEntity",
+    "MixinGuiPlayerTabOverlay",
+    "MixinGuiIngameScoreboard",
+    "MixinRenderPlayer",
+    "MixinEntityPlayerSPItemLock",
+    "MixinTextureMapBoost",
+    "MixinRenderManagerBoost",
+    "MixinTileEntityDispatcherBoost"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

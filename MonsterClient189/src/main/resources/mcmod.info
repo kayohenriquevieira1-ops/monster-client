@@ -1,0 +1,11 @@
+[
+  {
+    "modid": "monsterclient",
+    "name": "Monster Client 1.8.9",
+    "description": "Forge 1.8.9 PvP client with HUD, optimization, Freelook, legacy animations and visual modules.",
+    "version": "${version}",
+    "mcversion": "1.8.9",
+    "authorList": ["Monster Client"],
+    "dependencies": []
+  }
+]
