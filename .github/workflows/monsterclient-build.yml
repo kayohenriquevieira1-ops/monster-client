@@ -2,7 +2,7 @@ name: Monster Client 1.8.9 Build
 
 on:
   push:
-    branches: [pocketpvp-first-jar, claude/pocketpvp-0.4.0, claude/pocketpvp-3d-menu, claude/monster-client-0.6.0, claude/monster-client-0.7.0, claude/monster-client-0.8.0, claude/monster-client-0.9.0]
+    branches: [pocketpvp-first-jar, claude/pocketpvp-0.4.0, claude/pocketpvp-3d-menu, claude/monster-client-0.6.0, claude/monster-client-0.7.0, claude/monster-client-0.8.0, claude/monster-client-0.9.0, fix/restore-optifine-topbar]
     paths:
       - 'MonsterClient189/**'
       - '.github/workflows/monsterclient-build.yml'
