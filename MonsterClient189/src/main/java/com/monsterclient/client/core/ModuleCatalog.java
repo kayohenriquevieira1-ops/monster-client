@@ -12,18 +12,27 @@ public final class ModuleCatalog {
     public static final String HUD = "HUD";
     public static final String PVP = "PVP";
     public static final String VISUAL = "VISUAL";
+    public static final String MOVEMENT = "MOVIMENTO";
+    public static final String PLAYER = "PLAYER";
     public static final String OPTIMIZATION = "OTIMIZAÇÃO";
 
     private static final String[] HUD_MODULES = {
             "FPS", "Ping", "CPS", "Keys", "Coords", "Biome", "Direction",
-            "Armor", "Potions", "Scoreboard", "Clean Chat"
+            "Armor", "Potions", "Scoreboard", "Session Info", "Stopwatch", "Clean Chat"
     };
     private static final String[] PVP_MODULES = {
-            "ToggleSprint", "Freelook", "Zoom",
-            "1.7 Animations", "Combo Counter", "Reach Display", "Item Lock"
+            "1.7 Animations", "Combo Counter", "Hit Counter", "Reach Display", "Hit Delay",
+            "Damage Indicator", "Target Info", "Attack Stats"
+    };
+    private static final String[] MOVEMENT_MODULES = {
+            "ToggleSprint", "ToggleSneak", "Freelook", "Speed", "Motion", "Jump Counter"
+    };
+    private static final String[] PLAYER_MODULES = {
+            "Zoom", "Fullbright", "AutoGG", "AutoRespawn", "Item Lock", "Camera"
     };
     private static final String[] VISUAL_MODULES = {
-            "Fullbright", "Custom Crosshair", "Time Changer", "Hit Color", "No Camera Shake", "Client Badge", "No Pumpkin"
+            "Custom Crosshair", "Time Changer", "WeatherChanger", "Hit Color", "Hit Particles",
+            "No Camera Shake", "Client Badge", "No Pumpkin"
     };
     private static final String[] OPTIMIZATION_MODULES = {
             "FPS Boost", "Render Boost", "Entity Culling", "Reduzir Partículas",
@@ -36,6 +45,8 @@ public final class ModuleCatalog {
         if (contains(HUD_MODULES, module)) return HUD;
         if (contains(PVP_MODULES, module)) return PVP;
         if (contains(VISUAL_MODULES, module)) return VISUAL;
+        if (contains(MOVEMENT_MODULES, module)) return MOVEMENT;
+        if (contains(PLAYER_MODULES, module)) return PLAYER;
         if (contains(OPTIMIZATION_MODULES, module)) return OPTIMIZATION;
         return PVP;
     }
@@ -47,6 +58,8 @@ public final class ModuleCatalog {
         List<String> result = new ArrayList<String>();
         appendPresent(result, present, HUD_MODULES);
         appendPresent(result, present, PVP_MODULES);
+        appendPresent(result, present, MOVEMENT_MODULES);
+        appendPresent(result, present, PLAYER_MODULES);
         appendPresent(result, present, VISUAL_MODULES);
         appendPresent(result, present, OPTIMIZATION_MODULES);
         return result;

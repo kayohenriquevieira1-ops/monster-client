@@ -17,7 +17,8 @@ public final class ServerProfileManager {
             "Armor", "Potions", "Scoreboard", "ToggleSprint", "FPS Boost",
             "Reduzir Partículas", "Otimizar Nuvens",
             "Otimizar Sombras", "Custom Crosshair", "Freelook",
-            "Time Changer", "1.7 Animations"
+            "Time Changer", "1.7 Animations",
+            "Session Info", "Stopwatch", "Speed", "Motion", "Jump Counter"
     ));
 
     // isEnabled() roda varias vezes por quadro: so reprocessa quando o endereco muda.
@@ -51,8 +52,9 @@ public final class ServerProfileManager {
     }
 
     public static boolean isModuleAllowed(Minecraft mc, String module) {
-        if ("ToggleSneak".equals(module)) return false;
         String profile = getActiveProfile(mc);
+        // Not allowed on either of these servers.
+        if ("ToggleSneak".equals(module) && !"UNKNOWN".equals(profile)) return false;
         if ("MUSH".equals(profile)) return MUSH_ALLOWED.contains(module);
         // Kaizen was confirmed by the user to allow the discussed modules except ToggleSneak.
         // On other servers, preserve the user's normal module configuration.

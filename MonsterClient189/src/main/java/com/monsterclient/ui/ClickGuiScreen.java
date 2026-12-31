@@ -23,8 +23,8 @@ import java.util.Locale;
  */
 public class ClickGuiScreen extends GuiScreen {
     private static final String[] TABS = {ModuleCatalog.ALL, ModuleCatalog.HUD, ModuleCatalog.PVP,
-            ModuleCatalog.VISUAL, ModuleCatalog.OPTIMIZATION};
-    private static final String[] TAB_NAMES = {"Todos", "HUD", "PvP", "Visual", "Desempenho"};
+            ModuleCatalog.MOVEMENT, ModuleCatalog.PLAYER, ModuleCatalog.VISUAL, ModuleCatalog.OPTIMIZATION};
+    private static final String[] TAB_NAMES = {"Todos", "HUD", "PvP", "Movimento", "Player", "Visual", "Desempenho"};
     private static final ResourceLocation GEAR = new ResourceLocation("monsterclient", "textures/menu/icons/gear.png");
     private static final ResourceLocation CLOSE = new ResourceLocation("monsterclient", "textures/menu/icons/close.png");
     private static final int HEADER = 30, CARD_H = 36, GAP = 5, MIN_CARD = 180;
@@ -44,7 +44,7 @@ public class ClickGuiScreen extends GuiScreen {
         px = (width - pw) / 2;
         py = (height - ph) / 2;
         side = pw < 360 ? 70 : 88;
-        tabH = Math.min(30, (ph - HEADER - 42) / TABS.length);
+        tabH = Math.min(30, (ph - HEADER - 68) / TABS.length);
         cx = px + side + 6;
         cw = pw - side - 12;
         top = py + HEADER + 4;
@@ -76,6 +76,22 @@ public class ClickGuiScreen extends GuiScreen {
     }
 
     public static String description(String n) {
+        if (n.equals("Hit Counter")) return "Total de acertos";
+        if (n.equals("Session Info")) return "Tempo de jogo e servidor";
+        if (n.equals("Stopwatch")) return "Cronômetro com tecla";
+        if (n.equals("Speed")) return "Blocos por segundo";
+        if (n.equals("Motion")) return "Movimento em X, Y e Z";
+        if (n.equals("Jump Counter")) return "Pulos da sessão";
+        if (n.equals("Hit Delay")) return "Tempo entre acertos";
+        if (n.equals("Damage Indicator")) return "Dano do último acerto";
+        if (n.equals("Target Info")) return "Nome, vida e distância";
+        if (n.equals("Attack Stats")) return "Ataques, acertos e combo";
+        if (n.equals("ToggleSneak")) return "Agachar com um toque";
+        if (n.equals("AutoGG")) return "Envia gg no fim da partida";
+        if (n.equals("AutoRespawn")) return "Renasce sozinho";
+        if (n.equals("WeatherChanger")) return "Clima visual";
+        if (n.equals("Camera")) return "Distância da câmera em F5";
+        if (n.equals("Hit Particles")) return "Mais partículas ao acertar";
         if (n.equals("FPS")) return "Quadros por segundo";
         if (n.equals("Ping")) return "Latência no servidor";
         if (n.equals("CPS")) return "Cliques por segundo";
@@ -140,6 +156,9 @@ public class ClickGuiScreen extends GuiScreen {
             MenuFont.draw(MenuFont.trim(TAB_NAMES[i], 8.5F, side - 16), px + 12, y + (tabH - 3 - 11) / 2.0F,
                     8.5F, selected ? 0xFFFFFFFF : 0xFFB4ACC2);
         }
+        RenderUtils.roundedRect(px + 6, py + ph - 56, side - 6, 23, 6, 0xFF2A1B40);
+        String aim = "Editar mira";
+        MenuFont.draw(aim, px + 3 + (side - MenuFont.width(aim, 8.5F)) / 2.0F, py + ph - 50, 8.5F, 0xFFE9D5FF);
         RenderUtils.roundedRect(px + 6, py + ph - 30, side - 6, 24, 6, 0xFF2A1B40);
         String edit = "Editar HUD";
         MenuFont.draw(edit, px + 3 + (side - MenuFont.width(edit, 8.5F)) / 2.0F, py + ph - 24, 8.5F, 0xFFE9D5FF);
@@ -173,9 +192,16 @@ public class ClickGuiScreen extends GuiScreen {
         MenuRender.texture(GEAR, x + cardW - 22, y + 12, 12, 12, 0, 0, 1, 1, 0xFFE9D5FF);
     }
 
+    private void openSettings(String module) {
+        mc.displayGuiScreen("Custom Crosshair".equals(module)
+                ? new com.monsterclient.client.gui.CrosshairEditor(this)
+                : new ModuleSettingsScreen(module, this));
+    }
+
     private void tap(int mx, int my) {
         if (over(mx, my, px + pw - 30, py + 5, 24, 20)) { mc.displayGuiScreen(null); return; }
         if (over(mx, my, px + 6, py + ph - 30, side - 6, 24)) { mc.displayGuiScreen(new HudEditor()); return; }
+        if (over(mx, my, px + 6, py + ph - 56, side - 6, 23)) { mc.displayGuiScreen(new com.monsterclient.client.gui.CrosshairEditor(this)); return; }
         for (int i = 0; i < TABS.length; i++) {
             if (over(mx, my, px + 6, top + i * tabH, side - 6, tabH - 3)) { category = TABS[i]; scroll = 0; return; }
         }
@@ -185,7 +211,7 @@ public class ClickGuiScreen extends GuiScreen {
             int x = cx + (i % columns) * (cardW + GAP);
             int y = top + (i / columns) * (CARD_H + GAP) - scroll;
             if (!over(mx, my, x, y, cardW, CARD_H)) continue;
-            if (mx >= x + cardW - 30) mc.displayGuiScreen(new ModuleSettingsScreen(shown.get(i), this));
+            if (mx >= x + cardW - 30) openSettings(shown.get(i));
             else ClientConfig.toggle(shown.get(i));
             return;
         }
@@ -201,7 +227,7 @@ public class ClickGuiScreen extends GuiScreen {
                 int x = cx + (i % columns) * (cardW + GAP);
                 int y = top + (i / columns) * (CARD_H + GAP) - scroll;
                 if (over(mx, my, x, y, cardW, CARD_H) && my >= top && my < bottom) {
-                    mc.displayGuiScreen(new ModuleSettingsScreen(shown.get(i), this));
+                    openSettings(shown.get(i));
                     return;
                 }
             }

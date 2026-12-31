@@ -24,23 +24,15 @@ public final class Keystrokes {
         return (base * opacity / 10) << 24;
     }
 
-    public static float scale() {
-        int mode = ClientConfig.getSetting("Keys", "Escala", 1);
-        return mode == 0 ? 0.8F : (mode == 2 ? 1.3F : 1.0F);
-    }
-
     private static boolean mouse() { return ClientConfig.getSetting("Keys", "Mostrar Mouse", 0) == 0; }
     private static boolean space() { return ClientConfig.getSetting("Keys", "Mostrar SPACE", 0) == 0; }
     public static int height() { return 46 + (mouse() ? 22 : 0) + (space() ? 13 : 0); }
 
-    void draw(Minecraft mc, int x, int y, int leftCps, int rightCps) {
+    void draw(Minecraft mc, int leftCps, int rightCps) {
         long now = Minecraft.getSystemTime();
         float fade = Math.min(1.0F, (now - lastFrame) / 140.0F);
         lastFrame = now;
 
-        GlStateManager.pushMatrix();
-        GlStateManager.translate(x, y, 0.0F);
-        GlStateManager.scale(scale(), scale(), 1.0F);
         FontRenderer f = mc.fontRendererObj;
         key(f, 0, fade, mc.gameSettings.keyBindForward, "W", 24, 0, 22, 22);
         key(f, 1, fade, mc.gameSettings.keyBindLeft, "A", 0, 24, 22, 22);
@@ -53,7 +45,6 @@ public final class Keystrokes {
             next += 22;
         }
         if (space()) key(f, 6, fade, mc.gameSettings.keyBindJump, null, 0, next, WIDTH, 11);
-        GlStateManager.popMatrix();
     }
 
     private void background(int index, float fade, KeyBinding binding, int x, int y, int w, int h) {

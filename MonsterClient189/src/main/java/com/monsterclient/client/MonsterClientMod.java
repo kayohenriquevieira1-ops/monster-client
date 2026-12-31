@@ -2,6 +2,8 @@ package com.monsterclient.client;
 
 import com.monsterclient.client.core.ClientConfig;
 import com.monsterclient.client.core.LegacyFiles;
+import com.monsterclient.client.core.Stats;
+import net.minecraft.util.EnumParticleTypes;
 import com.monsterclient.client.core.EntityCullingHandler;
 import com.monsterclient.client.core.OptimizationManager;
 import com.monsterclient.client.core.FreeLookController;
@@ -58,6 +60,7 @@ public class MonsterClientMod {
     private static EntityLivingBase pendingTarget;
     private static int pendingHurtTime, pendingTicks, ownHurtTime;
     private static double pendingReach = -1.0D;
+    private static float pendingHealth;
     private static boolean attackClicked;
     private final HudRenderer hudRenderer = new HudRenderer();
     private final EntityCullingHandler entityCullingHandler = new EntityCullingHandler();
@@ -88,6 +91,7 @@ public class MonsterClientMod {
         FMLCommonHandler.instance().bus().register(this);
         FMLCommonHandler.instance().bus().register(hudRenderer);
         FMLCommonHandler.instance().bus().register(new OptimizationManager());
+        MinecraftForge.EVENT_BUS.register(new com.monsterclient.client.core.GameplayModules());
 
         System.out.println("[MONSTERCLIENT] Event handlers registrados nos barramentos Forge e FML.");
     }
@@ -235,7 +239,7 @@ public class MonsterClientMod {
         }
         for (String module : ClientConfig.enabled.keySet()) {
             // Freelook and Zoom are hold-to-use, not toggle hotkeys.
-            if ("Freelook".equals(module) || "Zoom".equals(module)) continue;
+            if ("Freelook".equals(module) || "Zoom".equals(module) || "Stopwatch".equals(module)) continue;
             int key = ClientConfig.getModuleKey(module);
             if (key <= 0) continue;
             boolean down = Keyboard.isKeyDown(key);
@@ -318,37 +322,11 @@ public class MonsterClientMod {
 
         event.setCanceled(true);
         Minecraft mc = Minecraft.getMinecraft();
-        ScaledResolution sr = event.resolution;
-        int cx = sr.getScaledWidth() / 2;
-        int cy = sr.getScaledHeight() / 2;
-        int style = ClientConfig.getSetting("Custom Crosshair", "Estilo", 0);
-        int size = Math.max(2, Math.min(20, ClientConfig.getSetting("Custom Crosshair", "Tamanho", 8)));
-        int thickness = Math.max(1, Math.min(8, ClientConfig.getSetting("Custom Crosshair", "Espessura", 2)));
-        int colorMode = ClientConfig.getSetting("Custom Crosshair", "Cor", 0);
-        int color = colorMode == 1 ? 0xFFFFFFFF : colorMode == 2 ? 0xFFFF4040
-                : colorMode == 3 ? 0xFF40E8FF : 0xFF9D00FF;
-        if (style == 1) {
-            RenderUtils.rect(cx - thickness / 2, cy - thickness / 2, thickness, thickness, color);
-        } else if (style == 2) {
-            org.lwjgl.opengl.GL11.glPushAttrib(org.lwjgl.opengl.GL11.GL_ENABLE_BIT | org.lwjgl.opengl.GL11.GL_LINE_BIT | org.lwjgl.opengl.GL11.GL_CURRENT_BIT);
-            org.lwjgl.opengl.GL11.glDisable(org.lwjgl.opengl.GL11.GL_TEXTURE_2D);
-            org.lwjgl.opengl.GL11.glLineWidth((float) thickness);
-            org.lwjgl.opengl.GL11.glColor4f(((color >> 16) & 255) / 255.0F, ((color >> 8) & 255) / 255.0F,
-                    (color & 255) / 255.0F, 1.0F);
-            org.lwjgl.opengl.GL11.glBegin(org.lwjgl.opengl.GL11.GL_LINE_LOOP);
-            for (int i = 0; i < 32; i++) {
-                double angle = Math.PI * 2.0D * i / 32.0D;
-                org.lwjgl.opengl.GL11.glVertex2d(cx + Math.cos(angle) * size, cy + Math.sin(angle) * size);
-            }
-            org.lwjgl.opengl.GL11.glEnd();
-            org.lwjgl.opengl.GL11.glPopAttrib();
-        } else {
-            int gap = Math.max(2, size / 3);
-            RenderUtils.rect(cx - thickness / 2, cy - size, thickness, size - gap, color);
-            RenderUtils.rect(cx - thickness / 2, cy + gap + 1, thickness, size - gap, color);
-            RenderUtils.rect(cx - size, cy - thickness / 2, size - gap, thickness, color);
-            RenderUtils.rect(cx + gap + 1, cy - thickness / 2, size - gap, thickness, color);
-        }
+        // Center in real pixels, so it matches the camera at any GUI scale or screen shape.
+        float factor = event.resolution.getScaleFactor();
+        com.monsterclient.client.hud.Crosshair.draw(mc,
+                (mc.displayWidth / 2 + com.monsterclient.client.hud.Crosshair.get("OffsetX", 0)) / factor,
+                (mc.displayHeight / 2 + com.monsterclient.client.hud.Crosshair.get("OffsetY", 0)) / factor);
     }
 
     /** Only remembers the attempt; it counts once the server reports damage on the target. */
@@ -364,6 +342,10 @@ public class MonsterClientMod {
         }
         pendingTicks = HIT_CONFIRM_TICKS;
         pendingReach = reachTo(mc, target);
+        pendingHealth = target.getHealth();
+        Stats.attacks++;
+        Stats.target = target;
+        Stats.targetTime = System.currentTimeMillis();
     }
 
     /** Distance from the eyes to the point of the hitbox the crosshair is on, or -1 if unknown. */
@@ -371,6 +353,16 @@ public class MonsterClientMod {
         MovingObjectPosition hit = mc.objectMouseOver;
         if (hit == null || hit.entityHit != target || hit.hitVec == null) return -1.0D;
         return mc.thePlayer.getPositionEyes(1.0F).distanceTo(hit.hitVec);
+    }
+
+    /** Extra particles only on hits the server confirmed. */
+    private static void hitParticles(Minecraft mc, Entity target) {
+        int amount = Math.max(1, Math.min(5, ClientConfig.getSetting("Hit Particles", "Quantidade", 2)));
+        int type = ClientConfig.getSetting("Hit Particles", "Tipo", 0);
+        for (int i = 0; i < amount; i++) {
+            if (type != 1) mc.effectRenderer.emitParticleAtEntity(target, EnumParticleTypes.CRIT);
+            if (type != 0) mc.effectRenderer.emitParticleAtEntity(target, EnumParticleTypes.CRIT_MAGIC);
+        }
     }
 
     private void updateCombat(Minecraft mc) {
@@ -381,10 +373,19 @@ public class MonsterClientMod {
 
         if (pendingTarget == null) return;
         if (pendingTarget.hurtTime > pendingHurtTime) {
-            if (ClientConfig.isEnabled("Combo Counter")) {
-                comboCount++;
-                lastComboHit = System.currentTimeMillis();
+            long now = System.currentTimeMillis();
+            comboCount++;
+            lastComboHit = now;
+            Stats.hits++;
+            Stats.bestCombo = Math.max(Stats.bestCombo, comboCount);
+            Stats.hitInterval = Stats.lastHitTime > 0 && now - Stats.lastHitTime < 5000 ? now - Stats.lastHitTime : -1;
+            Stats.lastHitTime = now;
+            float damage = pendingHealth - pendingTarget.getHealth();
+            if (damage > 0) {
+                Stats.lastDamage = damage;
+                Stats.lastDamageTime = now;
             }
+            if (ClientConfig.isEnabled("Hit Particles")) hitParticles(mc, pendingTarget);
             if (ClientConfig.isEnabled("Reach Display") && pendingReach >= 0.0D) lastReach = pendingReach;
             pendingTarget = null;
             return;

@@ -23,6 +23,17 @@ public final class ClientConfig {
     private static File file;
     private ClientConfig() {}
 
+    private static final String[] ORDER = {"FPS", "Ping", "CPS", "Keys", "Coords", "Biome", "Direction",
+                "Armor", "Potions", "Scoreboard", "ToggleSprint", "Fullbright",
+                "FPS Boost", "Entity Culling", "Reduzir Partículas",
+                "Otimizar Nuvens", "Otimizar Sombras", "Custom Crosshair",
+                "Combo Counter", "Reach Display", "Zoom", "Time Changer", "Freelook",
+                "1.7 Animations", "Hit Color", "Clean Chat", "No Camera Shake", "Client Badge",
+                "No Pumpkin", "Item Lock", "Render Boost",
+                "Hit Counter", "Session Info", "Stopwatch", "Speed", "Motion", "Jump Counter", "Hit Delay",
+                "Damage Indicator", "Target Info", "Attack Stats", "ToggleSneak", "AutoGG", "AutoRespawn",
+                "WeatherChanger", "Camera", "Hit Particles"};
+
     public static void load(File configDir) {
         if (!configDir.exists()) configDir.mkdirs();
         file = new File(configDir, "monsterclient.json");
@@ -36,22 +47,15 @@ public final class ClientConfig {
             catch (Exception ignored) {}
         }
         enabled.remove("RAM Cleaner");
-        // ToggleSneak saiu do client: nao e permitido nos servidores usados.
-        enabled.remove("ToggleSneak");
         // "No Lag Particles" fazia o mesmo que "Reduzir Partículas".
         if (Boolean.TRUE.equals(enabled.remove("No Lag Particles"))) enabled.put("Reduzir Partículas", true);
-        String[] names = {"FPS", "Ping", "CPS", "Keys", "Coords", "Biome", "Direction",
-                "Armor", "Potions", "Scoreboard", "ToggleSprint", "Fullbright",
-                "FPS Boost", "Entity Culling", "Reduzir Partículas",
-                "Otimizar Nuvens", "Otimizar Sombras", "Custom Crosshair",
-                "Combo Counter", "Reach Display", "Zoom", "Time Changer", "Freelook",
-                "1.7 Animations", "Hit Color", "Clean Chat", "No Camera Shake", "Client Badge",
-                "No Pumpkin", "Item Lock", "Render Boost"};
+        String[] names = ORDER;
         int index = 0;
         for (String n : names) {
-            if (!enabled.containsKey(n)) enabled.put(n, !isExperimentalModule(n));
-            if (!hudX.containsKey(n)) hudX.put(n, "Scoreboard".equals(n) ? -1 : "Keys".equals(n) ? 100 : 5);
-            if (!hudY.containsKey(n)) hudY.put(n, "Scoreboard".equals(n) ? 5 : "Keys".equals(n) ? 53 : 5 + index * 12);
+            // Modules added after 0.8.0 start off.
+            if (!enabled.containsKey(n)) enabled.put(n, index < FIRST_NEW && !isExperimentalModule(n));
+            if (!hudX.containsKey(n)) hudX.put(n, defaultX(n));
+            if (!hudY.containsKey(n)) hudY.put(n, defaultY(n, index));
             index++;
         }
         // Each 1.7 animation switch is stored as an integer (0=OFF, 1=ON)
@@ -64,6 +68,35 @@ public final class ClientConfig {
         ensureSetting("1.7 Animations", "redArmor", 0);
         ensureSetting("1.7 Animations", "thirdPersonBlock", 0);
         ensureSetting("1.7 Animations", "smoothSneak", 0);
+        save();
+    }
+
+    private static final int FIRST_NEW = 31;
+
+    private static int defaultX(String n) {
+        if ("Scoreboard".equals(n)) return -1;
+        if ("Keys".equals(n)) return 100;
+        return newElementRow(n) >= 0 ? 180 : 5;
+    }
+
+    private static int defaultY(String n, int index) {
+        if ("Scoreboard".equals(n)) return 5;
+        if ("Keys".equals(n)) return 53;
+        if (newElementRow(n) >= 0) return 5 + newElementRow(n) * 14;
+        return 5 + index * 12;
+    }
+
+    /** Elements added in 0.9.0 start in their own column so they do not cover the older ones. */
+    private static int newElementRow(String n) {
+        String[] added = {"Hit Counter", "Stopwatch", "Speed", "Jump Counter", "Hit Delay", "Damage Indicator",
+                "Session Info", "", "Motion", "", "", "Target Info", "", "Attack Stats"};
+        for (int i = 0; i < added.length; i++) if (added[i].equals(n)) return i;
+        return -1;
+    }
+
+    public static void resetPosition(String n) {
+        hudX.put(n, defaultX(n));
+        hudY.put(n, defaultY(n, java.util.Arrays.asList(ORDER).indexOf(n)));
         save();
     }
 
