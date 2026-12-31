@@ -21,6 +21,7 @@
     "MixinEntityPlayerSmoothSneak",
     "MixinRendererLivingEntityHitColor",
     "MixinRendererLivingEntity",
+    "MixinRenderName",
     "MixinGuiPlayerTabOverlay",
     "MixinGuiIngameScoreboard",
     "MixinEntityPlayerSPItemLock",

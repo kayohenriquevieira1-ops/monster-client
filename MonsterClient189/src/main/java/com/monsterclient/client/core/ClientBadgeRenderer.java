@@ -56,6 +56,10 @@ public final class ClientBadgeRenderer {
 
     /** Draws the badge at the requested GUI/nametag coordinates. */
     public static void draw(int x, int y, int size) {
+        draw(x, y, size, 1.0F);
+    }
+
+    public static void draw(int x, int y, int size, float alpha) {
         ensureTexture();
         if (texture == null) return;
         Minecraft mc = Minecraft.getMinecraft();
@@ -65,7 +69,7 @@ public final class ClientBadgeRenderer {
             GlStateManager.enableBlend();
             GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
             GlStateManager.disableLighting();
-            GlStateManager.color(1F, 1F, 1F, 1F);
+            GlStateManager.color(1F, 1F, 1F, alpha);
             mc.getTextureManager().bindTexture(texture);
             // Whole 16x16 icon scaled down; the unscaled call only showed its left part.
             net.minecraft.client.gui.Gui.drawScaledCustomSizeModalRect(

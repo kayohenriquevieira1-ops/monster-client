@@ -13,7 +13,7 @@ buildscript {
 apply plugin: 'net.minecraftforge.gradle.forge'
 apply plugin: 'org.spongepowered.mixin'
 
-version = "0.7.0"
+version = "0.8.0"
 group = "com.monsterclient"
 archivesBaseName = "MonsterClient"
 sourceCompatibility = targetCompatibility = '1.8'
@@ -41,6 +41,7 @@ mixin {
 }
 
 dependencies {
+    testCompile 'junit:junit:4.12'
     embed('org.spongepowered:mixin:0.7.11-SNAPSHOT') {
         exclude module: 'launchwrapper'
         exclude module: 'guava'

@@ -10,6 +10,8 @@ import com.monsterclient.client.gui.HudEditor;
 import com.monsterclient.client.hud.HudRenderer;
 import com.monsterclient.ui.ClickGuiScreen;
 import com.monsterclient.ui.GuiMonsterMainMenu;
+import com.monsterclient.ui.GuiMonsterServers;
+import net.minecraft.client.gui.GuiMultiplayer;
 import com.monsterclient.video.MonsterVideoConfig;
 import com.monsterclient.ui.RenderUtils;
 import net.minecraft.client.Minecraft;
@@ -93,6 +95,11 @@ public class MonsterClientMod {
     @SubscribeEvent
     public void onGuiOpen(GuiOpenEvent event) {
         if (event.gui instanceof GuiMainMenu) event.gui = new GuiMonsterMainMenu();
+        // Exact class only: screens from other mods that extend it are left alone.
+        if (event.gui != null && event.gui.getClass() == GuiMultiplayer.class) {
+            net.minecraft.client.gui.GuiScreen current = Minecraft.getMinecraft().currentScreen;
+            event.gui = new GuiMonsterServers(current instanceof GuiMonsterMainMenu ? current : new GuiMonsterMainMenu());
+        }
         // GuiConnecting already set the server data, whichever screen started the connection.
         if (event.gui instanceof net.minecraft.client.multiplayer.GuiConnecting
                 && Minecraft.getMinecraft().getCurrentServerData() != null) {
@@ -311,7 +318,7 @@ public class MonsterClientMod {
 
         event.setCanceled(true);
         Minecraft mc = Minecraft.getMinecraft();
-        ScaledResolution sr = new ScaledResolution(mc);
+        ScaledResolution sr = event.resolution;
         int cx = sr.getScaledWidth() / 2;
         int cy = sr.getScaledHeight() / 2;
         int style = ClientConfig.getSetting("Custom Crosshair", "Estilo", 0);

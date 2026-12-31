@@ -26,13 +26,18 @@ public class HudEditor extends GuiScreen {
             w = Math.round(Keystrokes.WIDTH * Keystrokes.scale());
             h = Math.round(Keystrokes.height() * Keystrokes.scale());
             pad = 0;
+        } else if ("CPS".equals(name)) {
+            int mode = ClientConfig.getSetting("CPS", "Escala", 1);
+            float scale = mode == 0 ? 0.85F : (mode == 2 ? 1.2F : 1.0F);
+            w = Math.round((fontRendererObj.getStringWidth("CPS L: 00  R: 00") + 7) * scale);
+            h = Math.round(12 * scale);
         } else if ("Armor".equals(name)) { w = 184; h = 16; pad = 0; }
         else if ("Potions".equals(name)) { w = 110; h = 24; pad = 0; }
         else if ("Scoreboard".equals(name)) {
             w = 90; h = 80; pad = 0;
             if (x < 0) x = width - w - 5;
         } else {
-            String sample = "CPS".equals(name) ? "CPS L: 00  R: 00" : "Coords".equals(name) ? "XYZ: 000.0 00.0 000.0"
+            String sample = "Coords".equals(name) ? "XYZ: 000.0 00.0 000.0"
                     : "Direction".equals(name) ? "Facing: NORTH" : "Biome".equals(name) ? "Biome: Plains"
                     : name + ": 000";
             w = fontRendererObj.getStringWidth(sample) + 7;

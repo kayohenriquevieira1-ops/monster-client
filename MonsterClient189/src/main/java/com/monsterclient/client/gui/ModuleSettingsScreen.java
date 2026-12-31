@@ -103,16 +103,22 @@ public class ModuleSettingsScreen extends GuiScreen {
             choice("ESTILO", "Estilo", "Estilo", 0, "Clássico", "Suave");
             number("ESTILO", "Forca", "Força (Suave)", 8, 1, 10);
         } else if ("Keys".equals(module)) {
-            toggle("EXIBIR", "Mostrar Mouse", "Botões do mouse e CPS", 0);
+            toggle("EXIBIR", "Mostrar Mouse", "Botões do mouse", 0);
+            toggle("EXIBIR", "CPS nas teclas", "CPS nos botões", 1);
             toggle("EXIBIR", "Mostrar SPACE", "Barra de espaço", 0);
             choice("APARÊNCIA", "Estilo", "Estilo", 0, "Neon", "Minimal", "Clássico");
+            choice("APARÊNCIA", "Cor", "Cor", 0, "Roxo", "Azul", "Vermelho", "Verde", "Rosa");
             choice("APARÊNCIA", "Escala", "Tamanho", 1, "Pequeno", "Normal", "Grande");
+            number("APARÊNCIA", "Opacidade", "Opacidade", 10, 2, 10);
         } else if ("CPS".equals(module)) {
             toggle("EXIBIR", "Exibir Esquerdo", "Botão esquerdo", 0);
             toggle("EXIBIR", "Exibir Direito", "Botão direito", 0);
             toggle("EXIBIR", "Mostrar Fundo", "Fundo", 0);
             choice("APARÊNCIA", "Formato", "Formato", 0, "Completo", "Compacto");
+            choice("APARÊNCIA", "Estilo", "Estilo", 0, "Simples", "Neon");
+            choice("APARÊNCIA", "Cor", "Cor do texto", 0, "Branco", "Roxo", "Vermelho", "Ciano", "Verde");
             choice("APARÊNCIA", "Escala", "Tamanho", 1, "Pequeno", "Normal", "Grande");
+            number("APARÊNCIA", "Opacidade", "Fundo (opacidade)", 6, 0, 10);
         } else if ("FPS Boost".equals(module)) {
             choice("PERFIL", "Perfil", "Aparelho", 0, "Manual", "Fraco", "Médio", "Forte");
             number("VÍDEO", "Distância de Renderização", "Distância", 8, 2, 16);

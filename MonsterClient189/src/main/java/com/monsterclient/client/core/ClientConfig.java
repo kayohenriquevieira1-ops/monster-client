@@ -50,8 +50,8 @@ public final class ClientConfig {
         int index = 0;
         for (String n : names) {
             if (!enabled.containsKey(n)) enabled.put(n, !isExperimentalModule(n));
-            if (!hudX.containsKey(n)) hudX.put(n, "Scoreboard".equals(n) ? -1 : 5);
-            if (!hudY.containsKey(n)) hudY.put(n, 5 + index * 12);
+            if (!hudX.containsKey(n)) hudX.put(n, "Scoreboard".equals(n) ? -1 : "Keys".equals(n) ? 100 : 5);
+            if (!hudY.containsKey(n)) hudY.put(n, "Scoreboard".equals(n) ? 5 : "Keys".equals(n) ? 53 : 5 + index * 12);
             index++;
         }
         // Each 1.7 animation switch is stored as an integer (0=OFF, 1=ON)
@@ -64,13 +64,6 @@ public final class ClientConfig {
         ensureSetting("1.7 Animations", "redArmor", 0);
         ensureSetting("1.7 Animations", "thirdPersonBlock", 0);
         ensureSetting("1.7 Animations", "smoothSneak", 0);
-        if (hudX.get("Scoreboard") != null && hudX.get("Scoreboard") == 5) hudX.put("Scoreboard", -1);
-        if (hudY.get("Scoreboard") != null && hudY.get("Scoreboard") == 113) hudY.put("Scoreboard", 5);
-        if (hudX.get("Keys") != null && hudX.get("Keys") == 5
-                && hudY.get("Keys") != null && hudY.get("Keys") <= 53) {
-            hudX.put("Keys", 100);
-            hudY.put("Keys", 53);
-        }
         save();
     }
 

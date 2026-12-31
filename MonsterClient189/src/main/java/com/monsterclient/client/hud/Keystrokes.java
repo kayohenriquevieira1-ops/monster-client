@@ -13,6 +13,17 @@ public final class Keystrokes {
     private final float[] glow = new float[7];
     private long lastFrame;
 
+    private static final int[] ACCENTS = {0xA855F7, 0x3B82F6, 0xEF4444, 0x22C55E, 0xEC4899};
+
+    private static int accent() {
+        return ACCENTS[Math.max(0, Math.min(ACCENTS.length - 1, ClientConfig.getSetting("Keys", "Cor", 0)))];
+    }
+
+    private static int alpha(int base) {
+        int opacity = Math.max(2, Math.min(10, ClientConfig.getSetting("Keys", "Opacidade", 10)));
+        return (base * opacity / 10) << 24;
+    }
+
     public static float scale() {
         int mode = ClientConfig.getSetting("Keys", "Escala", 1);
         return mode == 0 ? 0.8F : (mode == 2 ? 1.3F : 1.0F);
@@ -49,12 +60,12 @@ public final class Keystrokes {
         boolean down = binding.isKeyDown();
         glow[index] = down ? 1.0F : Math.max(0.0F, glow[index] - fade);
         int style = ClientConfig.getSetting("Keys", "Estilo", 0);
-        int accent = style == 0 ? 0xA855F7 : (style == 1 ? 0xDDDDDD : 0x777777);
-        RenderUtils.roundedRect(x, y, w, h, 4, 0x8C0B0810);
+        int accent = style == 0 ? accent() : (style == 1 ? 0xDDDDDD : 0x777777);
+        RenderUtils.roundedRect(x, y, w, h, 4, alpha(0x8C) | 0x0B0810);
         if (glow[index] > 0.02F) {
-            RenderUtils.roundedRect(x, y, w, h, 4, ((int) (225 * glow[index]) << 24) | accent);
+            RenderUtils.roundedRect(x, y, w, h, 4, alpha((int) (225 * glow[index])) | accent);
         }
-        if (style == 0) RenderUtils.rect(x + 4, y + h - 1, w - 8, 1, 0x99A855F7);
+        if (style == 0) RenderUtils.rect(x + 4, y + h - 1, w - 8, 1, alpha(0x99) | accent());
     }
 
     private int textColor(int index) {
@@ -74,6 +85,10 @@ public final class Keystrokes {
     private void button(FontRenderer f, int index, float fade, KeyBinding binding, String label,
                         int cps, int x, int y) {
         background(index, fade, binding, x, y, 34, 20);
+        if (ClientConfig.getSetting("Keys", "CPS nas teclas", 1) != 0) {
+            f.drawString(label, x + (34 - f.getStringWidth(label)) / 2, y + 7, textColor(index));
+            return;
+        }
         f.drawString(label, x + (34 - f.getStringWidth(label)) / 2, y + 3, textColor(index));
         String text = cps + " CPS";
         GlStateManager.pushMatrix();

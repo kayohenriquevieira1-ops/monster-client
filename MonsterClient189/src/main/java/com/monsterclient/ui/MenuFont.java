@@ -1,6 +1,11 @@
 package com.monsterclient.ui;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.client.renderer.WorldRenderer;
+import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
+import org.lwjgl.opengl.GL11;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.ResourceLocation;
 
@@ -23,7 +28,7 @@ final class MenuFont {
     }
 
     static float width(String raw, float size) {
-        String text = EnumChatFormatting.getTextWithoutFormattingCodes(raw);
+        String text = strip(raw);
         if (!supported(text)) return Minecraft.getMinecraft().fontRendererObj.getStringWidth(text) * size / 10.0F;
         float total = 0;
         for (int i = 0; i < text.length(); i++) total += WIDTHS[index(text.charAt(i))];
@@ -31,25 +36,49 @@ final class MenuFont {
     }
 
     static String trim(String text, float size, float max) {
-        String result = EnumChatFormatting.getTextWithoutFormattingCodes(text);
+        String result = strip(text);
         if (width(result, size) <= max) return result;
         while (result.length() > 0 && width(result + "...", size) > max) result = result.substring(0, result.length() - 1);
         return result + "...";
     }
 
-    /** y is the top of the line; a line is about 1.3 * size tall. */
+    /** y is the top of the line; a line is about 1.3 * size tall. One draw call per string. */
     static void draw(String raw, float x, float y, float size, int color) {
-        String text = EnumChatFormatting.getTextWithoutFormattingCodes(raw);
+        String text = strip(raw);
+        Minecraft mc = Minecraft.getMinecraft();
         if (!supported(text)) {
-            Minecraft.getMinecraft().fontRendererObj.drawString(text, x, y + size * 0.2F, color, false);
+            mc.fontRendererObj.drawString(text, x, y + size * 0.2F, color, false);
             return;
         }
         float k = size / 26.0F;
+        mc.getTextureManager().bindTexture(ATLAS);
+        GlStateManager.enableTexture2D();
+        GlStateManager.enableBlend();
+        GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
+        GlStateManager.disableAlpha();
+        GlStateManager.color(((color >> 16) & 255) / 255.0F, ((color >> 8) & 255) / 255.0F,
+                (color & 255) / 255.0F, ((color >>> 24) & 255) / 255.0F);
+        Tessellator tessellator = Tessellator.getInstance();
+        WorldRenderer buffer = tessellator.getWorldRenderer();
+        buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX);
+        float left = x - 2 * k, top = y - 4 * k;
         for (int i = 0; i < text.length(); i++) {
             int n = index(text.charAt(i));
             float u = (n % 16) * 32 / 512.0F, v = (n / 16) * 40 / 512.0F;
-            MenuRender.texture(ATLAS, x - 2 * k, y - 4 * k, 32 * k, 40 * k, u, v, u + 32 / 512.0F, v + 40 / 512.0F, color);
-            x += WIDTHS[n] * k;
+            float u1 = u + 32 / 512.0F, v1 = v + 40 / 512.0F;
+            buffer.pos(left, top + 40 * k, 0).tex(u, v1).endVertex();
+            buffer.pos(left + 32 * k, top + 40 * k, 0).tex(u1, v1).endVertex();
+            buffer.pos(left + 32 * k, top, 0).tex(u1, v).endVertex();
+            buffer.pos(left, top, 0).tex(u, v).endVertex();
+            left += WIDTHS[n] * k;
         }
+        tessellator.draw();
+        GlStateManager.enableAlpha();
+        GlStateManager.color(1, 1, 1, 1);
+    }
+
+    /** The formatting regex only runs when there is something to remove. */
+    private static String strip(String text) {
+        return text.indexOf('\u00a7') < 0 ? text : EnumChatFormatting.getTextWithoutFormattingCodes(text);
     }
 }

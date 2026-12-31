@@ -29,6 +29,11 @@ public final class LobbyRenderer {
     private static final float FOV = 50.0F;
     private static final float FOG_R = 0.23F, FOG_G = 0.13F, FOG_B = 0.34F;
 
+    private static final FloatBuffer FOG_COLOR = BufferUtils.createFloatBuffer(16);
+    static {
+        FOG_COLOR.put(FOG_R).put(FOG_G).put(FOG_B).put(1.0F).flip();
+    }
+
     private final MenuCharacter character = new MenuCharacter();
     private final MenuBlur blur = new MenuBlur();
     /** far solid, far translucent, near solid, near translucent. */
@@ -131,9 +136,7 @@ public final class LobbyRenderer {
         mc.getTextureManager().bindTexture(TextureMap.locationBlocksTexture);
         mc.getTextureManager().getTexture(TextureMap.locationBlocksTexture).setBlurMipmap(false, false);
 
-        FloatBuffer fog = BufferUtils.createFloatBuffer(16);
-        fog.put(FOG_R).put(FOG_G).put(FOG_B).put(1.0F).flip();
-        GL11.glFog(GL11.GL_FOG_COLOR, fog);
+        GL11.glFog(GL11.GL_FOG_COLOR, FOG_COLOR);
         GlStateManager.setFog(GL11.GL_LINEAR);
         GlStateManager.setFogStart(10.0F);
         GlStateManager.setFogEnd(48.0F);
