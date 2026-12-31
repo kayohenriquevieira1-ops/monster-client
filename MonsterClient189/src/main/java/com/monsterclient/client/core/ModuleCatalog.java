@@ -5,7 +5,6 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.TreeSet;
 
 /** Central registry for Monster Client module ordering and ClickGUI categories. */
 public final class ModuleCatalog {
@@ -41,7 +40,7 @@ public final class ModuleCatalog {
         return PVP;
     }
 
-    /** Returns known modules in intentional UI order, then preserves unknown saved modules. */
+    /** Returns known modules in intentional UI order, leaving out names of removed modules. */
     public static List<String> ordered(Iterable<String> available) {
         Set<String> present = new HashSet<String>();
         for (String name : available) if (name != null) present.add(name);
@@ -50,9 +49,6 @@ public final class ModuleCatalog {
         appendPresent(result, present, PVP_MODULES);
         appendPresent(result, present, VISUAL_MODULES);
         appendPresent(result, present, OPTIMIZATION_MODULES);
-        TreeSet<String> unknown = new TreeSet<String>(present);
-        unknown.removeAll(result);
-        result.addAll(unknown);
         return result;
     }
 

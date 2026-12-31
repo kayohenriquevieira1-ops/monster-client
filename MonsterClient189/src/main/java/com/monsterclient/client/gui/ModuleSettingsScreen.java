@@ -103,7 +103,7 @@ public class ModuleSettingsScreen extends GuiScreen {
             choice("ESTILO", "Estilo", "Estilo", 0, "Clássico", "Suave");
             number("ESTILO", "Forca", "Força (Suave)", 8, 1, 10);
         } else if ("Keys".equals(module)) {
-            toggle("EXIBIR", "Mostrar Título", "Título", 0);
+            toggle("EXIBIR", "Mostrar Mouse", "Botões do mouse e CPS", 0);
             toggle("EXIBIR", "Mostrar SPACE", "Barra de espaço", 0);
             choice("APARÊNCIA", "Estilo", "Estilo", 0, "Neon", "Minimal", "Clássico");
             choice("APARÊNCIA", "Escala", "Tamanho", 1, "Pequeno", "Normal", "Grande");

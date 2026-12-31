@@ -2,231 +2,240 @@ package com.monsterclient.ui;
 
 import com.monsterclient.client.core.ClientConfig;
 import com.monsterclient.client.core.ModuleCatalog;
+import com.monsterclient.client.core.ServerProfileManager;
 import com.monsterclient.client.gui.HudEditor;
 import com.monsterclient.client.gui.ModuleSettingsScreen;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiTextField;
-import net.minecraft.client.gui.GuiButton;
+import net.minecraft.client.gui.ScaledResolution;
+import net.minecraft.util.ResourceLocation;
 import org.lwjgl.input.Mouse;
+import org.lwjgl.opengl.GL11;
+
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+/**
+ * Module list made for touch: large targets, one tap to switch, drag to scroll.
+ * Everything acts on release, so scrolling never switches a module by accident.
+ */
 public class ClickGuiScreen extends GuiScreen {
-    private static final String[] TABS = {ModuleCatalog.ALL, ModuleCatalog.HUD, ModuleCatalog.PVP, ModuleCatalog.VISUAL, ModuleCatalog.OPTIMIZATION};
-    private static final String[] TAB_HINTS = {"Tudo", "Informações na tela", "Combate e movimento", "Aparência e câmera", "Desempenho"};
+    private static final String[] TABS = {ModuleCatalog.ALL, ModuleCatalog.HUD, ModuleCatalog.PVP,
+            ModuleCatalog.VISUAL, ModuleCatalog.OPTIMIZATION};
+    private static final String[] TAB_NAMES = {"Todos", "HUD", "PvP", "Visual", "Desempenho"};
+    private static final ResourceLocation GEAR = new ResourceLocation("monsterclient", "textures/menu/icons/gear.png");
+    private static final ResourceLocation CLOSE = new ResourceLocation("monsterclient", "textures/menu/icons/close.png");
+    private static final int HEADER = 30, CARD_H = 36, GAP = 5, MIN_CARD = 180;
+
     private final List<String> modules = new ArrayList<String>();
-    private String category = "TODOS";
+    private String category = ModuleCatalog.ALL;
     private GuiTextField search;
-    private int px, py, pw, ph, scroll;
-    private int sideW, contentX, contentW, contentTop, contentBottom, cardWidth, columns;
-    private final int cardHeight = 38;
-    private boolean draggingScroll;
-    private int dragStartY, dragStartScroll, snowTicks;
+    private int px, py, pw, ph, side, tabH, cx, cw, top, bottom, columns, cardW, scroll;
+    private boolean pressed, dragging;
+    private int pressX, pressY, pressScroll;
 
     @Override public void initGui() {
         modules.clear();
         modules.addAll(ModuleCatalog.ordered(ClientConfig.enabled.keySet()));
-        pw = Math.min(600, Math.max(290, width - 24));
-        ph = Math.min(410, Math.max(230, height - 24));
+        pw = Math.min(560, width - 12);
+        ph = Math.min(340, height - 10);
         px = (width - pw) / 2;
         py = (height - ph) / 2;
-        sideW = Math.max(82, Math.min(104, pw / 5));
-        contentX = px + sideW + 12;
-        contentW = pw - sideW - 24;
-        contentTop = py + 91;
-        contentBottom = py + ph - 43;
-        columns = contentW < 220 ? 1 : 2;
-        cardWidth = columns == 1 ? contentW : Math.max(100, (contentW - 9) / 2);
-        search = new GuiTextField(990, fontRendererObj, px + pw - 145, py + 17, 132, 19);
-        search.setMaxStringLength(32);
-        search.setEnableBackgroundDrawing(true);
-        search.setFocused(false);
-        buttonList.clear();
-        buttonList.add(new NeonButton(900, contentX, py + ph - 31, 96, 21, "Editar HUD"));
-        buttonList.add(new NeonButton(902, contentX + 102, py + ph - 31, 100, 21, "Cosmeticos"));
-        buttonList.add(new NeonButton(901, px + pw - 92, py + ph - 31, 80, 21, "Fechar"));
+        side = pw < 360 ? 70 : 88;
+        tabH = Math.min(30, (ph - HEADER - 42) / TABS.length);
+        cx = px + side + 6;
+        cw = pw - side - 12;
+        top = py + HEADER + 4;
+        bottom = py + ph - 6;
+        columns = Math.max(1, Math.min(3, (cw + GAP) / (MIN_CARD + GAP)));
+        cardW = (cw - (columns - 1) * GAP) / columns;
+        String old = search == null ? "" : search.getText();
+        search = new GuiTextField(990, fontRendererObj, px + pw - 148, py + 11, 108, 10);
+        search.setMaxStringLength(24);
+        search.setEnableBackgroundDrawing(false);
+        search.setText(old);
         clampScroll();
-    }
-
-    private String moduleCategory(String n) {
-        return ModuleCatalog.categoryOf(n);
     }
 
     private List<String> visibleModules() {
         List<String> result = new ArrayList<String>();
-        String q = search == null ? "" : search.getText().trim().toLowerCase(Locale.ROOT);
-        for (String n : modules) {
-            if (!"TODOS".equals(category) && !moduleCategory(n).equals(category)) continue;
-            if (!n.toLowerCase(Locale.ROOT).contains(q)) continue;
-            result.add(n);
+        String query = search.getText().trim().toLowerCase(Locale.ROOT);
+        for (String name : modules) {
+            if (!ModuleCatalog.ALL.equals(category) && !ModuleCatalog.categoryOf(name).equals(category)) continue;
+            if (name.toLowerCase(Locale.ROOT).contains(query)) result.add(name);
         }
         return result;
     }
 
     private void clampScroll() {
         int rows = (visibleModules().size() + columns - 1) / columns;
-        int max = Math.max(0, rows * (cardHeight + 7) - Math.max(0, contentBottom - contentTop));
+        int max = Math.max(0, rows * (CARD_H + GAP) - GAP - (bottom - top));
         scroll = Math.max(0, Math.min(scroll, max));
     }
 
     public static String description(String n) {
-        if (n.equals("Time Changer")) return "Altera o horário visual do mundo local";
-        if (n.equals("No Camera Shake")) return "Remove a tremida da câmera ao receber dano";
-        if (n.equals("Reduzir Partículas")) return "Reduz efeitos de partículas para aliviar o render";
-        if (n.equals("Otimizar Nuvens")) return "Desativa nuvens para reduzir trabalho gráfico";
-        if (n.equals("Otimizar Sombras")) return "Desativa sombras de entidades";
-        if (n.equals("Combo Counter")) return "Conta acertos registrados durante o combate";
-        if (n.equals("Reach Display")) return "Exibe a distância do último alvo atacado";
-        if (n.equals("Clean Chat")) return "Filtra mensagens repetidas no chat";
-        if (n.equals("Armor")) return "Mostra os equipamentos de armadura";
-        if (n.equals("Potions")) return "Mostra efeitos e duração das poções";
-        if (n.equals("Scoreboard")) return "Exibe o placar do servidor";
-        if (n.equals("Biome")) return "Mostra o bioma atual";
-        if (n.equals("Direction")) return "Mostra a direção em que você está olhando";
-        if (n.equals("Custom Crosshair")) return "Personalize sua mira";
-        if (n.equals("Zoom")) return "Aproxime a visao durante a partida";
-        if (n.equals("Keys")) return "Mostra suas teclas de movimento";
-        if (n.equals("CPS")) return "Contador de cliques esquerdo e direito";
-        if (n.equals("FPS")) return "Exibe os quadros por segundo";
-        if (n.equals("Ping")) return "Mostra sua latencia no servidor";
-        if (n.equals("Fullbright")) return "Aumenta a iluminacao do jogo";
-        if (n.equals("ToggleSprint")) return "Mantem a corrida automaticamente";
-        if (n.equals("FPS Boost")) return "Aplica ajustes de desempenho";
+        if (n.equals("FPS")) return "Quadros por segundo";
+        if (n.equals("Ping")) return "Latência no servidor";
+        if (n.equals("CPS")) return "Cliques por segundo";
+        if (n.equals("Keys")) return "WASD, mouse e espaço";
+        if (n.equals("Coords")) return "Sua posição XYZ";
+        if (n.equals("Biome")) return "Bioma atual";
+        if (n.equals("Direction")) return "Para onde você olha";
+        if (n.equals("Armor")) return "Armadura e durabilidade";
+        if (n.equals("Potions")) return "Efeitos e tempo restante";
+        if (n.equals("Scoreboard")) return "Placar do servidor";
+        if (n.equals("Clean Chat")) return "Oculta mensagens repetidas";
+        if (n.equals("ToggleSprint")) return "Corrida automática";
+        if (n.equals("Freelook")) return "Olhar sem mudar a mira";
+        if (n.equals("Zoom")) return "Aproxima a visão";
+        if (n.equals("1.7 Animations")) return "Animações antigas";
+        if (n.equals("Combo Counter")) return "Acertos seguidos";
+        if (n.equals("Reach Display")) return "Distância do último acerto";
+        if (n.equals("Item Lock")) return "Não deixa dropar itens";
+        if (n.equals("Fullbright")) return "Iluminação máxima";
+        if (n.equals("Custom Crosshair")) return "Mira personalizada";
+        if (n.equals("Time Changer")) return "Horário visual do mundo";
+        if (n.equals("Hit Color")) return "Cor do dano";
+        if (n.equals("No Camera Shake")) return "Sem tremida ao levar dano";
+        if (n.equals("Client Badge")) return "M roxo no seu nick";
+        if (n.equals("No Pumpkin")) return "Tira a abóbora da tela";
+        if (n.equals("FPS Boost")) return "Ajustes de desempenho";
+        if (n.equals("Render Boost")) return "Desenha menos para ganhar FPS";
         if (n.equals("Entity Culling")) return "Esconde mobs distantes";
-        if (n.equals("Freelook")) return "Mova a camera sem alterar sua mira";
-        if (n.equals("1.7 Animations")) return "Animações antigas da espada, itens e corpo";
-        if (n.equals("Hit Color")) return "Destaca entidades durante o dano";
-        if (n.equals("Clean Chat")) return "Oculta mensagens repetidas em sequencia";
-        if (n.equals("No Pumpkin")) return "Tira a abóbora da frente da tela";
-        if (n.equals("Render Boost")) return "Desenha menos coisas pra ganhar FPS";
-        if (n.equals("Item Lock")) return "Não deixa dropar itens importantes";
-        return "Ative ou configure este recurso";
+        if (n.equals("Reduzir Partículas")) return "Menos partículas";
+        if (n.equals("Otimizar Nuvens")) return "Desliga as nuvens";
+        if (n.equals("Otimizar Sombras")) return "Desliga sombras de entidades";
+        return "";
     }
 
-    private void drawTrimmed(String text, int x, int y, int maxWidth, int color) {
-        if (text == null) return;
-        String shown = text;
-        while (shown.length() > 3 && fontRendererObj.getStringWidth(shown) > maxWidth)
-            shown = shown.substring(0, shown.length() - 4) + "...";
-        fontRendererObj.drawString(shown, x, y, color);
+    private static boolean over(int mx, int my, int x, int y, int w, int h) {
+        return mx >= x && mx < x + w && my >= y && my < y + h;
     }
 
-    private void drawCard(String n, int x, int y, int mx, int my) {
-        boolean active = ClientConfig.isEnabled(n);
-        boolean hover = mx >= x && mx <= x + cardWidth && my >= y && my <= y + cardHeight;
-        RenderUtils.roundedRect(x, y + 2, cardWidth, cardHeight, 6, active ? 0xE51D1427 : 0xE5101018);
-        RenderUtils.roundedRect(x, y + 2, 3, cardHeight, 2, active ? 0xFFB54CFF : 0xFF35313E);
-        if (active || hover) RenderUtils.border(x, y + 2, cardWidth, cardHeight, 1, active ? 0xFFB54CFF : 0xFF655078);
-        drawTrimmed(n, x + 11, y + 9, cardWidth - 66, active ? 0xFFF4DFFF : 0xFFE0DCE8);
-        drawTrimmed(description(n), x + 11, y + 23, cardWidth - 66, 0xFF9891A4);
-        int bx = x + cardWidth - 43;
-        RenderUtils.roundedRect(bx, y + 10, 34, 20, 5, active ? 0xFF542079 : 0xFF292631);
-        RenderUtils.border(bx, y + 10, 34, 20, 1, active ? 0xFFBD61FF : 0xFF514B5C);
-        drawCenteredString(fontRendererObj, "CFG", bx + 17, y + 16, active ? 0xFFFFFFFF : 0xFFB8B0C4);
-    }
+    @Override public void drawScreen(int mx, int my, float partial) {
+        drawRect(0, 0, width, height, 0x66000000);
+        RenderUtils.roundedRect(px, py, pw, ph, 9, 0xF20C0912);
+        MenuFont.draw("MONSTER", px + 10, py + 8, 12, 0xFFFFFFFF);
+        MenuFont.draw("CLIENT", px + 10 + MenuFont.width("MONSTER ", 12), py + 8, 12, 0xFFA855F7);
+        int active = 0;
+        for (String n : modules) if (ClientConfig.isEnabled(n)) active++;
+        float after = px + 20 + MenuFont.width("MONSTER CLIENT", 12);
+        if (after + 60 < px + pw - 154) MenuFont.draw(active + " ativos", after, py + 11, 8, 0xFF8F869E);
 
-    @Override public void drawScreen(int mx, int my, float pt) {
-        RenderUtils.roundedRect(px - 4, py - 3, pw + 8, ph + 8, 10, 0x55200035);
-        RenderUtils.panel(px, py, pw, ph);
-        RenderUtils.roundedRect(px + 1, py + 1, sideW - 1, ph - 2, 5, 0xB20A0912);
-        RenderUtils.rect(px + sideW, py + 12, 1, ph - 24, 0x553F2852);
-        drawString(fontRendererObj, "MONSTER", px + 12, py + 14, 0xFFCE72FF);
-        drawString(fontRendererObj, "CLIENT", px + 12, py + 27, 0xFF8F4BC2);
-        drawString(fontRendererObj, com.monsterclient.client.Brand.NAME + "  /  1.8.9", px + 12, py + 48, 0xFF777181);
+        RenderUtils.roundedRect(px + pw - 154, py + 5, 118, 20, 6, 0xFF1A1524);
+        if (search.getText().isEmpty() && !search.isFocused()) {
+            MenuFont.draw("Buscar...", px + pw - 147, py + 9, 8, 0xFF756D84);
+        } else {
+            search.drawTextBox();
+        }
+        RenderUtils.roundedRect(px + pw - 30, py + 5, 24, 20, 6, over(mx, my, px + pw - 30, py + 5, 24, 20) ? 0xFF7E22CE : 0xFF1A1524);
+        MenuRender.texture(CLOSE, px + pw - 23, py + 10, 10, 10, 0, 0, 1, 1, 0xFFFFFFFF);
 
-        int sy = py + 68;
         for (int i = 0; i < TABS.length; i++) {
-            String tab = TABS[i];
-            int h = 28;
-            boolean active = tab.equals(category);
-            int tx = px + 8, ty = sy + i * 31;
-            RenderUtils.roundedRect(tx, ty, sideW - 16, h, 5, active ? 0xFF321743 : 0x661A1820);
-            if (active) RenderUtils.roundedRect(tx, ty + 4, 3, h - 8, 2, 0xFFCB69FF);
-            drawTrimmed(tab, tx + 9, ty + 5, sideW - 34, active ? 0xFFF0D5FF : 0xFFB4AEBE);
-            drawTrimmed(TAB_HINTS[i], tx + 9, ty + 16, sideW - 34, 0xFF777180);
+            int y = top + i * tabH;
+            boolean selected = TABS[i].equals(category);
+            RenderUtils.roundedRect(px + 6, y, side - 6, tabH - 3, 6, selected ? 0xFF7E22CE : 0xFF15111E);
+            MenuFont.draw(MenuFont.trim(TAB_NAMES[i], 8.5F, side - 16), px + 12, y + (tabH - 3 - 11) / 2.0F,
+                    8.5F, selected ? 0xFFFFFFFF : 0xFFB4ACC2);
         }
+        RenderUtils.roundedRect(px + 6, py + ph - 30, side - 6, 24, 6, 0xFF2A1B40);
+        String edit = "Editar HUD";
+        MenuFont.draw(edit, px + 3 + (side - MenuFont.width(edit, 8.5F)) / 2.0F, py + ph - 24, 8.5F, 0xFFE9D5FF);
 
-        drawString(fontRendererObj, "CENTRAL DE MODULOS", contentX, py + 14, 0xFFF2E9FA);
-        drawString(fontRendererObj, "Gerencie seus recursos e personalize seu PvP", contentX, py + 30, 0xFF9B93A8);
-        RenderUtils.rect(contentX, py + 51, contentW, 1, 0x553F2852);
-        search.drawTextBox();
-        if (search.getText().isEmpty() && !search.isFocused())
-            fontRendererObj.drawString("Buscar modulo...", px + pw - 139, py + 23, 0xFF777181);
-
-        int enabled = 0;
-        for (String n : modules) if (ClientConfig.isEnabled(n)) enabled++;
-        drawString(fontRendererObj, enabled + " ATIVOS", contentX, py + 59, 0xFFB96CFF);
-        drawString(fontRendererObj, visibleModules().size() + " DISPONIVEIS", contentX + 75, py + 59, 0xFF777181);
-
+        int scale = new ScaledResolution(mc).getScaleFactor();
+        GL11.glEnable(GL11.GL_SCISSOR_TEST);
+        GL11.glScissor(cx * scale, mc.displayHeight - bottom * scale, cw * scale, (bottom - top) * scale);
         List<String> shown = visibleModules();
-        int firstY = contentTop - scroll;
         for (int i = 0; i < shown.size(); i++) {
-            int col = i % columns, row = i / columns;
-            int x = contentX + col * (cardWidth + 9);
-            int y = firstY + row * (cardHeight + 7);
-            if (y + cardHeight >= contentTop && y <= contentBottom) drawCard(shown.get(i), x, y, mx, my);
+            int x = cx + (i % columns) * (cardW + GAP);
+            int y = top + (i / columns) * (CARD_H + GAP) - scroll;
+            if (y + CARD_H > top && y < bottom) card(shown.get(i), x, y);
         }
-        super.drawScreen(mx, my, pt);
-        ChristmasSnow.drawClipped(this, ++snowTicks, px + 1, py + 1, pw - 2, ph - 2);
+        GL11.glDisable(GL11.GL_SCISSOR_TEST);
+        if (shown.isEmpty()) MenuFont.draw("Nenhum módulo encontrado", cx + 8, top + 8, 9, 0xFF8F869E);
     }
 
-    @Override protected void actionPerformed(GuiButton b) {
-        if (b.id == 900) mc.displayGuiScreen(new HudEditor());
-        else if (b.id == 902) mc.displayGuiScreen(new CosmeticsScreen());
-        else if (b.id == 901) mc.displayGuiScreen(null);
+    private void card(String name, int x, int y) {
+        boolean allowed = ServerProfileManager.isModuleAllowed(mc, name);
+        boolean on = ClientConfig.isEnabled(name);
+        RenderUtils.roundedRect(x, y, cardW, CARD_H, 7, on ? 0xFF22152F : 0xFF15111E);
+        if (on) RenderUtils.roundedRect(x, y + 7, 3, CARD_H - 14, 1.5F, 0xFFA855F7);
+        float text = cardW - 70;
+        MenuFont.draw(MenuFont.trim(name, 9, text), x + 9, y + 6, 9, allowed ? 0xFFF6F2FC : 0xFF77707F);
+        MenuFont.draw(MenuFont.trim(allowed ? description(name) : "Bloqueado neste servidor", 7, text),
+                x + 9, y + 21, 7, allowed ? 0xFF948BA5 : 0xFFE57373);
+        int sx = x + cardW - 58;
+        RenderUtils.roundedRect(sx, y + 12, 26, 12, 6, on ? 0xFF9333EA : 0xFF3A3448);
+        RenderUtils.roundedRect(on ? sx + 15 : sx + 1, y + 13, 10, 10, 5, on ? 0xFFFFFFFF : 0xFFA59DB3);
+        RenderUtils.roundedRect(x + cardW - 28, y + 6, 24, 24, 6, 0xFF2B2339);
+        MenuRender.texture(GEAR, x + cardW - 22, y + 12, 12, 12, 0, 0, 1, 1, 0xFFE9D5FF);
+    }
+
+    private void tap(int mx, int my) {
+        if (over(mx, my, px + pw - 30, py + 5, 24, 20)) { mc.displayGuiScreen(null); return; }
+        if (over(mx, my, px + 6, py + ph - 30, side - 6, 24)) { mc.displayGuiScreen(new HudEditor()); return; }
+        for (int i = 0; i < TABS.length; i++) {
+            if (over(mx, my, px + 6, top + i * tabH, side - 6, tabH - 3)) { category = TABS[i]; scroll = 0; return; }
+        }
+        if (!over(mx, my, cx, top, cw, bottom - top)) return;
+        List<String> shown = visibleModules();
+        for (int i = 0; i < shown.size(); i++) {
+            int x = cx + (i % columns) * (cardW + GAP);
+            int y = top + (i / columns) * (CARD_H + GAP) - scroll;
+            if (!over(mx, my, x, y, cardW, CARD_H)) continue;
+            if (mx >= x + cardW - 30) mc.displayGuiScreen(new ModuleSettingsScreen(shown.get(i), this));
+            else ClientConfig.toggle(shown.get(i));
+            return;
+        }
     }
 
     @Override protected void mouseClicked(int mx, int my, int button) throws IOException {
-        search.mouseClicked(mx, my, button);
-        if (mx >= px + pw - 145 && mx <= px + pw - 13 && my >= py + 17 && my <= py + 36) return;
-        if (mx >= px + 8 && mx <= px + sideW - 8 && my >= py + 68 && my <= py + 68 + TABS.length * 31) {
-            int index = (my - (py + 68)) / 31;
-            if (index >= 0 && index < TABS.length) { category = TABS[index]; scroll = 0; return; }
-        }
-        if (button == 0 && my >= contentTop && my <= contentBottom) {
+        boolean onSearch = over(mx, my, px + pw - 154, py + 5, 118, 20);
+        search.setFocused(onSearch);
+        if (onSearch) return;
+        if (button == 1) {
             List<String> shown = visibleModules();
             for (int i = 0; i < shown.size(); i++) {
-                int x = contentX + (i % columns) * (cardWidth + 9);
-                int y = contentTop - scroll + (i / columns) * (cardHeight + 7);
-                if (mx >= x && mx <= x + cardWidth && my >= y && my <= y + cardHeight) {
-                    if (mx >= x + cardWidth - 48) mc.displayGuiScreen(new ModuleSettingsScreen(shown.get(i), this));
-                    else ClientConfig.toggle(shown.get(i));
+                int x = cx + (i % columns) * (cardW + GAP);
+                int y = top + (i / columns) * (CARD_H + GAP) - scroll;
+                if (over(mx, my, x, y, cardW, CARD_H) && my >= top && my < bottom) {
+                    mc.displayGuiScreen(new ModuleSettingsScreen(shown.get(i), this));
                     return;
                 }
             }
-            draggingScroll = true; dragStartY = my; dragStartScroll = scroll; return;
         }
-        if (button == 1 && my >= contentTop && my <= contentBottom) {
-            List<String> shown = visibleModules();
-            for (int i = 0; i < shown.size(); i++) {
-                int x = contentX + (i % columns) * (cardWidth + 9);
-                int y = contentTop - scroll + (i / columns) * (cardHeight + 7);
-                if (mx >= x && mx <= x + cardWidth && my >= y && my <= y + cardHeight) {
-                    mc.displayGuiScreen(new ModuleSettingsScreen(shown.get(i), this)); return;
-                }
-            }
-        }
-        super.mouseClicked(mx, my, button);
+        if (button != 0) return;
+        pressed = true;
+        dragging = false;
+        pressX = mx;
+        pressY = my;
+        pressScroll = scroll;
     }
 
     @Override protected void mouseClickMove(int mx, int my, int button, long elapsed) {
-        if (draggingScroll) { scroll = Math.max(0, dragStartScroll + dragStartY - my); clampScroll(); }
-        else super.mouseClickMove(mx, my, button, elapsed);
+        if (!pressed) return;
+        if (Math.abs(my - pressY) > 5 || Math.abs(mx - pressX) > 8) dragging = true;
+        if (dragging) { scroll = pressScroll + pressY - my; clampScroll(); }
     }
+
     @Override protected void mouseReleased(int mx, int my, int state) {
-        draggingScroll = false;
-        super.mouseReleased(mx, my, state);
+        if (state != 0 || !pressed) return;
+        pressed = false;
+        if (!dragging) tap(pressX, pressY);
     }
+
     @Override public void handleMouseInput() throws IOException {
         super.handleMouseInput();
         int wheel = Mouse.getEventDWheel();
-        if (wheel != 0) { scroll += wheel > 0 ? -38 : 38; clampScroll(); }
+        if (wheel != 0) { scroll += wheel > 0 ? -(CARD_H + GAP) : CARD_H + GAP; clampScroll(); }
     }
-    @Override protected void keyTyped(char c, int k) throws IOException {
-        if (k == 1 || k == 54) mc.displayGuiScreen(null);
-        else { search.textboxKeyTyped(c, k); clampScroll(); }
+
+    @Override protected void keyTyped(char c, int key) throws IOException {
+        if (key == 1 || key == 54) mc.displayGuiScreen(null);
+        else if (search.textboxKeyTyped(c, key)) { scroll = 0; }
     }
+
     @Override public boolean doesGuiPauseGame() { return false; }
 }

@@ -28,6 +28,7 @@ import java.util.Deque;
 import java.util.Locale;
 
 public class HudRenderer {
+    private final Keystrokes keystrokes = new Keystrokes();
     private final Deque<Long> leftClicks = new ArrayDeque<Long>();
     private final Deque<Long> rightClicks = new ArrayDeque<Long>();
 
@@ -49,7 +50,8 @@ public class HudRenderer {
     /** Called from the Forge overlay Text event; all HUD elements honor their module toggles. */
     public void render() {
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.thePlayer == null || mc.theWorld == null || mc.gameSettings.showDebugInfo) return;
+        if (mc.thePlayer == null || mc.theWorld == null || mc.gameSettings.showDebugInfo
+                || mc.currentScreen instanceof com.monsterclient.client.gui.HudEditor) return;
         long now = System.currentTimeMillis();
         while (!leftClicks.isEmpty() && now - leftClicks.peekFirst() > 1000L) leftClicks.removeFirst();
         while (!rightClicks.isEmpty() && now - rightClicks.peekFirst() > 1000L) rightClicks.removeFirst();
@@ -71,7 +73,7 @@ public class HudRenderer {
             if (ClientConfig.isEnabled("Keys")) {
                 int kx = ClientConfig.hudX.containsKey("Keys") ? ClientConfig.hudX.get("Keys") : 5;
                 int ky = ClientConfig.hudY.containsKey("Keys") ? ClientConfig.hudY.get("Keys") : 53;
-                drawKeyCluster(f, mc, kx, ky);
+                keystrokes.draw(mc, kx, ky, leftClicks.size(), rightClicks.size());
             }
             if (ClientConfig.isEnabled("Biome"))
                 drawModule(f, "Biome", "Biome: " + mc.theWorld.getBiomeGenForCoords(mc.thePlayer.getPosition()).biomeName, 65);
@@ -79,7 +81,7 @@ public class HudRenderer {
                 drawModule(f, "Direction", "Facing: " + mc.thePlayer.getHorizontalFacing().getName().toUpperCase(Locale.US), 77);
             if (ClientConfig.isEnabled("Armor")) drawArmor(mc, f);
             if (ClientConfig.isEnabled("Potions")) {
-                int y = 101;
+                int y = ClientConfig.hudY.containsKey("Potions") ? ClientConfig.hudY.get("Potions") : 101;
                 for (Object obj : mc.thePlayer.getActivePotionEffects()) {
                     PotionEffect effect = (PotionEffect) obj;
                     Potion potion = Potion.potionTypes[effect.getPotionID()];
@@ -100,39 +102,6 @@ public class HudRenderer {
         } finally {
             net.minecraft.client.renderer.GlStateManager.popMatrix();
         }
-    }
-
-    private void drawKeyCluster(FontRenderer f, Minecraft mc, int x, int y) {
-        // Compact premium keystrokes panel with consistent spacing and live key feedback.
-        int scaleMode = ClientConfig.getSetting("Keys", "Escala", 1);
-        float scale = scaleMode == 0 ? 0.85F : (scaleMode == 2 ? 1.2F : 1.0F);
-        net.minecraft.client.renderer.GlStateManager.pushMatrix();
-        net.minecraft.client.renderer.GlStateManager.translate(x, y, 0.0F);
-        net.minecraft.client.renderer.GlStateManager.scale(scale, scale, 1.0F);
-        boolean neon = ClientConfig.getSetting("Keys", "Estilo", 0) == 0;
-        boolean title = ClientConfig.getSetting("Keys", "Mostrar Título", 0) == 0;
-        boolean space = ClientConfig.getSetting("Keys", "Mostrar SPACE", 0) == 0;
-        int top = title ? -12 : -3;
-        int bottom = space ? 53 : 34;
-        RenderUtils.roundedRect(-4, top, 68, bottom-top, 5, 0xD9090B12);
-        RenderUtils.border(-4, top, 68, bottom-top, 1, neon ? 0xFF8B45C7 : 0xFF51445F);
-        if (title) f.drawStringWithShadow("MOVEMENT", 2, -9, 0xFFCF9BFF);
-        drawKey(f, "W", 23, title ? 2 : -2, 19, 16, mc.gameSettings.keyBindForward.isKeyDown(), neon);
-        drawKey(f, "A", 2, title ? 21 : 17, 19, 16, mc.gameSettings.keyBindLeft.isKeyDown(), neon);
-        drawKey(f, "S", 23, title ? 21 : 17, 19, 16, mc.gameSettings.keyBindBack.isKeyDown(), neon);
-        drawKey(f, "D", 44, title ? 21 : 17, 19, 16, mc.gameSettings.keyBindRight.isKeyDown(), neon);
-        if (space) drawKey(f, "SPACE", 2, title ? 40 : 36, 61, 12, mc.gameSettings.keyBindJump.isKeyDown(), neon);
-        net.minecraft.client.renderer.GlStateManager.popMatrix();
-    }
-
-    private void drawKey(FontRenderer f, String key, int x, int y, int width, int height, boolean pressed, boolean neon) {
-        int fill = pressed ? (neon ? 0xFF8B35C7 : 0xFF55515A) : 0xFF17141F;
-        int edge = pressed ? 0xFFE2A5FF : (neon ? 0xFF51445F : 0xFF383838);
-        int text = pressed ? 0xFFFFFFFF : 0xFFD7C9E2;
-        RenderUtils.roundedRect(x, y, width, height, 3, fill);
-        RenderUtils.border(x, y, width, height, 1, edge);
-        f.drawStringWithShadow(key, x + (width - f.getStringWidth(key)) / 2,
-                y + (height - 8) / 2, text);
     }
 
     private void renderCps(FontRenderer f, int left, int right) {

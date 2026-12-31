@@ -1,65 +1,102 @@
 package com.monsterclient.client.gui;
 
 import com.monsterclient.client.core.ClientConfig;
+import com.monsterclient.client.hud.Keystrokes;
+import com.monsterclient.ui.ClickGuiScreen;
+import com.monsterclient.ui.RenderUtils;
 import net.minecraft.client.gui.GuiScreen;
+
 import java.io.IOException;
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.List;
 
+/** Drag boxes with the real size of each HUD element. Has its own exit button for phones. */
 public class HudEditor extends GuiScreen {
-    private final List<String> names = Arrays.asList("FPS", "Ping", "CPS", "Keys", "Coords", "Biome",
-            "Direction", "Armor", "Potions", "Scoreboard", "Combo Counter", "Reach Display");
+    private static final String[] NAMES = {"FPS", "Ping", "CPS", "Keys", "Coords", "Biome",
+            "Direction", "Armor", "Potions", "Scoreboard", "Combo Counter", "Reach Display"};
     private String selected;
     private int offsetX, offsetY;
-    private boolean dragging;
+
+    /** {x, y, width, height} of the element on screen, plus how far the box starts from its anchor. */
+    private int[] box(String name) {
+        int x = ClientConfig.hudX.containsKey(name) ? ClientConfig.hudX.get(name) : 5;
+        int y = ClientConfig.hudY.containsKey(name) ? ClientConfig.hudY.get(name) : 20;
+        int pad = 3, w, h = 12;
+        if ("Keys".equals(name)) {
+            w = Math.round(Keystrokes.WIDTH * Keystrokes.scale());
+            h = Math.round(Keystrokes.height() * Keystrokes.scale());
+            pad = 0;
+        } else if ("Armor".equals(name)) { w = 184; h = 16; pad = 0; }
+        else if ("Potions".equals(name)) { w = 110; h = 24; pad = 0; }
+        else if ("Scoreboard".equals(name)) {
+            w = 90; h = 80; pad = 0;
+            if (x < 0) x = width - w - 5;
+        } else {
+            String sample = "CPS".equals(name) ? "CPS L: 00  R: 00" : "Coords".equals(name) ? "XYZ: 000.0 00.0 000.0"
+                    : "Direction".equals(name) ? "Facing: NORTH" : "Biome".equals(name) ? "Biome: Plains"
+                    : name + ": 000";
+            w = fontRendererObj.getStringWidth(sample) + 7;
+        }
+        return new int[]{x - pad, y - (pad > 0 ? 2 : 0), w, h, pad};
+    }
+
+    private List<String> shown() {
+        List<String> result = new ArrayList<String>();
+        for (String name : NAMES) if (ClientConfig.isEnabled(name)) result.add(name);
+        return result;
+    }
 
     @Override public void drawScreen(int mx, int my, float partial) {
-        drawDefaultBackground();
-        com.monsterclient.ui.RenderUtils.rect(0, 0, width, height, 0x88090710);
-        com.monsterclient.ui.RenderUtils.panel(Math.max(4, width / 2 - 170), 4, Math.min(340, width - 8), 24);
-        drawCenteredString(fontRendererObj, com.monsterclient.client.Brand.TITLE + "  |  HUD EDITOR - arraste os itens; ESC para sair", width / 2, 12, 0xFFB85CFF);
-        for (String n : names) {
-            int x = editorX(n);
-            int y = ClientConfig.hudY.containsKey(n) ? ClientConfig.hudY.get(n) : 20;
-            String s = n + (ClientConfig.isEnabled(n) ? " [ON]" : " [OFF]");
-            com.monsterclient.ui.RenderUtils.roundedRect(x - 3, y - 2, fontRendererObj.getStringWidth(s) + 7, 13, 3,
-                n.equals(selected) ? 0xDD29143A : 0xAA101016);
-            com.monsterclient.ui.RenderUtils.border(x - 3, y - 2, fontRendererObj.getStringWidth(s) + 7, 13, 1,
-                n.equals(selected) ? com.monsterclient.ui.RenderUtils.PURPLE : 0x885D376F);
-            fontRendererObj.drawStringWithShadow(s, x, y, ClientConfig.isEnabled(n) ? 0xFFFFFF : 0x777777);
+        drawRect(0, 0, width, height, 0x88090710);
+        for (String name : shown()) {
+            int[] b = box(name);
+            boolean active = name.equals(selected);
+            RenderUtils.roundedRect(b[0], b[1], b[2], b[3], 3, active ? 0xCC7E22CE : 0x90101016);
+            RenderUtils.border(b[0], b[1], b[2], b[3], 1, active ? 0xFFD8B4FE : 0x99A855F7);
+            fontRendererObj.drawStringWithShadow(fontRendererObj.trimStringToWidth(name, b[2] - 4),
+                    b[0] + 3, b[1] + (b[3] - 8) / 2, 0xFFFFFF);
         }
-        super.drawScreen(mx, my, partial);
-    }
-    private int editorX(String module) {
-        int x = ClientConfig.hudX.containsKey(module) ? ClientConfig.hudX.get(module) : 5;
-        if ("Scoreboard".equals(module) && x < 0) {
-            String label = module + (ClientConfig.isEnabled(module) ? " [ON]" : " [OFF]");
-            return Math.max(0, width - fontRendererObj.getStringWidth(label) - 5);
-        }
-        return x;
+        String help = shown().isEmpty() ? "Ative um módulo de HUD primeiro" : "Arraste os itens do HUD";
+        drawCenteredString(fontRendererObj, help, width / 2, height / 2 - 16, 0xFFE9D5FF);
+        RenderUtils.roundedRect(width / 2 - 60, height / 2, 120, 24, 7, 0xFF7E22CE);
+        drawCenteredString(fontRendererObj, "Salvar e voltar", width / 2, height / 2 + 8, 0xFFFFFFFF);
     }
 
     @Override protected void mouseClicked(int mx, int my, int button) throws IOException {
-        for (String n : names) {
-            int x = editorX(n);
-            int y = ClientConfig.hudY.containsKey(n) ? ClientConfig.hudY.get(n) : 20;
-            if (mx >= x - 3 && mx <= x + 180 && my >= y - 2 && my <= y + 12) {
-                selected = n; dragging = true; offsetX = mx - x; offsetY = my - y; return;
+        List<String> names = shown();
+        for (int i = names.size() - 1; i >= 0; i--) {
+            int[] b = box(names.get(i));
+            if (mx >= b[0] && mx < b[0] + b[2] && my >= b[1] && my < b[1] + b[3]) {
+                selected = names.get(i);
+                offsetX = mx - b[0];
+                offsetY = my - b[1];
+                return;
             }
         }
-        super.mouseClicked(mx, my, button);
-    }
-    @Override protected void mouseClickMove(int mx, int my, int button, long elapsed) {
-        if (dragging && selected != null) {
-            ClientConfig.hudX.put(selected, Math.max(0, Math.min(width - 30, mx - offsetX)));
-            ClientConfig.hudY.put(selected, Math.max(0, Math.min(height - 12, my - offsetY)));
+        selected = null;
+        if (mx >= width / 2 - 60 && mx < width / 2 + 60 && my >= height / 2 && my < height / 2 + 24) {
+            ClientConfig.save();
+            mc.displayGuiScreen(new ClickGuiScreen());
         }
     }
+
+    @Override protected void mouseClickMove(int mx, int my, int button, long elapsed) {
+        if (selected == null) return;
+        int[] b = box(selected);
+        int x = Math.max(0, Math.min(width - b[2], mx - offsetX));
+        int y = Math.max(0, Math.min(height - b[3], my - offsetY));
+        ClientConfig.hudX.put(selected, x + b[4]);
+        ClientConfig.hudY.put(selected, y + (b[4] > 0 ? 2 : 0));
+    }
+
     @Override protected void mouseReleased(int mx, int my, int state) {
-        dragging = false; ClientConfig.save(); super.mouseReleased(mx, my, state);
+        selected = null;
+        ClientConfig.save();
     }
+
     @Override protected void keyTyped(char c, int key) throws IOException {
-        if (key == 1) { ClientConfig.save(); mc.displayGuiScreen(null); } else super.keyTyped(c, key);
+        if (key == 1) { ClientConfig.save(); mc.displayGuiScreen(null); }
     }
+
     @Override public boolean doesGuiPauseGame() { return false; }
 }

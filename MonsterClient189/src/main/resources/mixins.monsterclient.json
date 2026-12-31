@@ -23,7 +23,6 @@
     "MixinRendererLivingEntity",
     "MixinGuiPlayerTabOverlay",
     "MixinGuiIngameScoreboard",
-    "MixinRenderPlayer",
     "MixinEntityPlayerSPItemLock",
     "MixinTextureMapBoost",
     "MixinRenderManagerBoost",

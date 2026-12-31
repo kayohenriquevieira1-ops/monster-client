@@ -67,8 +67,9 @@ public final class ClientBadgeRenderer {
             GlStateManager.disableLighting();
             GlStateManager.color(1F, 1F, 1F, 1F);
             mc.getTextureManager().bindTexture(texture);
-            net.minecraft.client.gui.Gui.drawModalRectWithCustomSizedTexture(
-                    x, y, 0F, 0F, size, size, 16F, 16F);
+            // Whole 16x16 icon scaled down; the unscaled call only showed its left part.
+            net.minecraft.client.gui.Gui.drawScaledCustomSizeModalRect(
+                    x, y, 0F, 0F, 16, 16, size, size, 16F, 16F);
         } finally {
             // Blend/lighting are restored by each caller: the TAB list and the
             // world nametag need different states afterwards.

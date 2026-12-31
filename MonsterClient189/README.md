@@ -97,3 +97,10 @@ Consulte [TESTERS.md](TESTERS.md) para requisitos, instalação no FCL/Pojav/For
 - Mod ID `monsterclient`, package `com.monsterclient.client`, pasta `MonsterClient189`.
 - Na primeira abertura, `config/pocketpvp.json` e `config/pocketpvp-menu.txt` são copiados para os nomes novos. Os antigos não são apagados.
 - Remova o JAR anterior da pasta `mods`: os dois não podem ficar instalados juntos.
+
+## 0.7.0 — interface para toque
+- ClickGUI nova: interruptores, engrenagem de ajustes, arrastar para rolar.
+- Teclas (WASD, mouse com CPS e espaço) redesenhadas.
+- Editor de HUD com caixas no tamanho real e botão para sair.
+- Corrigidos: ícone M cortado, Freelook sem tecla, posição das poções.
+- Removidos os cosméticos (não havia servidor) e a consulta remota de badge.
