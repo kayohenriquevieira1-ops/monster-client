@@ -18,7 +18,7 @@
 - Lista de servidores nova, sobre o sistema real do jogo (salvos, LAN, ping, adicionar, editar, excluir, ordenar, direta).
 
 ## Testes
-Automáticos (rodam na compilação, `src/test/java`):
+Automáticos (`src/test/java`), **passaram** na compilação com Java 8 + Forge 11.15.1.2318 (run 52912683424). Os mapeamentos do ícone M no JAR também foram conferidos:
 1. Arquivo antigo `pocketpvp.json`: posições, módulos, escala e atalho preservados; o antigo continua no disco.
 2. CPS movido e salvo sem alterar Keys nem Scoreboard.
 3. Os pontos do código do jogo onde o ícone M é inserido existem.
