@@ -108,13 +108,15 @@ if (project.hasProperty('smoke')) {
             filter { line -> line.contains('MixinLayerArmorBaseRed') ? '' : line }
         }
     }
+    // As a coremod FML would skip the mods in the same folder; the tweaker above is enough here.
+    jar.manifest.attributes.remove('FMLCorePlugin')
     afterEvaluate {
         runClient {
             // The packaged JAR must not be on the classpath: FML would treat it as a coremod
             // only and skip the mods inside the class folders.
             classpath = classpath.filter { !(it.name.startsWith('MonsterClient-') && it.name.endsWith('.jar')) }
-            jvmArgs '-Dfml.coreMods.load=com.monsterclient.core.MonsterCoreMod', '-Dmixin.env.disableRefMap=true', '-Dmixin.debug.verbose=false'
-            args '--tweakClass', 'org.spongepowered.asm.launch.MixinTweaker', '--width', '1754', '--height', '810'
+            jvmArgs '-Dmixin.env.disableRefMap=true', '-Dmixin.debug.verbose=false'
+            args '--tweakClass', 'org.spongepowered.asm.launch.MixinTweaker', '--mixin', 'mixins.monsterclient.json', '--width', '1754', '--height', '810'
         }
     }
 }

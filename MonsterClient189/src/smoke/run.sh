@@ -35,4 +35,5 @@ timeout 600 gradle runClient -Psmoke --no-daemon 2>&1 | tee run/smoke.log
 kill $helper $dumper 2>/dev/null
 cat run/threads.txt 2>/dev/null
 grep -E 'identified [0-9]+ mods' run/smoke.log
+grep -iE 'monster|coremod|candidate' run/logs/fml-client-latest.log | head -n 60
 true
