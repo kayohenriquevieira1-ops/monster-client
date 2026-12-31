@@ -26,12 +26,13 @@ printf 'guiScale:2\npauseOnLostFocus:false\nsoundCategory_master:0.0\n' > run/op
 helper=$!
 # If the game freezes, record where.
 (
-  sleep 300
+  sleep 240
   pid=$(jps -l | grep -i GradleStart | awk '{print $1}' | head -n 1)
   [ -n "$pid" ] && { echo '=== THREAD DUMP ==='; jstack "$pid" | grep -A25 '"Client thread"\|"Server thread"'; } | tee run/threads.txt
 ) &
 dumper=$!
-timeout 900 gradle runClient -Psmoke --no-daemon 2>&1 | tee run/smoke.log
+timeout 600 gradle runClient -Psmoke --no-daemon 2>&1 | tee run/smoke.log
 kill $helper $dumper 2>/dev/null
 cat run/threads.txt 2>/dev/null
+grep -E 'identified [0-9]+ mods' run/smoke.log
 true
