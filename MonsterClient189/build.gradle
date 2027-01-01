@@ -114,7 +114,9 @@ if (project.hasProperty('smoke')) {
         runClient {
             // The packaged JAR must not be on the classpath: FML would treat it as a coremod
             // only and skip the mods inside the class folders.
-            classpath = classpath.filter { !(it.name.startsWith('MonsterClient-') && it.name.endsWith('.jar')) }
+            classpath = files(sourceSets.main.output.classesDir) +
+                    classpath.filter { !(it.name.startsWith('MonsterClient-') && it.name.endsWith('.jar')) }
+            dependsOn classes
             jvmArgs '-Dmixin.env.disableRefMap=true', '-Dmixin.debug.verbose=false'
             args '--tweakClass', 'org.spongepowered.asm.launch.MixinTweaker', '--mixin', 'mixins.monsterclient.json', '--width', '1754', '--height', '810'
         }
