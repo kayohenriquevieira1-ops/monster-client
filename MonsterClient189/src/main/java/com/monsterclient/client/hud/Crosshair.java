@@ -64,7 +64,7 @@ public final class Crosshair {
                 if (get("Ponto", 1) == 0) dot(cx, cy, second, outline);
                 break;
             case 3:
-                arms(cx, cy, Math.max(2, horizontal / 2), Math.max(2, vertical / 2), gap, 0.5F, color, outline, true);
+                arms(cx, cy, Math.max(2, horizontal / 2), Math.max(2, vertical / 2), gap, 1.0F, color, outline, true);
                 break;
             case 4:
                 box(cx - t / 2, cy - vertical, t, vertical * 2, color, outline);
