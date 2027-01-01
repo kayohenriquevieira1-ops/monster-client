@@ -98,6 +98,22 @@ public class SmokeMod {
         return Math.round(x * r.getScaleFactor()) + " " + Math.round(y * r.getScaleFactor());
     }
 
+    /** Window pixel of a point of the game screen as the HUD editor currently shows it. */
+    private static String editorPixel(float x, float y) {
+        Object editor = mc().currentScreen;
+        float scale = (Float) call(editor, "viewScale");
+        return pixel((Float) call(editor, "baseX") + (Float) field(editor, "panX") + x * scale,
+                (Float) call(editor, "baseY") + (Float) field(editor, "panY") + y * scale);
+    }
+
+    private static Object call(Object target, String name) {
+        try {
+            java.lang.reflect.Method m = target.getClass().getDeclaredMethod(name);
+            m.setAccessible(true);
+            return m.invoke(target);
+        } catch (Exception e) { throw new RuntimeException(e); }
+    }
+
     private float[] place(String name) {
         net.minecraft.client.gui.ScaledResolution r = new net.minecraft.client.gui.ScaledResolution(mc());
         return Hud.position(name, Hud.bounds(mc(), name, true), r.getScaledWidth(), r.getScaledHeight());
@@ -111,7 +127,14 @@ public class SmokeMod {
                     mc().currentScreen != null && mc().currentScreen.getClass().getSimpleName().equals("GuiMonsterMainMenu"));
         }});
         shot("01-menu");
-        step(40, new Runnable() { public void run() { mc().displayGuiScreen(new GuiMultiplayer(mc().currentScreen)); } });
+        step(100, new Runnable() { public void run() {
+            net.minecraft.client.multiplayer.ServerList list = new net.minecraft.client.multiplayer.ServerList(mc());
+            list.loadServerList();
+            list.addServerData(new net.minecraft.client.multiplayer.ServerData("Servidor de teste", "127.0.0.1:1", false));
+            list.addServerData(new net.minecraft.client.multiplayer.ServerData("Mush", "mush.com.br", false));
+            list.saveServerList();
+            mc().displayGuiScreen(new GuiMultiplayer(mc().currentScreen));
+        }});
         step(1, new Runnable() { public void run() {
             check("server list replaced", mc().currentScreen instanceof GuiMonsterServers);
         }});
@@ -182,7 +205,7 @@ public class SmokeMod {
         step(60, new Runnable() { public void run() {
             saved[0] = ClientConfig.hudX.get("CPS");
             saved[1] = ClientConfig.hudY.get("CPS");
-            command("WHEELUP " + pixel(200, 120));
+            command("WHEELUP " + editorPixel(200, 120));
         }});
         step(5, new Runnable() { public void run() {
             float zoom = (Float) field(mc().currentScreen, "zoom");
@@ -197,7 +220,7 @@ public class SmokeMod {
             saved[1] = ClientConfig.hudY.get("CPS");
             saved[2] = ClientConfig.hudX.get("Keys");
             saved[3] = ClientConfig.hudY.get("Keys");
-            command("DRAG " + pixel(saved[0] + 10, saved[1] + 3) + " " + pixel(saved[0] + 90, saved[1] + 53));
+            command("DRAG " + editorPixel(saved[0] + 10, saved[1] + 3) + " " + editorPixel(saved[0] + 90, saved[1] + 53));
         }});
         step(5, new Runnable() { public void run() {
             int x = ClientConfig.hudX.get("CPS"), y = ClientConfig.hudY.get("CPS");

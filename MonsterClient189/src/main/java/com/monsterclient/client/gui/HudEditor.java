@@ -18,7 +18,7 @@ import java.util.List;
  * buttons) zooms only this view; each element has its own size, saved separately.
  */
 public class HudEditor extends GuiScreen {
-    private static final int TOP = 20, LIST_W = 104, PANEL_W = 126, ROW = 14;
+    private static final int TOP = 20, LIST_W = 112, PANEL_W = 126, ROW = 14;
     private static final float MIN_ZOOM = 0.5F, MAX_ZOOM = 3.0F;
     private static final String SELF = "_hudeditor";
 
@@ -37,8 +37,15 @@ public class HudEditor extends GuiScreen {
     private float grabX, grabY;
     private int lastX, lastY, listScroll;
 
-    private float worldX(float screenX) { return (screenX - panX) / zoom; }
-    private float worldY(float screenY) { return (screenY - panY) / zoom; }
+    // With the panels open the whole screen is shrunk to fit between them, so nothing hides under them.
+    private float fit() {
+        return panels ? Math.min((width - LIST_W - PANEL_W - 4) / (float) width, (height - TOP) / (float) height) : 1.0F;
+    }
+    private float baseX() { return panels ? LIST_W + 1 : 0; }
+    private float baseY() { return panels ? TOP + (height - TOP - height * fit()) / 2 : 0; }
+    private float viewScale() { return zoom * fit(); }
+    private float worldX(float screenX) { return (screenX - baseX() - panX) / viewScale(); }
+    private float worldY(float screenY) { return (screenY - baseY() - panY) / viewScale(); }
 
     /** {x, y, width, height} of an element on the unzoomed screen. */
     private float[] rect(String name) {
@@ -58,8 +65,9 @@ public class HudEditor extends GuiScreen {
         float next = Math.abs(zoomTarget - zoom) < 0.005F ? zoomTarget : zoom + (zoomTarget - zoom) * 0.35F;
         if (next == zoom) return;
         // The point under the cursor stays where it is.
-        panX = anchorX - (anchorX - panX) * next / zoom;
-        panY = anchorY - (anchorY - panY) * next / zoom;
+        float ax = anchorX - baseX(), ay = anchorY - baseY();
+        panX = ax - (ax - panX) * next / zoom;
+        panY = ay - (ay - panY) * next / zoom;
         zoom = next;
         if (zoom == 1.0F) panX = panY = 0;
     }
@@ -120,8 +128,8 @@ public class HudEditor extends GuiScreen {
         drawRect(0, 0, width, height, 0x99090710);
 
         GlStateManager.pushMatrix();
-        GlStateManager.translate(panX, panY, 0);
-        GlStateManager.scale(zoom, zoom, 1);
+        GlStateManager.translate(baseX() + panX, baseY() + panY, 0);
+        GlStateManager.scale(viewScale(), viewScale(), 1);
         RenderUtils.border(0, 0, width, height, 1, 0x66A855F7);
         RenderUtils.rect(width / 2.0F, 0, 0.5F, height, 0x33A855F7);
         RenderUtils.rect(0, height / 2.0F, width, 0.5F, 0x33A855F7);
@@ -217,7 +225,7 @@ public class HudEditor extends GuiScreen {
         if (action.equals("zoom-")) { zoomTo(zoomTarget / 1.25F, width / 2.0F, height / 2.0F); return; }
         if (action.equals("zoom+")) { zoomTo(zoomTarget * 1.25F, width / 2.0F, height / 2.0F); return; }
         if (action.equals("zoom100")) { zoom = zoomTarget = 1; panX = panY = 0; return; }
-        if (action.equals("panels")) { panels = !panels; return; }
+        if (action.equals("panels")) { panels = !panels; zoom = zoomTarget = 1; panX = panY = 0; return; }
         if (action.equals("exit")) { ClientConfig.save(); mc.displayGuiScreen(new ClickGuiScreen()); return; }
         if (action.equals("overlap")) { ClientConfig.setSetting(SELF, "evitar", avoidOverlap() ? 1 : 0); return; }
         if (selected == null || action.isEmpty()) return;
